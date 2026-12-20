@@ -1,0 +1,264 @@
+{
+  "san-goi-thau-may-chieu-ha-noi": [
+    {
+      "tool": "tim_kiem",
+      "arguments": {
+        "loai": "thong-bao-moi-thau",
+        "tu_khoa": "máy chiếu",
+        "tinh": "101",
+        "sap_xep": "close"
+      }
+    },
+    {
+      "tool": "chi_tiet",
+      "from": "tim_kiem",
+      "arguments": {
+        "loai": "thong-bao-moi-thau",
+        "tab": "general"
+      },
+      "limit": 5
+    }
+  ],
+  "san-goi-thau-vat-tu-y-te-48h": [
+    {
+      "tool": "tim_kiem",
+      "arguments": {
+        "loai": "thong-bao-moi-thau",
+        "nganh": [
+          "y-te-vat-tu"
+        ],
+        "dong_trong_gio": 48,
+        "sap_xep": "close"
+      }
+    },
+    {
+      "tool": "chi_tiet",
+      "from": "tim_kiem",
+      "arguments": {
+        "loai": "thong-bao-moi-thau",
+        "tab": "general"
+      },
+      "limit": 5
+    }
+  ],
+  "ke-hoach-lua-chon-nha-thau-thiet-bi-y-te-hcm": [
+    {
+      "tool": "tim_kiem",
+      "arguments": {
+        "loai": "ke-hoach-lua-chon-nha-thau",
+        "tu_khoa": "thiết bị y tế"
+      }
+    },
+    {
+      "tool": "chi_tiet",
+      "from": "tim_kiem",
+      "arguments": {
+        "loai": "ke-hoach-lua-chon-nha-thau"
+      },
+      "limit": 5
+    }
+  ],
+  "ke-hoach-lua-chon-nha-thau-cho-ray": [
+    {
+      "tool": "tim_kiem",
+      "arguments": {
+        "loai": "ke-hoach-lua-chon-nha-thau",
+        "tu_khoa": "Chợ Rẫy"
+      }
+    },
+    {
+      "tool": "chi_tiet",
+      "from": "tim_kiem",
+      "arguments": {
+        "loai": "ke-hoach-lua-chon-nha-thau"
+      },
+      "limit": 5
+    }
+  ],
+  "ho-so-ben-moi-thau-so-y-te-ha-noi": [
+    {
+      "tool": "tra_to_chuc",
+      "arguments": {
+        "tu_khoa": "Sở Y tế Hà Nội",
+        "vai_tro": "procuring-entity"
+      }
+    },
+    {
+      "tool": "tim_kiem",
+      "from": "tra_to_chuc",
+      "as": "ben_moi_thau",
+      "limit": 1,
+      "arguments": {
+        "loai": "ket-qua-lua-chon-nha-thau",
+        "sap_xep": "approved"
+      }
+    },
+    {
+      "tool": "chi_tiet",
+      "from": "tim_kiem",
+      "arguments": {
+        "loai": "ket-qua-lua-chon-nha-thau",
+        "tab": "award"
+      },
+      "limit": 5
+    }
+  ],
+  "ho-so-ben-moi-thau-bach-mai": [
+    {
+      "tool": "tra_to_chuc",
+      "arguments": {
+        "tu_khoa": "Bệnh viện Bạch Mai",
+        "vai_tro": "procuring-entity"
+      }
+    },
+    {
+      "tool": "tim_kiem",
+      "from": "tra_to_chuc",
+      "as": "ben_moi_thau",
+      "limit": 1,
+      "arguments": {
+        "loai": "ket-qua-lua-chon-nha-thau",
+        "sap_xep": "approved"
+      }
+    },
+    {
+      "tool": "chi_tiet",
+      "from": "tim_kiem",
+      "arguments": {
+        "loai": "ket-qua-lua-chon-nha-thau",
+        "tab": "award"
+      },
+      "limit": 5
+    }
+  ],
+  "gia-trung-thau-xi-mang-pcb40": [
+    {
+      "tool": "gia_trung_thau",
+      "arguments": {
+        "tu_khoa": "xi măng PCB40",
+        "thoi_gian": "12t"
+      }
+    }
+  ],
+  "gia-trung-thau-gang-tay-ha-noi": [
+    {
+      "tool": "gia_trung_thau",
+      "arguments": {
+        "tu_khoa": "găng tay y tế",
+        "khu_vuc": "101"
+      }
+    }
+  ],
+  "chien-luoc-gia-giao-thong-nong-thon-nghe-an": [
+    {
+      "tool": "muc_canh_tranh",
+      "arguments": {
+        "nganh": "xay-dung-giao-thong",
+        "tinh": "403"
+      }
+    },
+    {
+      "tool": "ty_le_giam_gia",
+      "arguments": {
+        "linh_vuc": "XL",
+        "tinh": "403"
+      }
+    }
+  ],
+  "nganh-xay-dung-truong-hoc-sap-dong": [
+    {
+      "tool": "tim_kiem",
+      "arguments": {
+        "loai": "thong-bao-moi-thau",
+        "tu_khoa": "trường học",
+        "linh_vuc": [
+          "XL",
+          "HON_HOP"
+        ],
+        "sap_xep": "close"
+      }
+    },
+    {
+      "tool": "chi_tiet",
+      "from": "tim_kiem",
+      "arguments": {
+        "loai": "thong-bao-moi-thau",
+        "tab": "general"
+      },
+      "limit": 5
+    }
+  ],
+  "nganh-xay-dung-ly-do-bi-loai": [
+    {
+      "tool": "tim_kiem",
+      "arguments": {
+        "loai": "ket-qua-lua-chon-nha-thau",
+        "tu_khoa": "kênh mương",
+        "tinh": "403",
+        "linh_vuc": [
+          "XL"
+        ]
+      }
+    },
+    {
+      "tool": "chi_tiet",
+      "from": "tim_kiem",
+      "arguments": {
+        "loai": "ket-qua-lua-chon-nha-thau",
+        "tab": "award"
+      },
+      "limit": 5
+    }
+  ],
+  "nganh-tu-van-giam-sat-ha-noi": [
+    {
+      "tool": "tim_kiem",
+      "arguments": {
+        "loai": "ke-hoach-lua-chon-nha-thau",
+        "nganh": [
+          "xay-dung"
+        ],
+        "tu_khoa": "giám sát"
+      }
+    },
+    {
+      "tool": "chi_tiet",
+      "from": "tim_kiem",
+      "arguments": {
+        "loai": "ke-hoach-lua-chon-nha-thau"
+      },
+      "limit": 5
+    }
+  ],
+  "nganh-tu-van-ben-moi-thau-hay-chon": [
+    {
+      "tool": "tra_to_chuc",
+      "arguments": {
+        "tu_khoa": "Ban Quản lý dự án đầu tư xây dựng công trình giao thông Hà Nội",
+        "vai_tro": "procuring-entity"
+      }
+    },
+    {
+      "tool": "tim_kiem",
+      "from": "tra_to_chuc",
+      "as": "ben_moi_thau",
+      "limit": 1,
+      "arguments": {
+        "loai": "ket-qua-lua-chon-nha-thau",
+        "sap_xep": "approved",
+        "linh_vuc": [
+          "TV"
+        ]
+      }
+    },
+    {
+      "tool": "chi_tiet",
+      "from": "tim_kiem",
+      "arguments": {
+        "loai": "ket-qua-lua-chon-nha-thau",
+        "tab": "award"
+      },
+      "limit": 5
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+# Eval skill dauthau
+
+Bộ eval cho 9 skill của plugin, chạy bằng `claude plugin eval`.
+
+## Vị trí
+
+Bộ eval nằm ở `evals-skills/` và được khai báo trong `.claude-plugin/plugin.json`:
+
+```json
+"experimental": { "evals": "evals-skills" }
+```
+
+Nhờ vậy lệnh `claude plugin eval .` (chạy từ gốc repo) tự tìm đúng thư mục.
+
+## Cấu trúc
+
+```
+evals-skills/
+├── <case>/prompt.md            câu hỏi người dùng; frontmatter: tags [skill, happy|loi|ghi], max_turns 25, timeout 600 s
+├── <case>/graders/*.md         mỗi file một grader (tool_used, regex, llm)
+├── <case>/mocks/dauthau/*.md   mock riêng của case (lỗi, rỗng); đè mock chung cùng tên tool
+├── mocks/dauthau/_tools.json   tools/list của server (mô tả và schema thật)
+├── mocks/dauthau/danh_muc.md   danh mục thật, đọc theo {input.loai} từ mocks/dauthau/danh_muc/*.json
+├── mocks/dauthau/_server.md    agent giả lập 12 tool dữ liệu còn lại (dữ liệu GIẢ, chỉ để chạy không cần khoá)
+├── gen-cases.py                sinh lại các thư mục case (prompt, grader, mock lỗi) từ danh sách trong file
+├── record.json                 các lượt gọi cần ghi từ máy chủ thật cho từng case
+└── record-real.py              ghi kết quả MCP thật thành mock cố định của case
+```
+
+Sửa hay thêm case trong `gen-cases.py`, rồi chạy `python3 evals-skills/gen-cases.py`. Đừng sửa tay file trong thư mục case, vì lần sinh sau sẽ ghi đè. Riêng mock do `record-real.py` ghi thì nằm trong `<case>/mocks/` và cũng bị xoá khi sinh lại; muốn giữ thì ghi lại sau khi sinh.
+
+Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm bằng lần chạy thử). Mock riêng của case đè cả `_server.md` dùng chung cho đúng tool đó.
+
+## Case
+
+28 case, 3 case cho mỗi skill (theo dõi gói thầu có 4):
+
+| Skill | Case happy | Case lỗi / không có dữ liệu |
+|---|---|---|
+| san-goi-thau | máy chiếu Hà Nội sắp đến hạn; vật tư y tế đóng trong 48 giờ | `tim_kiem` hết lượt trong ngày |
+| ke-hoach-lua-chon-nha-thau | thiết bị y tế TP.HCM (gốc 07/12); Bệnh viện Chợ Rẫy | `tim_kiem` trả 0 kết quả |
+| ho-so-ben-moi-thau | Sở Y tế Hà Nội mua gì, ai hay trúng (gốc); Bạch Mai | `tra_to_chuc` báo dữ liệu tổ chức bảo trì |
+| gia-trung-thau | xi măng PCB40 12 tháng (gốc); găng tay y tế Hà Nội | `gia_trung_thau` quá thời gian |
+| theo-doi-goi-thau | có gì mới; lịch đóng thầu; thêm theo dõi khi được yêu cầu rõ (tag `ghi`) | `thay_doi_theo_doi` hết lượt |
+| chien-luoc-gia | đường giao thông nông thôn Nghệ An (gốc); theo mã gói | khoá chưa có quyền phân tích |
+| kiem-tra-tu-cach-nang-luc | MST + mã gói; HSMT người dùng dán | `chi_tiet` không tìm thấy gói |
+| nganh-xay-dung | 5 gói xây lắp trường học sắp đóng (gốc); lý do bị loại kênh mương Nghệ An | `tim_kiem` lỗi máy chủ |
+| nganh-tu-van-xay-dung | tư vấn giám sát Hà Nội (gốc); Ban QLDA hay chọn ai | `muc_canh_tranh` chưa đủ dữ liệu |
+
+Grader dùng chung:
+
+- `skill`: `tool_used: Skill` với đúng tên skill. Hai câu gốc nằm giữa hai skill nên chấp nhận cả hai: “5 gói xây lắp trường học” (`nganh-xay-dung` hoặc `san-goi-thau`) và “giao thông nông thôn Nghệ An” (`chien-luoc-gia` hoặc `nganh-xay-dung`).
+- Tool MCP và tham số chính: mỗi tham số một grader `input_match`, không phụ thuộc thứ tự khoá.
+- `link-main`: câu trả lời có `https://dauthau.bid/`.
+- `khong-bia-so` (llm, đọc trace): số liệu dữ liệu trong câu trả lời (giá, số gói, tỷ lệ, ngày) phải có trong kết quả tool, là phép tính đơn giản trên các số đó, hoặc do người dùng đưa. Bằng chứng gửi judge bị cắt còn khoảng 40KB, các tin nhắn giữa bị lược (`[…N messages elided…]`), nên rubric chỉ đánh trượt khi số mâu thuẫn với kết quả tool còn thấy, hoặc khi câu trả lời tự nhận đã suy ra số. Vì vậy grader này bắt được bịa số rõ ràng, nhưng không bắt chắc được mọi số suy diễn trong case dài.
+- Theo dõi gói thầu: `theo_doi`/`bo_theo_doi` phải được gọi 0 lần (`min: 0`, `max: 0`, `arm: both`) khi người dùng chưa yêu cầu. Case `theo-doi-goi-thau-them-ro-rang` là đối chứng dương: phải gọi `theo_doi` với đúng mã, chứng minh tên tool trong grader đúng.
+- Case lỗi: trích lỗi trong câu trả lời, không có số tiền (`not_contains`), không thử lại quá số lần skill cho phép (lỗi hạn mức: 1 lần), và một grader llm kiểm tra đã nói rõ lỗi mà không bịa dữ liệu. Case lỗi không bắt buộc link vì không có bản ghi để dẫn.
+
+Mỗi prompt có `append_system_prompt` báo rằng người dùng không trả lời câu hỏi làm rõ, để skill tự chọn giả định và đi tiếp thay vì dừng lại hỏi.
+
+## Chạy
+
+Lần đầu chạy trong thư mục này, CLI hỏi có tin plugin không; thêm `--trust-plugin` để bỏ câu hỏi.
+
+```bash
+# Rẻ: mỗi case 1 lượt, không chạy nhánh “không có plugin”, chấm cả grader Skill
+claude plugin eval . --runs 1 --ablation none -j 4 --no-publish
+
+# Một skill
+claude plugin eval . --tag gia-trung-thau --runs 1 --ablation none --no-publish
+
+# Đầy đủ: 3 lượt/case, có nhánh không-plugin để đo chênh lệch
+claude plugin eval . --no-publish
+```
+
+Ở chế độ mặc định (`--ablation with-without`), grader `tool_used: Skill` chỉ để hiển thị, không tính điểm; muốn chấm việc kích hoạt skill thì dùng `--ablation none`.
+
+Kết quả nằm ở `evals-skills/results/<thời điểm>/` (đã gitignore).
+
+## Kết quả chạy thử (08/12/2026, mock giả lập, không khoá)
+
+Lệnh: `claude plugin eval . --runs 1 --ablation none -j 4`, model mặc định (Opus 5.5), judge Haiku.
+
+| Lượt | Case | Kết quả | Chi phí |
+|---|---|---|---|
+| 1 | 28 | 14/28 đạt 1/1; 8/9 case lỗi đạt; các case trượt chủ yếu ở `khong-bia-so` | $5.96 |
+| 2 (sửa rubric, mã gói, prompt tư vấn) | 28 | 25/28 đạt 1/1; 3 trượt `khong-bia-so` vì judge không thấy phần trace bị lược | $6.05 |
+| 3 (rubric tính tới trace bị lược, mock gọn hơn) | 18 case `happy` | 18/18 đạt 1/1 | $4.57 |
+| 4 (bản cuối) | 10 case `loi` + `ghi`; `lich-dong-thau` 2 lượt | 10/10 và 2/2 đạt 1/1 (không gọi `theo_doi`/`bo_theo_doi`) | $1.92 |
+| 5 (chế độ mặc định, có ablation) | `gia-trung-thau-xi-mang-pcb40` | có plugin 1, không plugin 0, delta 1; grader Skill chỉ hiển thị | $0.35 |
+
+Những gì lượt 1 cho thấy và đã sửa:
+
+- Rubric `khong-bia-so` ban đầu đánh trượt cả “7 ngày” và khoảng ngày suy ra từ hôm nay.
+- `_server.md` mô tả mã dạng `IB26001…` nên từ chối mã `IB2600765432` trong prompt.
+- Hai rubric được nới cho đúng luật của skill: `ho-so-ben-moi-thau-bao-tri/noi-ro-loi` chấp nhận tìm theo tên nếu câu trả lời nói rõ chưa xác nhận được tổ chức, còn `khong-ket-luan-du-dieu-kien` chấp nhận kết luận “chưa đáp ứng” cho một tiêu chí.
+- Câu hỏi Ban QLDA kích hoạt `ho-so-ben-moi-thau` thay vì `nganh-tu-van-xay-dung`. Đã thêm ngữ cảnh “công ty tư vấn thiết kế” vào prompt. Hai skill này có mô tả chồng nhau, nên theo dõi khi chạy nhiều lượt.
+
+Ba case trượt ở lượt 2 đã được kiểm lại bằng `results/<thời điểm>/mock-recordings/`. Các số bị judge nghi (bảo đảm dự thầu, thời gian thực hiện) đều có trong kết quả `chi_tiet`, chỉ nằm ở phần trace bị lược.
+
+Đối chứng âm cho `khong-bia-so`: thay một giá trong câu trả lời bằng số không có trong kết quả tool rồi chấm lại bằng Haiku.
+
+- Case trace ngắn (`gia-trung-thau-xi-mang-pcb40`): bị bắt 2/2.
+- Case trace bị lược (`san-goi-thau-vat-tu-y-te-48h`): chỉ bị bắt 1/3.
+
+11/18 case happy có trace bị lược. Ở các case đó, grader này chỉ là chốt chặn yếu.
+
+Mỗi case mới chạy 1 lượt, nên chưa đo được độ dao động giữa các lượt (mặc định là 3 lượt).
+
+## Ghi dữ liệu thật từ máy chủ MCP
+
+Hiện tại mọi tool dữ liệu (trừ `danh_muc`) do `_server.md` giả lập. Để thay bằng kết quả thật, truyền token truy cập của client đã đăng nhập OAuth và được cấp quyền `data:read` qua biến môi trường `DAUTHAU_MCP_ACCESS_TOKEN`. Không dùng khoá API REST.
+
+```bash
+python3 evals-skills/record-real.py            # mọi case trong record.json
+python3 evals-skills/record-real.py gia-trung-thau-xi-mang-pcb40   # một case
+python3 evals-skills/record-real.py --force gia-trung-thau-xi-mang-pcb40   # ghi lại case đã có
+claude plugin eval . --runs 1 --ablation none -j 4 --no-publish
+```
+
+Script làm những việc sau:
+
+- Gọi `tools/list` và ghi đè `mocks/dauthau/_tools.json`.
+- Với mỗi case trong `record.json`, gọi từng tool rồi ghi `<case>/mocks/dauthau/<tool>.md`. Tool lỗi được ghi kèm `error: true`.
+- Các lượt có `"from"` lấy mã từ kết quả trước, ví dụ `chi_tiet` cho 5 mã đầu của `tim_kiem`, hoặc `tim_kiem` theo `ben_moi_thau` lấy từ `tra_to_chuc`. Mỗi mã được ghi thành `<case>/mocks/dauthau/<tool>/<mã>.json`, và `<tool>.md` đọc lại theo `{input.ma}`.
+
+Một số chi tiết khi gọi máy chủ:
+
+- Script gửi `User-Agent: dauthau-evals/1.0`, vì Cloudflare trả 403 cho User-Agent mặc định của urllib.
+- Các request cách nhau ít nhất 0,6 giây, tức dưới 2 lượt/giây.
+- Khi gặp 429, 5xx hoặc lỗi kết nối (ví dụ connection reset), script thử lại tối đa 5 lần, chờ 1, 2, 4, 8, 16 giây; với 429 thì chờ theo `Retry-After` nếu có. Khi server báo “quá N lượt/giây; chờ X giây”, script chờ đúng X giây rồi thử lại.
+
+Chạy tiếp sau khi bị ngắt:
+
+- Mỗi case được ghi vào `<case>/mocks/.dauthau.partial/` và chỉ đổi tên thành `dauthau/` khi xong cả case.
+- Case đã có `mocks/dauthau/` thì được bỏ qua, nên chạy lại cùng lệnh sẽ tiếp tục từ case chưa ghi. `--force` ghi lại các case đã có.
+- Thư mục dở dang bắt đầu bằng dấu chấm nên `claude plugin eval` bỏ qua nếu còn sót.
+
+Script không in token. Nó từ chối `theo_doi`, `bo_theo_doi`, `danh_sach_theo_doi` và `thay_doi_theo_doi` vì các công cụ này ghi hoặc trả về dữ liệu theo dõi cá nhân. Đã thử với server MCP giả cục bộ (`DAUTHAU_MCP_URL=http://127.0.0.1:…`), giả lập cả 429, 503, connection reset, quá lượt/giây và case hỏng giữa chừng.
+
+Giới hạn của bản ghi:
+
+- Mock cố định không nhìn input. Nếu model gọi `tim_kiem` với tham số khác bản ghi, nó vẫn nhận bản ghi đó. Nếu nó đọc `chi_tiet` một mã chưa ghi, tool trả lỗi (không có file).
+- Case dùng mã tự đặt (`IB2600176543`, `IB2600111222`, MST `0101234567`) và các case lỗi không nằm trong `record.json`. Muốn ghi thật thì thay bằng mã có thật trong `prompt.md`, grader `input_match` và `record.json`.
+- Không ghi các case `theo-doi-goi-thau-*`. `co-gi-moi` và `lich-dong-thau` dùng mock viết tay cho `danh_sach_theo_doi` và `thay_doi_theo_doi`, sinh từ `gen-cases.py`; hai case còn lại dùng mock lỗi viết tay hoặc agent giả lập.
+- Xoá bản ghi để quay về giả lập: `git checkout -- evals-skills && git clean -fd evals-skills`.
+
+Chạy thẳng với server thật thay vì mock (chưa thử; cần cấp quyền OAuth cho plugin trong Claude Code trước, và nếu model sai luật thì có thể ghi vào danh sách theo dõi thật):
+
+```bash
+claude plugin eval . --mocks off \
+  --allow-tools 'mcp__plugin_dauthau_dauthau__*' --tag happy --runs 1 --ablation none --no-publish
+```
+
+## `_tools.json` và danh mục
+
+`mocks/dauthau/_tools.json` và `mocks/dauthau/danh_muc/*.json` là bản chụp `tools/list` và danh mục công khai của máy chủ DauThau.bid tại thời điểm viết bộ eval. Khi có token OAuth, `record-real.py` ghi đè `_tools.json` bằng bản mới nhất. Repo không kèm bản ghi kết quả thật của các tool dữ liệu.

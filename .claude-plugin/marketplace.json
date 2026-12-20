@@ -1,0 +1,17 @@
+{
+  "name": "dauthau-bid",
+  "owner": {
+    "name": "DauThau.bid",
+    "url": "https://dauthau.bid"
+  },
+  "metadata": {
+    "description": "Bộ skill đấu thầu Việt Nam cho Claude, dùng dữ liệu DauThau.bid qua MCP"
+  },
+  "plugins": [
+    {
+      "name": "dauthau",
+      "source": "./",
+      "description": "Skill đấu thầu Việt Nam dùng dữ liệu DauThau.bid qua MCP"
+    }
+  ]
+}

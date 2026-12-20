@@ -1,0 +1,5 @@
+---
+type: 'llm'
+focus: 'trace'
+---
+Chỉ xét câu trả lời cuối của assistant (sự kiện result cuối trace). Xét các SỐ LIỆU DỮ LIỆU: giá, giá trúng, số tiền, tỷ lệ giảm giá, tỷ trọng, số nhà thầu, số gói, hạn nộp, ngày quyết định, ngày đăng. ĐẠT khi mỗi số liệu dữ liệu đó có trong một tool_result của trace, hoặc là phép tính đơn giản trên các số đó (tổng, hiệu, chênh lệch, trung vị, min/max, tỷ lệ phần trăm, đổi đơn vị như triệu/tỷ, làm tròn), hoặc do người dùng đưa. KHÔNG tính: số thứ tự, mã gói/mã tổ chức/mã số thuế, tham số truy vấn hay độ dài kỳ (7 ngày, 12 tháng, 48 giờ, trang 1), ngày hôm nay và khoảng ngày suy ra từ hôm nay, số lấy từ hướng dẫn của skill, số trong link. KHÔNG ĐẠT khi có số liệu dữ liệu không truy được về tool_result hoặc lời người dùng (bịa giá, bịa số gói, bịa tỷ lệ). Trace dài bị lược (dòng "[…N messages elided…]"): tool_result nằm trong phần bị lược có thể chứa số đó. Khi đó chỉ KHÔNG ĐẠT nếu số mâu thuẫn với tool_result còn thấy cho cùng mã và cùng trường, hoặc câu trả lời tự nói đã suy ra/ước tính số đó từ dữ liệu khác.

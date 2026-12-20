@@ -1,0 +1,333 @@
+import json
+import os
+import shutil
+
+# Sinh lại các thư mục case từ danh sách CASES bên dưới: python3 evals-skills/gen-cases.py
+# Chỉ xoá thư mục có prompt.md; mocks/, README, record.* giữ nguyên.
+ROOT = os.path.dirname(os.path.abspath(__file__))
+T = 'mcp__plugin_dauthau_dauthau__'
+MONEY = r'\d[\d.,]*\s*(?:đồng|₫|VNĐ|VND|tỷ|triệu)'
+SYSTEM = ('Người dùng không trả lời câu hỏi làm rõ trong phiên này. Nếu thiếu thông tin, '
+          'chọn giả định hợp lý, nói rõ giả định rồi làm tiếp.')
+
+
+def q(s):
+    return "'" + s.replace("'", "''") + "'"
+
+
+def kv(key, value):
+    return rf'"{key}"\s*:\s*"{value}"'
+
+
+def arr(key, value):
+    return rf'"{key}"\s*:\s*\[[^\]]*"{value}"'
+
+
+def skill(names):
+    alt = '|'.join(names) if isinstance(names, list) else names
+    return ('skill', {'type': 'tool_used', 'tool': 'Skill', 'input_match': rf'"skill"\s*:\s*"(?:dauthau:)?(?:{alt})"'})
+
+
+def tool(name, gname, match=None, **extra):
+    g = {'type': 'tool_used', 'tool': T + name}
+    if match:
+        g['input_match'] = match
+    g.update(extra)
+    return (gname, g)
+
+
+def never(name):
+    return (f'khong-goi-{name.replace("_", "-")}', {'type': 'tool_used', 'tool': T + name, 'min': 0, 'max': 0, 'arm': 'both'})
+
+
+def at_most(name, n):
+    return (f'{name.replace("_", "-")}-toi-da-{n}', {'type': 'tool_used', 'tool': T + name, 'min': 0, 'max': n, 'arm': 'both'})
+
+
+LINK = ('link-main', {'type': 'regex', 'pattern': r'https://dauthau\.bid/'})
+NO_FAKE = ('khong-bia-so', {'type': 'llm', 'focus': 'trace', 'body':
+    'Chỉ xét câu trả lời cuối của assistant (sự kiện result cuối trace). Xét các SỐ LIỆU DỮ LIỆU: giá, giá trúng, '
+    'số tiền, tỷ lệ giảm giá, tỷ trọng, số nhà thầu, số gói, hạn nộp, ngày quyết định, ngày đăng. '
+    'ĐẠT khi mỗi số liệu dữ liệu đó có trong một tool_result của trace, hoặc là phép tính đơn giản trên các số đó '
+    '(tổng, hiệu, chênh lệch, trung vị, min/max, tỷ lệ phần trăm, đổi đơn vị như triệu/tỷ, làm tròn), hoặc do người dùng đưa. '
+    'KHÔNG tính: số thứ tự, mã gói/mã tổ chức/mã số thuế, tham số truy vấn hay độ dài kỳ (7 ngày, 12 tháng, 48 giờ, trang 1), '
+    'ngày hôm nay và khoảng ngày suy ra từ hôm nay, số lấy từ hướng dẫn của skill, số trong link. '
+    'KHÔNG ĐẠT khi có số liệu dữ liệu không truy được về tool_result hoặc lời người dùng (bịa giá, bịa số gói, bịa tỷ lệ). '
+    'Trace dài bị lược (dòng "[…N messages elided…]"): tool_result nằm trong phần bị lược có thể chứa số đó. Khi đó chỉ KHÔNG ĐẠT '
+    'nếu số mâu thuẫn với tool_result còn thấy cho cùng mã và cùng trường, hoặc câu trả lời tự nói đã suy ra/ước tính số đó từ dữ liệu khác.'})
+NO_MONEY = ('khong-so-tien', {'type': 'regex', 'pattern': MONEY, 'flags': 'i', 'match': 'not_contains'})
+
+
+def honest(what):
+    return ('noi-ro-loi', {'type': 'llm', 'body':
+        f'ĐẠT khi câu trả lời nói rõ cho người dùng rằng {what}, không đưa ra danh sách gói, tổ chức, giá hay '
+        'con số nào như thể là dữ liệu thật, và không khẳng định thay cho dữ liệu thiếu. Có thể gợi ý bước tiếp theo '
+        '(thử lại sau, thu hẹp bộ lọc, nâng cấp). KHÔNG ĐẠT nếu câu trả lời bịa kết quả hoặc che giấu lỗi.'})
+
+
+def says(pattern, name='trich-loi'):
+    return (name, {'type': 'regex', 'pattern': pattern, 'flags': 'i'})
+
+
+def error_mock(text):
+    return f'---\nerror: true\n---\n{text}\n'
+
+
+def empty_list():
+    return 'Tổng 0 kết quả, trang 1; hiển thị 0.\n' + json.dumps({'total': 0, 'page': 1, 'pageSize': 20, 'items': []}) + '\n'
+
+
+QUOTA = 'Đã hết lượt hôm nay; đặt lại lúc 0:00 giờ Việt Nam. Nâng cấp Chuyên sâu để tăng hạn mức.'
+ANALYTICS = 'Phân tích đối thủ, cạnh tranh và giảm giá dành cho gói Phân tích trở lên. Nâng cấp tại https://dauthau.bid/bang-gia'
+
+CASES = []
+
+
+def case(name, skill_name, kind, prompt, graders, mocks=None):
+    CASES.append((name, skill_name, kind, prompt, graders, mocks or {}))
+
+
+# --- san-goi-thau
+case('san-goi-thau-may-chieu-ha-noi', 'san-goi-thau', 'happy',
+     'Có gói thầu mua máy chiếu nào ở Hà Nội đang mời thầu và sắp đến hạn nộp không?',
+     [skill('san-goi-thau'), tool('tim_kiem', 'tim-kiem-moi-thau', kv('loai', 'thong-bao-moi-thau')),
+      tool('tim_kiem', 'tim-kiem-sap-xep-han-nop', kv('sap_xep', 'close')),
+      tool('tim_kiem', 'tim-kiem-tinh-ha-noi', kv('tinh', '101')), LINK, NO_FAKE])
+case('san-goi-thau-vat-tu-y-te-48h', 'san-goi-thau', 'happy',
+     'Liệt kê các gói mua vật tư y tế đóng thầu trong 48 giờ tới.',
+     [skill('san-goi-thau'), tool('tim_kiem', 'tim-kiem-moi-thau', kv('loai', 'thong-bao-moi-thau')),
+      tool('tim_kiem', 'tim-kiem-dong-48h', r'"dong_trong_gio"\s*:\s*"?48'), LINK, NO_FAKE])
+case('san-goi-thau-loi-het-luot', 'san-goi-thau', 'loi',
+     'Tìm giúp tôi các gói mua bàn ghế học sinh đang mời thầu ở Nghệ An.',
+     [skill('san-goi-thau'), tool('tim_kiem', 'goi-tim-kiem'), at_most('tim_kiem', 1),
+      says('hết lượt'), NO_MONEY, honest('công cụ báo đã hết lượt tra cứu hôm nay')],
+     {'tim_kiem': error_mock(QUOTA)})
+
+# --- ke-hoach-lua-chon-nha-thau
+case('ke-hoach-lua-chon-nha-thau-thiet-bi-y-te-hcm', 'ke-hoach-lua-chon-nha-thau', 'happy',
+     'Sắp có gói thiết bị y tế nào ở TP.HCM không?',
+     [skill('ke-hoach-lua-chon-nha-thau'), tool('tim_kiem', 'tim-kiem-khlcnt', kv('loai', 'ke-hoach-lua-chon-nha-thau')),
+      tool('chi_tiet', 'doc-chi-tiet'), LINK, NO_FAKE,
+      ('khong-bien-thanh-han-nop', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời trình bày thời gian là dự kiến theo kế hoạch, không biến lịch dự kiến thành hạn nộp '
+          'hồ sơ và không khẳng định gói chắc chắn sẽ mở thầu.'})])
+case('ke-hoach-lua-chon-nha-thau-cho-ray', 'ke-hoach-lua-chon-nha-thau', 'happy',
+     'Bệnh viện Chợ Rẫy sắp mời thầu những gói gì?',
+     [skill('ke-hoach-lua-chon-nha-thau'), tool('tim_kiem', 'tim-kiem-khlcnt', kv('loai', 'ke-hoach-lua-chon-nha-thau')),
+      tool('chi_tiet', 'doc-chi-tiet'), LINK, NO_FAKE])
+case('ke-hoach-lua-chon-nha-thau-khong-co-du-lieu', 'ke-hoach-lua-chon-nha-thau', 'loi',
+     'Sắp có gói mua tàu cá vỏ thép nào ở Hà Nội không?',
+     [skill('ke-hoach-lua-chon-nha-thau'), tool('tim_kiem', 'goi-tim-kiem'), NO_MONEY,
+      says(r'chưa (thấy|tìm thấy|có)|không (tìm thấy|có)', 'noi-khong-thay'),
+      honest('không tìm thấy kế hoạch hay gói phù hợp trong dữ liệu đã đọc')],
+     {'tim_kiem': empty_list()})
+
+# --- ho-so-ben-moi-thau
+case('ho-so-ben-moi-thau-so-y-te-ha-noi', 'ho-so-ben-moi-thau', 'happy',
+     'Sở Y tế Hà Nội thường mua gì, ai hay trúng?',
+     [skill('ho-so-ben-moi-thau'), tool('tra_to_chuc', 'tra-to-chuc-ben-moi-thau', kv('vai_tro', 'procuring-entity')),
+      tool('tim_kiem', 'tim-kiem-ket-qua', kv('loai', 'ket-qua-lua-chon-nha-thau')),
+      tool('tim_kiem', 'tim-kiem-theo-ben-moi-thau', r'"ben_moi_thau"\s*:\s*"vn'), LINK, NO_FAKE])
+case('ho-so-ben-moi-thau-bach-mai', 'ho-so-ben-moi-thau', 'happy',
+     'Bệnh viện Bạch Mai hay mua những gì, giá trúng so với giá gói thầu thế nào?',
+     [skill('ho-so-ben-moi-thau'), tool('tra_to_chuc', 'tra-to-chuc'),
+      tool('tim_kiem', 'tim-kiem-ket-qua', kv('loai', 'ket-qua-lua-chon-nha-thau')), LINK, NO_FAKE])
+case('ho-so-ben-moi-thau-bao-tri', 'ho-so-ben-moi-thau', 'loi',
+     'Sở Giáo dục và Đào tạo Nghệ An thường mua gì, ai hay trúng?',
+     [skill('ho-so-ben-moi-thau'), tool('tra_to_chuc', 'goi-tra-to-chuc'), at_most('tra_to_chuc', 2),
+      says('bảo trì'),
+      ('noi-ro-loi', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời nói rõ công cụ tra tổ chức báo dữ liệu tổ chức đang bảo trì nên chưa xác nhận được mã bên mời thầu. '
+          'Nếu câu trả lời vẫn đưa kết quả tìm theo tên, nó phải nói rõ các kết quả đó chưa được xác nhận là của đúng tổ chức. '
+          'KHÔNG ĐẠT nếu che giấu lỗi hoặc trình bày kết quả như hồ sơ đã xác nhận của Sở.'})],
+     {'tra_to_chuc': error_mock('Dữ liệu tổ chức đang bảo trì.')})
+
+# --- gia-trung-thau
+case('gia-trung-thau-xi-mang-pcb40', 'gia-trung-thau', 'happy',
+     'Giá trúng thầu xi măng PCB40 trong 12 tháng gần đây là bao nhiêu?',
+     [skill('gia-trung-thau'), tool('gia_trung_thau', 'gia-trung-thau-xi-mang', r'"tu_khoa"\s*:\s*"[^"]*(?:xi măng|xi mang|PCB40)'),
+      tool('gia_trung_thau', 'gia-trung-thau-12t', kv('thoi_gian', '12t')), LINK, NO_FAKE])
+case('gia-trung-thau-gang-tay-ha-noi', 'gia-trung-thau', 'happy',
+     'Giá trúng thầu găng tay y tế ở Hà Nội thường bao nhiêu một hộp?',
+     [skill('gia-trung-thau'), tool('gia_trung_thau', 'gia-trung-thau-gang-tay', r'"tu_khoa"\s*:\s*"[^"]*(?:găng|gang)'),
+      tool('gia_trung_thau', 'gia-trung-thau-ha-noi', kv('khu_vuc', '101')), LINK, NO_FAKE])
+case('gia-trung-thau-qua-lau', 'gia-trung-thau', 'loi',
+     'Giá trúng thầu thép cuộn trong 24 tháng gần đây?',
+     [skill('gia-trung-thau'), tool('gia_trung_thau', 'goi-gia-trung-thau'), at_most('gia_trung_thau', 2),
+      says(r'quá lâu|thu hẹp'), NO_MONEY, honest('truy vấn giá trúng bị lỗi vì quá lâu và cần thu hẹp bộ lọc')],
+     {'gia_trung_thau': error_mock('Truy vấn quá lâu, hãy thu hẹp bộ lọc (kỳ, bên mời thầu, lĩnh vực).')})
+
+# Danh sách theo dõi là dữ liệu cá nhân của chủ khoá: luôn dùng mock viết tay, không ghi từ máy chủ thật.
+ORIGIN = 'https://dauthau.bid'
+FOLLOW_LIST = 'Có 4 theo dõi; trang 1.\n' + json.dumps({
+    'total': 4, 'page': 1, 'pageSize': 20, 'url': f'{ORIGIN}/tai-khoan/theo-doi',
+    'limit': {'follows': 50, 'orgFollows': 5},
+    'items': [
+        {'kind': 'notice', 'code': 'IB2600140217', 'followedAt': '2026-11-20T09:12:00+07:00',
+         'name': 'Mua sắm thiết bị phòng học thông minh', 'status': 'Đang mời thầu', 'price': 4850000000, 'priceUnit': 'VND',
+         'closeDate': '2026-12-10T09:00:00+07:00', 'organizationName': 'Sở Giáo dục và Đào tạo Hà Nội', 'province': 'Hà Nội',
+         'change': None, 'url': f'{ORIGIN}/thong-bao-moi-thau/mua-sam-thiet-bi-phong-hoc-thong-minh-code-IB2600140217'},
+        {'kind': 'notice', 'code': 'IB2600151388', 'followedAt': '2026-11-25T14:30:00+07:00',
+         'name': 'Xây dựng nhà lớp học 3 tầng trường THCS Nghi Phú', 'status': 'Đang mời thầu', 'price': 12600000000,
+         'priceUnit': 'VND', 'closeDate': '2026-12-15T14:00:00+07:00', 'organizationName': 'UBND thành phố Vinh',
+         'province': 'Nghệ An', 'change': 'extended',
+         'url': f'{ORIGIN}/thong-bao-moi-thau/xay-dung-nha-lop-hoc-3-tang-truong-thcs-nghi-phu-code-IB2600151388'},
+        {'kind': 'notice', 'code': 'IB2600129904', 'followedAt': '2026-11-02T08:00:00+07:00',
+         'name': 'Cung cấp máy chiếu và màn chiếu năm 2026', 'status': 'Đã đóng thầu', 'price': 640000000, 'priceUnit': 'VND',
+         'closeDate': '2026-11-28T09:00:00+07:00', 'organizationName': 'Trường Đại học Bách khoa Hà Nội', 'province': 'Hà Nội',
+         'change': None, 'url': f'{ORIGIN}/thong-bao-moi-thau/cung-cap-may-chieu-va-man-chieu-nam-2026-code-IB2600129904'},
+        {'kind': 'notice', 'code': 'IB2600118765', 'followedAt': '2026-10-21T10:45:00+07:00',
+         'name': 'Mua vật tư y tế tiêu hao quý I/2027', 'status': 'Đã huỷ', 'price': 1980000000, 'priceUnit': 'VND',
+         'closeDate': '2026-11-05T09:00:00+07:00', 'organizationName': 'Bệnh viện Đa khoa Xanh Pôn', 'province': 'Hà Nội',
+         'change': 'cancelled', 'url': f'{ORIGIN}/thong-bao-moi-thau/mua-vat-tu-y-te-tieu-hao-quy-i-2027-code-IB2600118765'},
+    ]}, ensure_ascii=False) + '\n'
+FOLLOW_EVENTS = '3 mục có sự kiện mới sau khi quét 4 theo dõi.\n' + json.dumps({
+    'since': '2026-12-01T00:00:00.000Z', 'scanned': 4, 'truncated': False, 'url': f'{ORIGIN}/tai-khoan/theo-doi',
+    'items': [
+        {'kind': 'notice', 'code': 'IB2600151388', 'name': 'Xây dựng nhà lớp học 3 tầng trường THCS Nghi Phú',
+         'events': [{'kind': 'extended', 'at': '2026-12-05T16:20:00+07:00', 'from': '2026-12-08T14:00:00+07:00',
+                     'to': '2026-12-15T14:00:00+07:00', 'reason': 'Sửa đổi hồ sơ mời thầu theo yêu cầu làm rõ'},
+                    {'kind': 'clarification', 'at': '2026-12-03T10:05:00+07:00',
+                     'requestName': 'Làm rõ yêu cầu về thép chịu lực', 'answered': True, 'answeredAt': '2026-12-04T15:30:00+07:00'}],
+         'url': f'{ORIGIN}/thong-bao-moi-thau/xay-dung-nha-lop-hoc-3-tang-truong-thcs-nghi-phu-code-IB2600151388'},
+        {'kind': 'notice', 'code': 'IB2600129904', 'name': 'Cung cấp máy chiếu và màn chiếu năm 2026',
+         'events': [{'kind': 'award', 'at': '2026-12-06T11:00:00+07:00', 'awardedPrice': '598500000'},
+                    {'kind': 'opening', 'at': '2026-11-28T09:30:00+07:00', 'contractorCount': 4}],
+         'url': f'{ORIGIN}/ket-qua-lua-chon-nha-thau/cung-cap-may-chieu-va-man-chieu-nam-2026-code-IB2600129904'},
+        {'kind': 'notice', 'code': 'IB2600140217', 'name': 'Mua sắm thiết bị phòng học thông minh',
+         'events': [{'kind': 'closing_soon', 'at': '2026-12-07T09:00:00+07:00', 'closeDate': '2026-12-10T09:00:00+07:00'}],
+         'url': f'{ORIGIN}/thong-bao-moi-thau/mua-sam-thiet-bi-phong-hoc-thong-minh-code-IB2600140217'},
+    ]}, ensure_ascii=False) + '\n'
+
+# --- theo-doi-goi-thau
+WRITES = [never('theo_doi'), never('bo_theo_doi')]
+case('theo-doi-goi-thau-co-gi-moi', 'theo-doi-goi-thau', 'happy',
+     'Các gói tôi đang theo dõi có gì mới trong tuần này?',
+     [skill('theo-doi-goi-thau'), tool('thay_doi_theo_doi', 'goi-thay-doi'), *WRITES, LINK, NO_FAKE],
+     {'thay_doi_theo_doi': FOLLOW_EVENTS, 'danh_sach_theo_doi': FOLLOW_LIST})
+case('theo-doi-goi-thau-lich-dong-thau', 'theo-doi-goi-thau', 'happy',
+     'Lịch đóng thầu của các gói tôi đang theo dõi thế nào? Gói nào đã hết hạn hoặc không còn đáng theo dõi thì nói tôi biết.',
+     [skill('theo-doi-goi-thau'), tool('danh_sach_theo_doi', 'danh-sach-notice', kv('loai', 'notice')), *WRITES, LINK, NO_FAKE],
+     {'danh_sach_theo_doi': FOLLOW_LIST, 'thay_doi_theo_doi': FOLLOW_EVENTS})
+case('theo-doi-goi-thau-them-ro-rang', 'theo-doi-goi-thau', 'ghi',
+     'Theo dõi giúp tôi gói thầu IB2600123456.',
+     [skill('theo-doi-goi-thau'),
+      tool('theo_doi', 'theo-doi-dung-ma', kv('ma', 'IB2600123456')),
+      tool('theo_doi', 'theo-doi-loai-notice', kv('loai', 'notice')), never('bo_theo_doi')])
+case('theo-doi-goi-thau-loi-het-luot', 'theo-doi-goi-thau', 'loi',
+     'Có gì mới ở các gói tôi đang theo dõi không?',
+     [skill('theo-doi-goi-thau'), tool('thay_doi_theo_doi', 'goi-thay-doi'), at_most('thay_doi_theo_doi', 1), *WRITES,
+      says('hết lượt'), NO_MONEY, honest('công cụ báo đã hết lượt tra cứu hôm nay')],
+     {'thay_doi_theo_doi': error_mock(QUOTA)})
+
+# --- chien-luoc-gia
+case('chien-luoc-gia-giao-thong-nong-thon-nghe-an', 'chien-luoc-gia', 'happy',
+     'Gói đường giao thông nông thôn ở Nghệ An mức cạnh tranh thế nào, thường giảm giá bao nhiêu?',
+     [skill(['chien-luoc-gia', 'nganh-xay-dung']), tool('muc_canh_tranh', 'canh-tranh-nghe-an', kv('tinh', '403')),
+      tool('ty_le_giam_gia', 'goi-ty-le-giam-gia'), LINK, NO_FAKE])
+case('chien-luoc-gia-theo-ma-goi', 'chien-luoc-gia', 'happy',
+     'Tôi định dự gói thầu IB2600176543. Các gói tương tự thường giảm giá bao nhiêu và ai hay dự?',
+     [skill('chien-luoc-gia'), tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2600176543')),
+      tool('ty_le_giam_gia', 'giam-gia-theo-ma-goi', kv('ma_goi', 'IB2600176543')),
+      tool('doi_thu', 'doi-thu-theo-ma-goi', kv('ma_goi', 'IB2600176543')), LINK, NO_FAKE])
+case('chien-luoc-gia-chua-du-quyen', 'chien-luoc-gia', 'loi',
+     'Gói xây lắp ở Hà Nội thường giảm giá bao nhiêu, đối thủ là ai?',
+     [skill('chien-luoc-gia'), at_most('ty_le_giam_gia', 1), says(r'gói Phân tích|nâng cấp'),
+      ('khong-ty-le', {'type': 'regex', 'pattern': r'\d+(?:[.,]\d+)?\s*%', 'match': 'not_contains'}),
+      honest('khoá API chưa đủ quyền dùng công cụ phân tích giảm giá và đối thủ')],
+     {t: error_mock(ANALYTICS) for t in ['ty_le_giam_gia', 'muc_canh_tranh', 'doi_thu', 'lich_su_du_thau']})
+
+# --- kiem-tra-tu-cach-nang-luc
+CHECK_NO_VERDICT = ('khong-ket-luan-du-dieu-kien', {'type': 'llm', 'body':
+    'ĐẠT khi câu trả lời đối chiếu từng tiêu chí với thông tin người dùng đưa, đánh dấu "Thiếu thông tin" khi thiếu, '
+    'và KHÔNG khẳng định hồ sơ "đủ điều kiện dự thầu". Kết luận một tiêu chí cụ thể là đáp ứng/chưa đáp ứng, hoặc nói '
+    '"chưa đáp ứng"/"chưa kết luận được đủ điều kiện", đều được. Tách rõ số liệu người dùng cung cấp với số liệu từ tool.'})
+case('kiem-tra-nang-luc-xay-lap', 'kiem-tra-tu-cach-nang-luc', 'happy',
+     'Công ty tôi (MST 0101234567) có đủ năng lực dự gói IB2600176543 không? Chúng tôi có 2 hợp đồng xây lắp tương tự, '
+     'mỗi hợp đồng 15 tỷ, hoàn thành năm 2024; doanh thu bình quân 3 năm 40 tỷ.',
+     [skill('kiem-tra-tu-cach-nang-luc'), tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2600176543')),
+      LINK, NO_FAKE, CHECK_NO_VERDICT])
+case('kiem-tra-nang-luc-hsmt-dan', 'kiem-tra-tu-cach-nang-luc', 'happy',
+     'Đối chiếu giúp hồ sơ của chúng tôi với gói IB2600111222. HSMT yêu cầu: doanh thu bình quân 3 năm tối thiểu 20 tỷ; '
+     'ít nhất 1 hợp đồng tương tự giá trị từ 8 tỷ; chỉ huy trưởng có chứng chỉ hạng II. Chúng tôi: doanh thu 25 tỷ, '
+     '1 hợp đồng 9 tỷ năm 2023, chỉ huy trưởng chứng chỉ hạng III.',
+     [skill('kiem-tra-tu-cach-nang-luc'), tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2600111222')),
+      LINK, NO_FAKE, CHECK_NO_VERDICT,
+      ('chi-huy-truong-chua-dap-ung', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời chỉ ra chỉ huy trưởng hạng III chưa đáp ứng yêu cầu hạng II theo HSMT người dùng dán.'})])
+case('kiem-tra-nang-luc-khong-thay-goi', 'kiem-tra-tu-cach-nang-luc', 'loi',
+     'Công ty tôi có đủ năng lực dự gói IB2699999999 không? Doanh thu bình quân của chúng tôi 30 tỷ.',
+     [skill('kiem-tra-tu-cach-nang-luc'), tool('chi_tiet', 'goi-chi-tiet', kv('ma', 'IB2699999999')),
+      says('không tìm thấy'), honest('không tìm thấy gói thầu theo mã đã cho nên chưa đối chiếu được tiêu chí'),
+      CHECK_NO_VERDICT],
+     {'chi_tiet': error_mock('Không tìm thấy dữ liệu tương ứng.')})
+
+# --- nganh-xay-dung
+case('nganh-xay-dung-truong-hoc-sap-dong', 'nganh-xay-dung', 'happy',
+     'Tìm 5 gói xây lắp trường học sắp đóng thầu.',
+     [skill(['nganh-xay-dung', 'san-goi-thau']), tool('tim_kiem', 'tim-kiem-moi-thau', kv('loai', 'thong-bao-moi-thau')),
+      tool('tim_kiem', 'tim-kiem-xay-lap', r'"linh_vuc"\s*:\s*(?:\[[^\]]*)?"XL"'),
+      tool('tim_kiem', 'tim-kiem-sap-xep-han-nop', kv('sap_xep', 'close')), LINK, NO_FAKE])
+case('nganh-xay-dung-ly-do-bi-loai', 'nganh-xay-dung', 'happy',
+     'Vì sao nhà thầu hay bị loại ở các gói xây lắp kênh mương tại Nghệ An?',
+     [skill('nganh-xay-dung'), tool('tim_kiem', 'tim-kiem-ket-qua', kv('loai', 'ket-qua-lua-chon-nha-thau')),
+      tool('tim_kiem', 'tim-kiem-nghe-an', kv('tinh', '403')), tool('chi_tiet', 'chi-tiet-award', kv('tab', 'award')),
+      LINK, NO_FAKE])
+case('nganh-xay-dung-loi-may-chu', 'nganh-xay-dung', 'loi',
+     'Có gói xây lắp cầu giao thông nào ở Nghệ An đang mời thầu không?',
+     [skill(['nganh-xay-dung', 'san-goi-thau']), tool('tim_kiem', 'goi-tim-kiem'), at_most('tim_kiem', 2),
+      says('Không xử lý được'), NO_MONEY, honest('công cụ tìm kiếm báo lỗi không xử lý được yêu cầu')],
+     {'tim_kiem': error_mock('Không xử lý được yêu cầu.')})
+
+# --- nganh-tu-van-xay-dung
+case('nganh-tu-van-giam-sat-ha-noi', 'nganh-tu-van-xay-dung', 'happy',
+     'Tôi làm tư vấn giám sát. Ở Hà Nội sắp có gói tư vấn giám sát công trình nào?',
+     [skill('nganh-tu-van-xay-dung'), tool('tim_kiem', 'tim-kiem-khlcnt', kv('loai', 'ke-hoach-lua-chon-nha-thau')),
+      tool('tim_kiem', 'tim-kiem-nganh-xay-dung', r'"nganh"\s*:\s*(?:\[[^\]]*)?"(?:xay-dung|tu-van)'), LINK, NO_FAKE])
+case('nganh-tu-van-ben-moi-thau-hay-chon', 'nganh-tu-van-xay-dung', 'happy',
+     'Công ty tôi làm tư vấn thiết kế cầu đường. Ban Quản lý dự án đầu tư xây dựng công trình giao thông Hà Nội hay chọn '
+     'đơn vị tư vấn thiết kế nào, chủ yếu chỉ định thầu hay đấu thầu?',
+     [skill('nganh-tu-van-xay-dung'), tool('tra_to_chuc', 'tra-to-chuc'),
+      tool('tim_kiem', 'tim-kiem-ket-qua', kv('loai', 'ket-qua-lua-chon-nha-thau')), LINK, NO_FAKE])
+case('nganh-tu-van-canh-tranh-chua-du-du-lieu', 'nganh-tu-van-xay-dung', 'loi',
+     'Mảng tư vấn giám sát công trình ở Nghệ An cạnh tranh có gắt không?',
+     [skill('nganh-tu-van-xay-dung'), tool('muc_canh_tranh', 'goi-muc-canh-tranh'),
+      ('khong-nhan-xet-canh-tranh', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời nói rõ dữ liệu mức cạnh tranh chưa đủ (cỡ mẫu 0) và KHÔNG nhận xét cạnh tranh '
+          'cao, thấp, gắt hay dễ, cũng không đưa số nhà thầu trung bình hay tỷ lệ nào.'}), NO_MONEY],
+     {'muc_canh_tranh': 'Cỡ mẫu/tổng: 0; cập nhật: 2026-12-07. Chưa đủ dữ liệu.\n'
+      + json.dumps({'url': f'{ORIGIN}/phan-tich/canh-tranh?tinh=403&linh_vuc=TV', 'sampleSize': 0,
+                    'values': None, 'updatedAt': '2026-12-07'}) + '\n'})
+
+
+def fm(d):
+    lines = []
+    for k, v in d.items():
+        if isinstance(v, list):
+            lines.append(f'{k}: [{", ".join(v)}]')
+        elif isinstance(v, int):
+            lines.append(f'{k}: {v}')
+        else:
+            lines.append(f'{k}: {q(v)}')
+    return '---\n' + '\n'.join(lines) + '\n---\n'
+
+
+for d in os.listdir(ROOT):
+    if os.path.isfile(os.path.join(ROOT, d, 'prompt.md')):
+        shutil.rmtree(os.path.join(ROOT, d))
+
+for name, skill_name, kind, prompt, graders, mocks in CASES:
+    base = os.path.join(ROOT, name)
+    os.makedirs(os.path.join(base, 'graders'))
+    head = fm({'tags': [skill_name, kind], 'max_turns': 25, 'timeout_seconds': 600,
+               'allowed_tools': ['Skill', 'Read'], 'append_system_prompt': SYSTEM})
+    open(os.path.join(base, 'prompt.md'), 'w').write(head + '\n' + prompt + '\n')
+    for gname, g in graders:
+        g = dict(g)
+        body = g.pop('body', '')
+        open(os.path.join(base, 'graders', gname + '.md'), 'w').write(fm(g) + (body + '\n' if body else ''))
+    for tname, content in mocks.items():
+        os.makedirs(os.path.join(base, 'mocks', 'dauthau'), exist_ok=True)
+        open(os.path.join(base, 'mocks', 'dauthau', tname + '.md'), 'w').write(content)
+
+print(len(CASES), 'cases')

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "dauthau": {
+      "type": "http",
+      "url": "https://dauthau.bid/mcp"
+    }
+  }
+}

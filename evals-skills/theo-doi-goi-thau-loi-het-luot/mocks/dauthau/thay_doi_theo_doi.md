@@ -1,4 +1,4 @@
 ---
 error: true
 ---
-Đã hết lượt hôm nay; đặt lại lúc 0:00 giờ Việt Nam. Nâng cấp Chuyên sâu để tăng hạn mức.
+Đã hết lượt của kỳ này; đặt lại ngày 01/01/2027. Gói Chuyên sâu có hạn mức cao hơn. Xem các gói tại https://dauthau.bid/bang-gia.

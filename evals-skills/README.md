@@ -37,7 +37,7 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 
 | Skill | Case happy | Case lỗi / không có dữ liệu |
 |---|---|---|
-| san-goi-thau | máy chiếu Hà Nội sắp đến hạn; vật tư y tế đóng trong 48 giờ | `tim_kiem` hết lượt trong ngày |
+| san-goi-thau | máy chiếu Hà Nội sắp đến hạn; vật tư y tế đóng trong 48 giờ | `tim_kiem` hết lượt của kỳ |
 | ke-hoach-lua-chon-nha-thau | thiết bị y tế TP.HCM (gốc 07/12); Bệnh viện Chợ Rẫy | `tim_kiem` trả 0 kết quả |
 | ho-so-ben-moi-thau | Sở Y tế Hà Nội mua gì, ai hay trúng (gốc); Bạch Mai | `tra_to_chuc` báo dữ liệu tổ chức bảo trì |
 | gia-trung-thau | xi măng PCB40 12 tháng (gốc); găng tay y tế Hà Nội | `gia_trung_thau` quá thời gian |

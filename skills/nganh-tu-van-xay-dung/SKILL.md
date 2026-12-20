@@ -26,7 +26,7 @@ Dùng `muc_canh_tranh` để xem mức độ cạnh tranh, kèm `url` cho số l
 ## Việc 2. Bên mời thầu hay chọn đơn vị nào
 
 1. `tra_to_chuc` lấy mã bên mời thầu. Làm như skill `ho-so-ben-moi-thau`, lọc `linh_vuc: TV`.
-2. `doi_thu` cần gói Phân tích trở lên; gói Theo dõi chỉ xem trước 3 kết quả đầu theo `ma`, không có kết quả trúng thầu. Chỉ khi đã biết tài khoản từ gói Chuyên sâu trở lên mới gọi `lich_su_du_thau` để xem các đơn vị thường được chọn và hình thức (`competitive` / `direct`); nếu tài khoản không đủ quyền hoặc chưa rõ gói, bỏ qua lịch sử và nêu giới hạn.
+2. `doi_thu` cần gói Phân tích trở lên; gói Miễn phí và Theo dõi chỉ xem trước 3 kết quả đầu theo `ma` trong tối đa 36 tháng gần nhất, không có kết quả trúng thầu. Chỉ khi đã biết tài khoản từ gói Chuyên sâu trở lên mới gọi `lich_su_du_thau` để xem các đơn vị thường được chọn và hình thức (`competitive` / `direct`); nếu tài khoản không đủ quyền hoặc chưa rõ gói, bỏ qua lịch sử và nêu giới hạn.
 3. Chỉ nêu số đếm có link. Không suy diễn quan hệ, không gợi ý cách để được chỉ định.
 
 ## Việc 3. Đối chiếu năng lực tư vấn

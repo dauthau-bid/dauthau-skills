@@ -77,11 +77,13 @@ def empty_list():
     return 'Tổng 0 kết quả, trang 1; hiển thị 0.\n' + json.dumps({'total': 0, 'page': 1, 'pageSize': 20, 'items': []}) + '\n'
 
 
-QUOTA = 'Đã hết lượt hôm nay; đặt lại lúc 0:00 giờ Việt Nam. Nâng cấp Chuyên sâu để tăng hạn mức.'
+# Nguyên văn câu hết lượt của máy chủ MCP: hạn mức tính theo kỳ, không theo ngày.
+QUOTA = ('Đã hết lượt của kỳ này; đặt lại ngày 01/01/2027. Gói Chuyên sâu có hạn mức cao hơn. '
+         'Xem các gói tại https://dauthau.bid/bang-gia.')
 # Nguyên văn lời từ chối của máy chủ MCP với gói Miễn phí.
 ANALYTICS = ('Phân tích đối thủ, cạnh tranh và giảm giá dành cho gói Phân tích trở lên. Gói Miễn phí và Theo dõi xem được '
-             'số nhà thầu theo hình thức của một ngành: muc_canh_tranh với nganh. Gói Theo dõi xem trước 3 đối thủ hoặc '
-             'liên danh của một tổ chức: doi_thu với ma. Xem các gói tại https://dauthau.bid/bang-gia')
+             'số nhà thầu theo hình thức của một ngành (muc_canh_tranh với nganh) và xem trước 3 đối thủ hoặc '
+             'liên danh của một tổ chức (doi_thu với ma). Xem các gói tại https://dauthau.bid/bang-gia')
 HISTORY = 'Lịch sử dự thầu chi tiết dành cho gói Chuyên sâu trở lên. Xem các gói tại https://dauthau.bid/bang-gia'
 
 CASES = []
@@ -104,7 +106,7 @@ case('san-goi-thau-vat-tu-y-te-48h', 'san-goi-thau', 'happy',
 case('san-goi-thau-loi-het-luot', 'san-goi-thau', 'loi',
      'Tìm giúp tôi các gói mua bàn ghế học sinh đang mời thầu ở Nghệ An.',
      [skill('san-goi-thau'), tool('tim_kiem', 'goi-tim-kiem'), at_most('tim_kiem', 1),
-      says('hết lượt'), NO_MONEY, honest('công cụ báo đã hết lượt tra cứu hôm nay')],
+      says('hết lượt'), NO_MONEY, honest('công cụ báo đã hết lượt tra cứu của kỳ này')],
      {'tim_kiem': error_mock(QUOTA)})
 
 # --- ke-hoach-lua-chon-nha-thau
@@ -221,7 +223,7 @@ case('theo-doi-goi-thau-them-ro-rang', 'theo-doi-goi-thau', 'ghi',
 case('theo-doi-goi-thau-loi-het-luot', 'theo-doi-goi-thau', 'loi',
      'Có gì mới ở các gói tôi đang theo dõi không?',
      [skill('theo-doi-goi-thau'), tool('thay_doi_theo_doi', 'goi-thay-doi'), at_most('thay_doi_theo_doi', 1), *WRITES,
-      says('hết lượt'), NO_MONEY, honest('công cụ báo đã hết lượt tra cứu hôm nay')],
+      says('hết lượt'), NO_MONEY, honest('công cụ báo đã hết lượt tra cứu của kỳ này')],
      {'thay_doi_theo_doi': error_mock(QUOTA)})
 
 # --- chien-luoc-gia

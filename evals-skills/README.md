@@ -10,7 +10,7 @@ Bộ eval nằm ở `evals-skills/` và được khai báo trong `.claude-plugin
 "experimental": { "evals": "evals-skills" }
 ```
 
-Nhờ vậy lệnh `claude plugin eval .` (chạy từ gốc repo) tự tìm đúng thư mục.
+Nhờ vậy lệnh `claude plugin eval .` (chạy từ thư mục gốc của plugin, nơi có `.claude-plugin/`) tự tìm đúng thư mục.
 
 ## Cấu trúc
 
@@ -21,7 +21,7 @@ evals-skills/
 ├── <case>/mocks/dauthau/*.md   mock riêng của case (lỗi, rỗng); đè mock chung cùng tên tool
 ├── mocks/dauthau/_tools.json   tools/list của server (mô tả và schema thật)
 ├── mocks/dauthau/danh_muc.md   danh mục thật, đọc theo {input.loai} từ mocks/dauthau/danh_muc/*.json
-├── mocks/dauthau/_server.md    agent giả lập 12 tool dữ liệu còn lại (dữ liệu GIẢ, chỉ để chạy không cần khoá)
+├── mocks/dauthau/_server.md    agent giả lập 12 tool dữ liệu còn lại (dữ liệu GIẢ, chỉ để chạy không cần tài khoản DauThau.bid)
 ├── gen-cases.py                sinh lại các thư mục case (prompt, grader, mock lỗi) từ danh sách trong file
 ├── record.json                 các lượt gọi cần ghi từ máy chủ thật cho từng case
 └── record-real.py              ghi kết quả MCP thật thành mock cố định của case
@@ -42,7 +42,7 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 | ho-so-ben-moi-thau | Sở Y tế Hà Nội mua gì, ai hay trúng (gốc); Bạch Mai | `tra_to_chuc` báo dữ liệu tổ chức bảo trì |
 | gia-trung-thau | xi măng PCB40 12 tháng (gốc); găng tay y tế Hà Nội | `gia_trung_thau` quá thời gian |
 | theo-doi-goi-thau | có gì mới; lịch đóng thầu; thêm theo dõi khi được yêu cầu rõ (tag `ghi`) | `thay_doi_theo_doi` hết lượt |
-| chien-luoc-gia | đường giao thông nông thôn Nghệ An (gốc); theo mã gói | khoá chưa có quyền phân tích |
+| chien-luoc-gia | đường giao thông nông thôn Nghệ An (gốc); theo mã gói | tài khoản chưa có quyền phân tích |
 | kiem-tra-tu-cach-nang-luc | MST + mã gói; HSMT người dùng dán | `chi_tiet` không tìm thấy gói |
 | nganh-xay-dung | 5 gói xây lắp trường học sắp đóng (gốc); lý do bị loại kênh mương Nghệ An | `tim_kiem` lỗi máy chủ |
 | nganh-tu-van-xay-dung | tư vấn giám sát Hà Nội (gốc); Ban QLDA hay chọn ai | `muc_canh_tranh` chưa đủ dữ liệu |
@@ -77,7 +77,7 @@ claude plugin eval . --no-publish
 
 Kết quả nằm ở `evals-skills/results/<thời điểm>/` (đã gitignore).
 
-## Kết quả chạy thử (08/12/2026, mock giả lập, không khoá)
+## Kết quả chạy thử (08/12/2026, mock giả lập, không cần tài khoản DauThau.bid)
 
 Lệnh: `claude plugin eval . --runs 1 --ablation none -j 4`, model mặc định (Opus 5.5), judge Haiku.
 
@@ -154,4 +154,4 @@ claude plugin eval . --mocks off \
 
 ## `_tools.json` và danh mục
 
-`mocks/dauthau/_tools.json` và `mocks/dauthau/danh_muc/*.json` là bản chụp `tools/list` và danh mục công khai của máy chủ DauThau.bid tại thời điểm viết bộ eval. Khi có token OAuth, `record-real.py` ghi đè `_tools.json` bằng bản mới nhất. Repo không kèm bản ghi kết quả thật của các tool dữ liệu.
+`mocks/dauthau/_tools.json` và `mocks/dauthau/danh_muc/*.json` là bản chụp `tools/list` và danh mục công khai của máy chủ DauThau.bid tại thời điểm viết bộ eval. Khi có token OAuth, `record-real.py` ghi đè `_tools.json` bằng bản mới nhất. Bản phát hành công khai không kèm bản ghi kết quả thật của các tool dữ liệu.

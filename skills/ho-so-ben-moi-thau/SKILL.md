@@ -19,6 +19,6 @@ Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi m
 
 ## Luật
 
-- Với số liệu từ công cụ, dẫn `url` nguồn ở mỗi dòng. Ghi rõ “tổng hợp trên N bản ghi đã đọc”, không coi đó là toàn bộ lịch sử. Nguồn là dữ liệu công khai từ Hệ thống mạng đấu thầu quốc gia; dữ liệu cũ có thể thiếu. Starter xem tối đa 5 trang.
+- Với số liệu từ công cụ, dẫn `url` nguồn ở mỗi dòng. Ghi rõ “tổng hợp trên N bản ghi đã đọc”, không coi đó là toàn bộ lịch sử. Nguồn là dữ liệu công khai từ Hệ thống mạng đấu thầu quốc gia; dữ liệu cũ có thể thiếu. Gói Miễn phí xem tối đa 5 trang.
 - `isError: true`: đọc nguyên văn thông điệp cho người dùng, kèm liên kết có trong thông điệp. Khi gói hiện tại chưa có tính năng, đã hết lượt hoặc thiếu quyền, nói rõ giới hạn và không thử lại công cụ đó. Lỗi khác chỉ thử lại một lần.
 - Với câu hỏi về luật, không trả lời theo trí nhớ. Nói “tra cứu pháp lý chưa có trong bộ skill” và hướng người dùng đến [Cơ sở dữ liệu quốc gia về văn bản pháp luật](https://vbpl.vn).

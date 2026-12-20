@@ -12,6 +12,7 @@ Bộ **skill đấu thầu** (Claude skill) giúp Claude tra cứu và phân tí
 - [Ví dụ câu hỏi](#ví-dụ-câu-hỏi)
 - [Câu hỏi thường gặp](#câu-hỏi-thường-gặp)
 - [Bộ eval](#bộ-eval)
+- [Giấy phép](#giấy-phép)
 - [English summary](#english-summary)
 
 ## Bộ skill gồm những gì
@@ -113,9 +114,13 @@ Máy chủ MCP dùng được với mọi trợ lý hỗ trợ MCP và OAuth. Ri
 
 Thư mục [`evals-skills/`](evals-skills/README.md) chứa 28 ca kiểm cho chín skill, chạy bằng `claude plugin eval` với dữ liệu giả lập, không cần tài khoản DauThau.bid.
 
+## Giấy phép
+
+Nội dung repo này phát hành theo [giấy phép MIT](LICENSE), © 2026 DauThau.bid. Dữ liệu và dịch vụ DauThau.bid được dùng theo [điều khoản sử dụng của DauThau.bid](https://dauthau.bid/dieu-khoan-su-dung).
+
 ## English summary
 
-Vietnamese public procurement skills for Claude. This repository is a Claude Code plugin with nine skills that guide Claude through common bidding workflows in Vietnam: finding open tender notices, reading contractor selection plans, profiling procuring entities, checking winning prices, tracking notices, studying historical discounts and competition, and checking a bidder's capacity against tender requirements, plus two industry packs for construction works and construction consulting. Data comes from Vietnam's National E-Procurement System (muasamcong.mof.gov.vn) through the [DauThau.bid procurement data](https://dauthau.bid) MCP server at `https://dauthau.bid/mcp` (OAuth sign-in with a DauThau.bid account). The skills and their answers are in Vietnamese.
+Vietnamese public procurement skills for Claude. This repository is a Claude Code plugin with nine skills that guide Claude through common bidding workflows in Vietnam: finding open tender notices, reading contractor selection plans, profiling procuring entities, checking winning prices, tracking notices, studying historical discounts and competition, and checking a bidder's capacity against tender requirements, plus two industry packs for construction works and construction consulting. Data comes from Vietnam's National E-Procurement System (muasamcong.mof.gov.vn) through the [DauThau.bid procurement data](https://dauthau.bid) MCP server at `https://dauthau.bid/mcp` (OAuth sign-in with a DauThau.bid account). The skills and their answers are in Vietnamese. Released under the MIT License.
 
 Install in Claude Code:
 

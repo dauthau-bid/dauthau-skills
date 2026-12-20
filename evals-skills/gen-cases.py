@@ -157,7 +157,7 @@ case('gia-trung-thau-qua-lau', 'gia-trung-thau', 'loi',
       says(r'quá lâu|thu hẹp'), NO_MONEY, honest('truy vấn giá trúng bị lỗi vì quá lâu và cần thu hẹp bộ lọc')],
      {'gia_trung_thau': error_mock('Truy vấn quá lâu, hãy thu hẹp bộ lọc (kỳ, bên mời thầu, lĩnh vực).')})
 
-# Danh sách theo dõi là dữ liệu cá nhân của chủ khoá: luôn dùng mock viết tay, không ghi từ máy chủ thật.
+# Danh sách theo dõi là dữ liệu cá nhân của chủ tài khoản: luôn dùng mock viết tay, không ghi từ máy chủ thật.
 ORIGIN = 'https://dauthau.bid'
 FOLLOW_LIST = 'Có 4 theo dõi; trang 1.\n' + json.dumps({
     'total': 4, 'page': 1, 'pageSize': 20, 'url': f'{ORIGIN}/tai-khoan/theo-doi',
@@ -234,7 +234,7 @@ case('chien-luoc-gia-chua-du-quyen', 'chien-luoc-gia', 'loi',
      'Gói xây lắp ở Hà Nội thường giảm giá bao nhiêu, đối thủ là ai?',
      [skill('chien-luoc-gia'), at_most('ty_le_giam_gia', 1), says(r'gói Phân tích|nâng cấp'),
       ('khong-ty-le', {'type': 'regex', 'pattern': r'\d+(?:[.,]\d+)?\s*%', 'match': 'not_contains'}),
-      honest('khoá API chưa đủ quyền dùng công cụ phân tích giảm giá và đối thủ')],
+      honest('tài khoản chưa đủ quyền dùng công cụ phân tích giảm giá và đối thủ')],
      {t: error_mock(ANALYTICS) for t in ['ty_le_giam_gia', 'muc_canh_tranh', 'doi_thu', 'lich_su_du_thau']})
 
 # --- kiem-tra-tu-cach-nang-luc

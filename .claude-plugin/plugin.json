@@ -9,6 +9,7 @@
   "homepage": "https://dauthau.bid",
   "privacyPolicyUrl": "https://dauthau.bid/chinh-sach-bao-mat",
   "repository": "https://github.com/dauthau-bid/dauthau-skills",
+  "license": "MIT",
   "keywords": ["đấu thầu", "đấu thầu qua mạng", "muasamcong", "procurement", "vietnam", "mcp"],
   "experimental": {
     "evals": "evals-skills"

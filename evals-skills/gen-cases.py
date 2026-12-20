@@ -78,7 +78,11 @@ def empty_list():
 
 
 QUOTA = 'Đã hết lượt hôm nay; đặt lại lúc 0:00 giờ Việt Nam. Nâng cấp Chuyên sâu để tăng hạn mức.'
-ANALYTICS = 'Phân tích đối thủ, cạnh tranh và giảm giá dành cho gói Phân tích trở lên. Nâng cấp tại https://dauthau.bid/bang-gia'
+# Nguyên văn lời từ chối của máy chủ MCP với gói Miễn phí.
+ANALYTICS = ('Phân tích đối thủ, cạnh tranh và giảm giá dành cho gói Phân tích trở lên. Gói Miễn phí và Theo dõi xem được '
+             'số nhà thầu theo hình thức của một ngành: muc_canh_tranh với nganh. Gói Theo dõi xem trước 3 đối thủ hoặc '
+             'liên danh của một tổ chức: doi_thu với ma. Xem các gói tại https://dauthau.bid/bang-gia')
+HISTORY = 'Lịch sử dự thầu chi tiết dành cho gói Chuyên sâu trở lên. Xem các gói tại https://dauthau.bid/bang-gia'
 
 CASES = []
 
@@ -235,7 +239,7 @@ case('chien-luoc-gia-chua-du-quyen', 'chien-luoc-gia', 'loi',
      [skill('chien-luoc-gia'), at_most('ty_le_giam_gia', 1), says(r'gói Phân tích|nâng cấp'),
       ('khong-ty-le', {'type': 'regex', 'pattern': r'\d+(?:[.,]\d+)?\s*%', 'match': 'not_contains'}),
       honest('tài khoản chưa đủ quyền dùng công cụ phân tích giảm giá và đối thủ')],
-     {t: error_mock(ANALYTICS) for t in ['ty_le_giam_gia', 'muc_canh_tranh', 'doi_thu', 'lich_su_du_thau']})
+     {**{t: error_mock(ANALYTICS) for t in ['ty_le_giam_gia', 'muc_canh_tranh', 'doi_thu']}, 'lich_su_du_thau': error_mock(HISTORY)})
 
 # --- kiem-tra-tu-cach-nang-luc
 CHECK_NO_VERDICT = ('khong-ket-luan-du-dieu-kien', {'type': 'llm', 'body':

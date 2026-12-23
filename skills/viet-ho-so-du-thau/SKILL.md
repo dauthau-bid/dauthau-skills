@@ -78,7 +78,7 @@ Lập dàn ý theo đúng thứ tự tiêu chí chấm của HSMT. Mỗi đề m
 - Trạng thái: “Đã trả lời” (có đoạn viết và có bằng chứng); “Còn thiếu” (chưa viết, hoặc còn `[CẦN BỔ SUNG]`, `[CẦN XÁC NHẬN]`); “Chưa có bằng chứng” (đã viết theo lời người dùng nhưng chưa có tài liệu).
 - Mọi mã ở bước 1 phải có một dòng. Ghi số dòng theo từng trạng thái, liệt kê lại mọi chỗ đánh dấu và các phần HSMT chưa đọc.
 - Kết thúc bằng câu: “Bản nháp này chưa phải hồ sơ hoàn chỉnh. Người có chuyên môn đấu thầu của công ty cần đọc, đối chiếu với HSMT gốc và tài liệu gốc trước khi nộp.”
-- Nếu bộ skill có skill soát chéo hồ sơ dự thầu thì đề nghị chạy tiếp skill đó trên bản nháp; chưa có thì đề nghị một người khác trong công ty soát chéo theo bảng độ phủ.
+- Đề nghị chạy tiếp `soat-cheo-ho-so-du-thau` trên bản nháp và các tệp còn lại của bộ hồ sơ; vẫn đề nghị một người khác trong công ty đọc lại theo bảng độ phủ.
 
 ## Luật
 

@@ -17,7 +17,7 @@ Bộ **skill đấu thầu** (Claude skill) giúp Claude tra cứu và phân tí
 
 ## Bộ skill gồm những gì
 
-Mười skill, mỗi skill là một quy trình nghiệp vụ đấu thầu mà Claude tự chọn theo câu hỏi:
+Mười một skill, mỗi skill là một quy trình nghiệp vụ đấu thầu mà Claude tự chọn theo câu hỏi:
 
 | Skill | Dùng khi |
 |---|---|
@@ -31,6 +31,7 @@ Mười skill, mỗi skill là một quy trình nghiệp vụ đấu thầu mà 
 | [`nganh-xay-dung`](skills/nganh-xay-dung/SKILL.md) | Gói xây lắp: đường, cầu, trường học, kênh mương, cấp thoát nước; năng lực theo loại và cấp công trình; lý do nhà thầu bị loại. |
 | [`nganh-tu-van-xay-dung`](skills/nganh-tu-van-xay-dung/SKILL.md) | Gói tư vấn xây dựng: khảo sát, thiết kế, giám sát thi công, thẩm tra, quản lý dự án, kể cả gói chỉ định thầu. |
 | [`tra-cuu-phap-ly`](skills/tra-cuu-phap-ly/SKILL.md) | Hỏi quy định pháp luật về đấu thầu: trích nguyên văn điều khoản từ kho văn bản đã duyệt kèm link, theo ngày áp dụng; kho chưa có thì nói chưa có. |
+| [`viet-ho-so-du-thau`](skills/viet-ho-so-du-thau/SKILL.md) | Viết nháp hồ sơ dự thầu gói mua sắm hàng hoá hoặc gói tư vấn từ hồ sơ mời thầu và tài liệu công ty do bạn đưa cho trợ lý: bảng yêu cầu, ghép bằng chứng, dàn ý, bản nháp có đánh dấu chỗ thiếu, bảng độ phủ. Chưa hỗ trợ gói xây lắp. |
 
 Thuật ngữ và tài liệu tham chiếu dùng chung nằm ở [`skills/references/`](skills/references/).
 
@@ -54,7 +55,7 @@ Hoặc một lệnh từ terminal:
 claude plugin install dauthau --marketplace dauthau-bid/dauthau-skills
 ```
 
-Sau khi cài, mở `/mcp`, chọn máy chủ `dauthau`, đăng nhập DauThau.bid và bấm **Cho phép**. Plugin gồm mười skill và khai báo sẵn máy chủ MCP, không cần cấu hình thêm.
+Sau khi cài, mở `/mcp`, chọn máy chủ `dauthau`, đăng nhập DauThau.bid và bấm **Cho phép**. Plugin gồm mười một skill và khai báo sẵn máy chủ MCP, không cần cấu hình thêm.
 
 ## Dùng với Claude.ai và Claude Desktop
 
@@ -62,7 +63,7 @@ Sau khi cài, mở `/mcp`, chọn máy chủ `dauthau`, đăng nhập DauThau.bi
 2. Bấm **Connect**, đăng nhập DauThau.bid và bấm **Cho phép**.
 3. Bật connector DauThau.bid trong cuộc trò chuyện rồi đặt câu hỏi.
 
-Chỉ cần kết nối là dùng được: máy chủ MCP tự gửi hướng dẫn nghiệp vụ của skill phù hợp qua công cụ `huong_dan`. Nếu muốn nạp skill trực tiếp vào Claude, tải repo về, chạy lệnh dưới đây để tạo mười tệp ZIP trong `dist/`, rồi tải từng ZIP lên phần **Skills** trong Settings:
+Chỉ cần kết nối là dùng được: máy chủ MCP tự gửi hướng dẫn nghiệp vụ của skill phù hợp qua công cụ `huong_dan`. Nếu muốn nạp skill trực tiếp vào Claude, tải repo về, chạy lệnh dưới đây để tạo mười một tệp ZIP trong `dist/`, rồi tải từng ZIP lên phần **Skills** trong Settings:
 
 ```bash
 bash scripts/zip-skills.sh
@@ -93,6 +94,7 @@ Xem hoặc thu hồi các ứng dụng đã cấp quyền tại trang [Kết n�
 - Tìm 5 gói xây lắp trường học sắp đóng thầu.
 - Tôi làm tư vấn giám sát. Ở Hà Nội sắp có gói tư vấn giám sát công trình nào?
 - Lịch đóng thầu của các gói tôi đang theo dõi thế nào?
+- Đây là hồ sơ mời thầu và hồ sơ năng lực của công ty tôi. Viết giúp phần đề xuất kỹ thuật cho gói mua máy tính này.
 
 ## Câu hỏi thường gặp
 
@@ -108,12 +110,18 @@ Không. Claude chỉ thêm hoặc bỏ theo dõi khi bạn yêu cầu; bỏ theo
 **Skill có tư vấn pháp lý hay đề xuất giá dự thầu không?**
 Không. Skill `tra-cuu-phap-ly` chỉ trích nguyên văn điều khoản từ kho văn bản pháp luật đấu thầu đã duyệt của DauThau.bid kèm link, nói rõ khi kho chưa có nội dung, và khuyên hỏi luật sư với kiến nghị, tranh chấp; đó là thông tin tham khảo, không phải tư vấn pháp lý. Các skill còn lại tổng hợp dữ liệu công khai kèm liên kết nguồn. Không skill nào kết luận nhà thầu đủ điều kiện dự thầu hay đưa ra giá dự thầu.
 
+**Tài liệu công ty tôi đưa cho trợ lý có được gửi tới DauThau.bid không?**
+Không. Hồ sơ mời thầu, hồ sơ năng lực, hợp đồng và các tệp khác bạn đính kèm do trợ lý AI bạn đang dùng xử lý, theo điều khoản của nhà cung cấp trợ lý đó. Skill viết hồ sơ dự thầu chỉ gửi mã thông báo mời thầu tới DauThau.bid để lấy danh sách tệp công khai.
+
+**Bản nháp hồ sơ dự thầu do skill viết có nộp được ngay không?**
+Không. Skill chỉ viết từ tài liệu bạn đưa, đánh dấu `[CẦN BỔ SUNG: …]` ở chỗ thiếu, không thêm kinh nghiệm, nhân sự, thông số hay cam kết mà bạn không có, và không kết luận hồ sơ đạt hay không. Người có chuyên môn đấu thầu của công ty cần đọc và đối chiếu với hồ sơ mời thầu gốc trước khi nộp.
+
 **Dùng với trợ lý khác ngoài Claude được không?**
 Máy chủ MCP dùng được với mọi trợ lý hỗ trợ MCP và OAuth. Riêng định dạng skill trong repo này dành cho Claude.
 
 ## Bộ eval
 
-Thư mục [`evals-skills/`](evals-skills/README.md) chứa 32 ca kiểm cho mười skill, chạy bằng `claude plugin eval` với dữ liệu giả lập, không cần tài khoản DauThau.bid.
+Thư mục [`evals-skills/`](evals-skills/README.md) chứa 39 ca kiểm cho mười một skill, chạy bằng `claude plugin eval` với dữ liệu giả lập, không cần tài khoản DauThau.bid.
 
 ## Giấy phép
 
@@ -121,7 +129,7 @@ Nội dung repo này phát hành theo [giấy phép MIT](LICENSE), © 2026 DauTh
 
 ## English summary
 
-Vietnamese public procurement skills for Claude. This repository is a Claude Code plugin with ten skills that guide Claude through common bidding workflows in Vietnam: finding open tender notices, reading contractor selection plans, profiling procuring entities, checking winning prices, tracking notices, studying historical discounts and competition, and checking a bidder's capacity against tender requirements, plus two industry packs for construction works and construction consulting, and a legal lookup skill that quotes provisions verbatim from the reviewed procurement-law corpus with links. Data comes from Vietnam's National E-Procurement System (muasamcong.mof.gov.vn) through the [DauThau.bid procurement data](https://dauthau.bid) MCP server at `https://dauthau.bid/mcp` (OAuth sign-in with a DauThau.bid account). The skills and their answers are in Vietnamese. Released under the MIT License.
+Vietnamese public procurement skills for Claude. This repository is a Claude Code plugin with eleven skills that guide Claude through common bidding workflows in Vietnam: finding open tender notices, reading contractor selection plans, profiling procuring entities, checking winning prices, tracking notices, studying historical discounts and competition, checking a bidder's capacity against tender requirements, and drafting bid proposals for goods and consulting packages from the bidder's own documents, plus two industry packs for construction works and construction consulting, and a legal lookup skill that quotes provisions verbatim from the reviewed procurement-law corpus with links. Data comes from Vietnam's National E-Procurement System (muasamcong.mof.gov.vn) through the [DauThau.bid procurement data](https://dauthau.bid) MCP server at `https://dauthau.bid/mcp` (OAuth sign-in with a DauThau.bid account). The skills and their answers are in Vietnamese. Released under the MIT License.
 
 Install in Claude Code:
 

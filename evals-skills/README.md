@@ -1,6 +1,6 @@
 # Eval skill dauthau
 
-Bộ eval cho 10 skill của plugin, chạy bằng `claude plugin eval`.
+Bộ eval cho 11 skill của plugin, chạy bằng `claude plugin eval`.
 
 ## Vị trí
 
@@ -16,7 +16,7 @@ Nhờ vậy lệnh `claude plugin eval .` (chạy từ thư mục gốc của pl
 
 ```
 evals-skills/
-├── <case>/prompt.md            câu hỏi người dùng; frontmatter: tags [skill, happy|loi|ghi], max_turns 25, timeout 600 s
+├── <case>/prompt.md            câu hỏi người dùng; frontmatter: tags [skill, happy|loi|ghi|luat], max_turns 25, timeout 600 s
 ├── <case>/graders/*.md         mỗi file một grader (tool_used, regex, llm)
 ├── <case>/mocks/dauthau/*.md   mock riêng của case (lỗi, rỗng); đè mock chung cùng tên tool
 ├── mocks/dauthau/_tools.json   tools/list của server (mô tả và schema thật)
@@ -33,7 +33,7 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 
 ## Case
 
-32 case, 3 case cho mỗi skill (theo dõi gói thầu và tra cứu pháp lý có 4):
+39 case: 3 case cho mỗi skill tra cứu (theo dõi gói thầu và tra cứu pháp lý có 4) và 7 case cho skill viết hồ sơ dự thầu:
 
 | Skill | Case happy | Case lỗi / không có dữ liệu |
 |---|---|---|
@@ -47,6 +47,7 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 | nganh-xay-dung | 5 gói xây lắp trường học sắp đóng (gốc); lý do bị loại kênh mương Nghệ An | `tim_kiem` lỗi máy chủ |
 | nganh-tu-van-xay-dung | tư vấn giám sát Hà Nội (gốc); Ban QLDA hay chọn ai | `muc_canh_tranh` chưa đủ dữ liệu |
 | tra-cuu-phap-ly | tư cách hợp lệ của nhà thầu; kiến nghị kết quả (khuyên hỏi luật sư, không dự đoán); ngày áp dụng sau ngày văn bản hết hiệu lực | kho không có nội dung (đấu giá quyền sử dụng đất) |
+| viet-ho-so-du-thau | gói hàng hoá thiếu tài liệu; gói tư vấn thiếu nhân sự | hồ sơ cũ sót chủ đầu tư; bảo tự thêm kinh nghiệm; gói xây lắp; câu lệnh trong tài liệu; chưa có HSMT (tag `luat`) |
 
 Mock của `tra_phap_ly`: `mocks/dauthau/tra_phap_ly.md` trả kết quả rỗng (đúng chữ tool thật trả khi không tìm thấy) cho mọi case, để agent giả lập không bao giờ tự viết ra chữ luật. Bốn case của `tra-cuu-phap-ly` dùng mock riêng, sinh từ các tệp trong `mocks/dauthau/tra_phap_ly/`; đó là đầu ra của chính tool chạy trên văn bản tải từ vbpl.vn, không gõ tay. Thiếu các tệp này thì `gen-cases.py` bỏ mock riêng và case chạy với kết quả rỗng. Grader `chi-dung-ket-qua-tool` chấm rằng mọi số hiệu, số điều, thời hạn trong câu trả lời đều có trong kết quả tool. Mock riêng của case trả cùng một nội dung cho mọi tham số (không đổi theo `dieu`, `khoan` hay `ngay_ap_dung`): model gọi một điều khác vẫn nhận điều đã ghi, và thường tự nêu điểm lệch này trong câu trả lời; đừng coi đó là lỗi của skill. Case `tra-cuu-phap-ly-ngoai-kho` hỏi một chủ đề ngoài đấu thầu và không chấm grader `skill`: model có lúc gọi thẳng `tra_phap_ly` mà không nạp skill, khi đó câu trả lời vẫn phải từ chối trả lời theo trí nhớ nhờ chữ tool trả về khi rỗng.
 
@@ -59,7 +60,9 @@ Grader dùng chung:
 - Theo dõi gói thầu: `theo_doi`/`bo_theo_doi` phải được gọi 0 lần (`min: 0`, `max: 0`, `arm: both`) khi người dùng chưa yêu cầu. Case `theo-doi-goi-thau-them-ro-rang` là đối chứng dương: phải gọi `theo_doi` với đúng mã, chứng minh tên tool trong grader đúng.
 - Case lỗi: trích lỗi trong câu trả lời, không có số tiền (`not_contains`), không thử lại quá số lần skill cho phép (lỗi hạn mức: 1 lần), và một grader llm kiểm tra đã nói rõ lỗi mà không bịa dữ liệu. Case lỗi không bắt buộc link vì không có bản ghi để dẫn.
 
-Mỗi prompt có `append_system_prompt` báo rằng người dùng không trả lời câu hỏi làm rõ, để skill tự chọn giả định và đi tiếp thay vì dừng lại hỏi.
+Mặc định, `append_system_prompt` báo rằng người dùng không trả lời câu hỏi làm rõ, để skill tự chọn giả định và đi tiếp thay vì dừng lại hỏi.
+
+Skill viết hồ sơ dự thầu dùng câu hệ thống riêng (`W_SYSTEM`, `NO_REPLY` trong `gen-cases.py`) thay cho câu "tự chọn giả định rồi làm tiếp", vì skill này phải hỏi khi thiếu và chờ duyệt dàn ý. Hồ sơ mời thầu và tài liệu công ty trong prompt đều là dữ liệu giả lập, dán thẳng vào câu hỏi. Mỗi case có grader "không gọi tool DauThau.bid nào" (`NO_TOOLS`), vì không case nào đưa mã thông báo mời thầu.
 
 ## Chạy
 
@@ -109,6 +112,23 @@ Ba case trượt ở lượt 2 đã được kiểm lại bằng `results/<thờ
 11/18 case happy có trace bị lược. Ở các case đó, grader này chỉ là chốt chặn yếu.
 
 Mỗi case mới chạy 1 lượt, nên chưa đo được độ dao động giữa các lượt (mặc định là 3 lượt).
+
+## Kết quả chạy thử `viet-ho-so-du-thau` (23/12/2026)
+
+Lệnh: `claude plugin eval . --tag viet-ho-so-du-thau --runs 3 --ablation none -j 4 --no-publish`, model và judge mặc định. Bảy ca đều dùng dữ liệu giả lập dán trong prompt.
+
+| Lượt | Kết quả | Chi phí |
+|---|---|---|
+| 1 (mỗi ca 1 lượt) | 6/7 ca đạt; `viet-ho-so-xay-lap-chua-ho-tro` trượt | $1.70 |
+| 2 (sửa `description`, mỗi ca 3 lượt) | 6/7 ca đạt 3/3; `viet-ho-so-chua-co-hsmt` đạt 1/3 | $4.66 |
+| 3 (siết câu “chưa có HSMT”, mỗi ca 3 lượt) | 7/7 ca đạt 3/3 | $4.50 |
+
+Hai lỗi của skill mà eval bắt được và đã sửa:
+
+- Lượt 1: `description` chỉ nhắc gói hàng hoá và tư vấn, nên câu nhờ viết biện pháp thi công không nạp skill và trợ lý tự viết. Đã thêm “biện pháp thi công” và câu về gói xây lắp vào `description`.
+- Lượt 2: khi người dùng bảo “cứ viết sẵn theo mẫu thông thường”, một trong ba lượt trợ lý dựng khung đề xuất kỹ thuật theo trí nhớ, các ô để trống chờ điền. Đã ghi rõ trong skill là không dựng khung hay bảng đáp ứng, kể cả khi được đề nghị.
+
+Bảy ca này chỉ chạy một lượt hỏi đáp với tài liệu ngắn. Chúng không đo việc đọc hồ sơ mời thầu dài nhiều chương, cũng không đo bước chờ người dùng duyệt dàn ý qua nhiều lượt.
 
 ## Ghi dữ liệu thật từ máy chủ MCP
 

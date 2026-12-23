@@ -57,10 +57,13 @@
               "san-goi-thau",
               "theo-doi-goi-thau",
               "tra-cuu-phap-ly",
+              "viet-ho-so-du-thau",
               "nganh-xay-dung/thuat-ngu-nganh",
               "nganh-xay-dung/tieu-chi-thuong-gap",
               "nganh-xay-dung/van-ban-nganh",
-              "thuat-ngu"
+              "thuat-ngu",
+              "viet-ho-so-du-thau/goi-hang-hoa",
+              "viet-ho-so-du-thau/goi-tu-van"
             ],
             "description": "Tên hướng dẫn nghiệp vụ hoặc tài liệu tham chiếu"
           }

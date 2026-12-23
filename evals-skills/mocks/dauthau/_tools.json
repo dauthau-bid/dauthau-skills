@@ -33,6 +33,50 @@
       }
     },
     {
+      "name": "tra_phap_ly",
+      "title": "Tra cứu điều khoản pháp luật đấu thầu",
+      "description": "Không lọc: liệt kê văn bản đã duyệt. Dùng van_ban xem mục lục, thêm dieu (và khoan nếu cần) đọc nguyên văn, hoặc dùng tu_khoa tìm theo chủ đề. Chỉ gửi chủ đề ngắn, số hiệu, số điều; không gửi nội dung hồ sơ hay quy chế. Chỉ trả lời nội dung pháp luật bằng chữ tool trả về; kể cả trước khi gọi, không nêu tên văn bản, số hiệu hay số điều theo trí nhớ. Kết quả rỗng là chưa tìm thấy trong kho đã duyệt: nói rõ kho chưa có nội dung đó, không trả lời thay bằng trí nhớ hay kiến thức chung.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "van_ban": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "dieu": {
+            "type": "string",
+            "pattern": "^\\d{1,3}[a-zđ]?$"
+          },
+          "khoan": {
+            "type": "string",
+            "pattern": "^\\d{1,2}[a-zđ]?$"
+          },
+          "tu_khoa": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "Cụm từ ngắn viết như trong văn bản; khớp nguyên cụm, ví dụ \"bảo đảm dự thầu\". Tối đa 10 từ; không gửi tên đơn vị, tên gói thầu, số tiền hay nội dung hồ sơ."
+          },
+          "ngay_ap_dung": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Tra cứu điều khoản pháp luật đấu thầu",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
       "name": "tim_kiem",
       "description": "Tìm thông báo, kết quả, kế hoạch hoặc dự án; ví dụ tìm gói hàng hoá (HH) tại Hà Nội (101). Lọc ngành bằng nganh (mã từ danh_muc loai nganh; nhiều mã là phép hoặc). Dùng danh_muc để tra mã lọc.",
       "inputSchema": {

@@ -23,5 +23,5 @@ Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi m
 - Trong phần tóm tắt, mỗi số liệu phải có link nguồn ngay cạnh hoặc ghi “(xem bảng mục N)” trỏ tới đúng dòng có link. Nếu không có nguồn để dẫn, bỏ con số.
 - Đây là dữ liệu công khai từ Hệ thống mạng đấu thầu quốc gia; dữ liệu cũ có thể thiếu và số liệu phân tích được dựng lại hằng đêm.
 - `isError: true`: đọc nguyên văn thông điệp cho người dùng, kèm liên kết có trong thông điệp. Khi gói hiện tại chưa có tính năng, đã hết lượt hoặc thiếu quyền, nói rõ giới hạn và không thử lại công cụ đó. Lỗi khác chỉ thử lại một lần.
-- Khi hỏi luật, chuyển sang `tra-cuu-phap-ly` nếu có skill đó. Nếu không, nói “tra cứu pháp lý chưa có trong bộ skill”, đưa link văn bản gốc tại [vbpl.vn](https://vbpl.vn), không trích điều khoản theo trí nhớ.
+- Khi hỏi luật, chuyển sang `tra-cuu-phap-ly`. Kho pháp lý đã duyệt không có thì nói rõ, đưa link văn bản gốc tại [vbpl.vn](https://vbpl.vn), không trích điều khoản theo trí nhớ.
 - Chỉ gọi tool ghi khi người dùng yêu cầu rõ. Trước khi bỏ theo dõi hoặc thêm từ 3 mục trở lên, nhắc lại danh sách và chờ xác nhận. Không gửi hồ sơ năng lực, giá dự kiến hay thông tin riêng từ chat vào tool, trừ mã số thuế hoặc mã tổ chức để tra.

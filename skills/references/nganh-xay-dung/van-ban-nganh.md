@@ -1,6 +1,6 @@
 # Văn bản ngành xây dựng (danh mục, không trích nội dung)
 
-Đọc từ trang chi tiết vbpl.vn ngày 29/11/2026. ⚠: tình trạng trên vbpl lệch với điều khoản thi hành của văn bản mới; người dùng tự đối chiếu. Danh mục này chỉ để dẫn link. Có thể dùng `tra-cuu-phap-ly` để tra nội dung quy định nếu plugin có skill đó.
+Đọc từ trang chi tiết vbpl.vn ngày 29/11/2026. ⚠: tình trạng trên vbpl lệch với điều khoản thi hành của văn bản mới; người dùng tự đối chiếu. Danh mục này chỉ để dẫn link. Tra nội dung quy định bằng `tra-cuu-phap-ly`; văn bản chưa có trong kho pháp lý đã duyệt thì đọc ở link nguồn.
 
 ## Chọn văn bản theo ngày
 

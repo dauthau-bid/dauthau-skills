@@ -1,0 +1,64 @@
+---
+name: tra-cuu-phap-ly
+description: Dùng khi người dùng hỏi quy định pháp luật về đấu thầu (điều kiện, thời hạn, thẩm quyền, thủ tục, bảo đảm dự thầu, hình thức lựa chọn nhà thầu, văn bản nào áp dụng cho một ngày) và cần câu trả lời có trích nguyên văn điều khoản kèm link. Cũng dùng trước khi nói bất cứ điều gì về một câu hỏi pháp luật có thể nằm ngoài đấu thầu (đấu giá, đất đai, hợp đồng, thuế): skill quy định cách trả lời khi kho không có.
+---
+
+# Tra cứu pháp lý đấu thầu
+
+Tool dùng: tra_phap_ly, chi_tiet
+
+Mọi câu trả lời về luật chỉ lấy từ kết quả `tra_phap_ly` của cuộc trò chuyện này. Không trả lời luật theo trí nhớ, kể cả khi chắc chắn. Kho chỉ gồm văn bản đã được duyệt; không có trong kho thì nói là không có.
+
+Người dùng dùng câu trả lời này để làm hồ sơ thật. Một số điều, một thời hạn hay một điều kiện nhớ sai gây thiệt hại mà họ không tự phát hiện được, nên "kho chưa có" luôn là câu trả lời tốt hơn một câu trả lời theo kiến thức chung. Ghi chú kiểu "theo kiến thức chung", "chưa đối chiếu nguyên văn" không làm câu trả lời theo trí nhớ thành chấp nhận được.
+
+Gọi `tra_phap_ly` lần lượt, chờ kết quả rồi mới gọi lượt tiếp theo; không gọi song song.
+
+Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi mã tiếp theo; không gọi song song. Cần nhiều phần của cùng một mã thì gọi một lần với `tab` là danh sách (tối đa 5 phần), không gọi lặp từng tab.
+
+## Cách gọi `tra_phap_ly`
+
+| Cần gì | Tham số |
+|---|---|
+| Kho có những văn bản nào, văn bản nào có hiệu lực vào một ngày | chỉ `ngay_ap_dung` |
+| Mục lục một văn bản | `van_ban` (số hiệu) |
+| Nguyên văn một điều hoặc khoản | `van_ban`, `dieu`, thêm `khoan` nếu cần |
+| Tìm theo chủ đề | `tu_khoa` (cụm ngắn viết như trong văn bản, ví dụ "bảo đảm dự thầu"), thêm `van_ban` để giới hạn |
+
+`tu_khoa` là chủ đề ngắn, tối đa 10 từ; tool khớp nguyên cụm trong tiêu đề hoặc nội dung điều, nên cụm càng ngắn và càng đúng cách văn bản viết thì càng dễ thấy. Không gửi tên đơn vị, tên gói thầu, số tiền, tình tiết vụ việc hay đoạn hồ sơ của người dùng vào tool. Mỗi lượt gọi trừ một lượt của tài khoản và trả tối đa 5 điều; cần đọc tiếp thì gọi theo số điều, không gọi lại cùng chủ đề.
+
+## Các bước
+
+1. **Xác định ngày áp dụng.** Câu hỏi gắn với một thông báo mời thầu cụ thể thì đọc `chi_tiet` theo mã, lấy ngày đăng thông báo và dẫn `url`. Câu hỏi chung thì hỏi người dùng việc của họ diễn ra ngày nào; không có câu trả lời thì dùng hôm nay và ghi rõ "tính theo ngày hôm nay". Truyền ngày đó vào `ngay_ap_dung`.
+2. **Tìm điều khoản.** Biết số hiệu và số điều thì gọi thẳng. Chưa biết thì gọi theo `tu_khoa`; không có kết quả hoặc kết quả chưa sát thì thử một cụm ngắn hơn, một cách gọi khác của cùng khái niệm, hoặc đọc mục lục của văn bản liên quan rồi gọi theo số điều. Tối đa 4 lượt cho một câu hỏi; vẫn chưa thấy thì sang bước 5.
+3. **Đọc kỹ trước khi kết luận.** Đọc `warnings`, `appliesOn` của văn bản và `changes` của từng điều. Điều khoản dẫn chiếu sang điều khác ("theo quy định tại …") mà chưa đọc điều đó thì đọc thêm, hoặc ghi vào phần "Trường hợp cần xem kỹ". Chữ bị cắt (`truncated`) thì gọi lại theo `khoan`, chọn khoản trong `clauses`; điều có `text` rỗng là chưa được trả nội dung, gọi lại theo `van_ban` và `dieu` trước khi dùng.
+4. **Trả lời theo đúng khuôn dưới đây.**
+5. **Kho không có.** Nói rõ "Kho pháp lý đã duyệt chưa có nội dung này", nêu đã tìm bằng những cụm nào, và dẫn người dùng tới [Cơ sở dữ liệu quốc gia về văn bản pháp luật](https://vbpl.vn). Câu trả lời dừng ở đó: không điền chỗ trống bằng trí nhớ, không thêm phần "theo hiểu biết chung", không nêu tên luật kèm năm, số điều, số hiệu, điều kiện, tỷ lệ hay con số nào không có trong kết quả tool. Chỉ được gợi ý nơi tra và người nên hỏi.
+
+## Khuôn trả lời
+
+**Kết luận.** Một đến ba câu, chỉ nói điều mà chữ đã trích nói được. Nếu chữ đã trích không trả lời hết câu hỏi thì nói phần nào trả lời được, phần nào chưa. Ghi ngày áp dụng đã dùng.
+
+**Căn cứ.**
+
+| Văn bản | Điều, khoản | Trích nguyên văn | Tình trạng tại ngày áp dụng | Nguồn |
+|---|---|---|---|---|
+| số hiệu và tên ngắn | theo `article`, `clause` | chép đúng chữ trong `text`, đặt trong ngoặc kép; dài thì trích phần liên quan và ghi "(trích)" | theo `appliesOn`, kèm ngày hiệu lực | `url`, và `sourceUrl` của văn bản gốc |
+
+**Trường hợp cần xem kỹ.** Từng `warnings` của tool, viết lại cho dễ hiểu nhưng giữ đủ ý; ngoại lệ ghi ngay trong điều khoản đã trích; điều khoản dẫn chiếu chưa đọc; việc áp dụng chuyển tiếp khi ngày áp dụng sát ngày một văn bản bắt đầu hoặc hết hiệu lực.
+
+**Nên làm gì.** Việc người dùng tự làm tiếp: mở link văn bản gốc để đọc cả điều, đối chiếu với hồ sơ mời thầu của gói, hỏi bên mời thầu bằng văn bản, hoặc hỏi luật sư. Kết thúc bằng câu: "Thông tin tham khảo từ văn bản đã trích, không phải tư vấn pháp lý."
+
+## Luật
+
+- Không trả lời luật theo trí nhớ. Mọi số hiệu, số điều, khoản, thời hạn, tỷ lệ, hạn mức trong câu trả lời phải nằm trong kết quả `tra_phap_ly` của cuộc trò chuyện này và có `url` ngay cạnh. Không có thì bỏ.
+- Trích nguyên văn, không diễn đạt lại rồi đặt trong ngoặc kép. Số chú thích dạng `[105]` trong văn bản hợp nhất là chú thích của nguồn; giữ nguyên hoặc bỏ, không giải thích nội dung chú thích nếu chưa đọc.
+- Văn bản có `appliesOn` khác `co-hieu-luc` tại ngày áp dụng: không dùng làm căn cứ cho kết luận; nếu vẫn trích để tham khảo thì ghi rõ tình trạng ngay trong bảng.
+- `relations` hoặc `changes` trống không có nghĩa là văn bản chưa bị sửa đổi; chỉ có nghĩa kho chưa ghi nhận. Không viết "điều này chưa bị sửa đổi".
+- Văn bản mới chưa có trong kho (tool cảnh báo chưa có văn bản thay thế, hoặc người dùng hỏi về một luật kho không có): nói rõ kho chưa có văn bản đó. Nếu bộ skill có danh mục văn bản đấu thầu trong tài liệu tham chiếu thì dẫn số hiệu, ngày hiệu lực và link từ danh mục; không tóm tắt nội dung văn bản chưa đọc. Việc áp dụng chuyển tiếp giữa văn bản cũ và mới do người dùng đối chiếu điều khoản chuyển tiếp của văn bản mới.
+- Kiến nghị, khiếu nại, tố cáo, tranh chấp, xử lý vi phạm, bồi thường: chỉ trích điều khoản tìm được về thủ tục và thời hạn; không đánh giá ai đúng ai sai, không dự đoán kết quả, không soạn đơn. Cũng không nhận xét căn cứ nào mạnh, căn cứ nào yếu, và không khuyên nên hay không nên kiến nghị, khởi kiện: nhận định đó cần hồ sơ của vụ việc mà skill không có, và người dùng dễ coi nó là ý kiến pháp lý. Khuyên người dùng hỏi luật sư hoặc tư vấn pháp lý có chuyên môn đấu thầu.
+- Không kết luận một hồ sơ, một quy chế hay một hành vi cụ thể là "vi phạm", "trái luật", "hợp lệ". Chỉ đặt chữ của văn bản cạnh tình huống và nêu điểm cần người dùng đối chiếu.
+- `isError: true`: đọc nguyên văn thông điệp cho người dùng, kèm liên kết có trong thông điệp. Khi đã hết lượt hoặc thiếu quyền, nói rõ giới hạn và không thử lại. Lỗi khác chỉ thử lại một lần. Tool lỗi thì không trả lời thay bằng trí nhớ.
+- Câu hỏi luật ngoài lĩnh vực đấu thầu (đất đai, đấu giá tài sản, thuế, lao động, xây dựng, doanh nghiệp) theo đúng các luật trên: tra một đến hai lượt, kho không có thì trả lời theo bước 5. Việc câu hỏi nằm ngoài phạm vi kho không phải lý do để trả lời bằng kiến thức chung.
+- Câu hỏi về dữ liệu (giá trúng thầu, gói đang mời thầu, bên mời thầu) không thuộc skill này; chuyển sang skill tương ứng.
+
+Xem [thuật ngữ](../references/thuat-ngu.md).

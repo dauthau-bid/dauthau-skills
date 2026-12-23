@@ -21,4 +21,4 @@ Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi m
 
 - Với số liệu từ công cụ, dẫn `url` nguồn ở mỗi dòng. Ghi rõ “tổng hợp trên N bản ghi đã đọc”, kèm khoảng giá, trung vị và cỡ mẫu của từng nhóm. Nguồn là dữ liệu công khai từ Hệ thống mạng đấu thầu quốc gia; dữ liệu cũ có thể thiếu. Gói Miễn phí chỉ xem tối đa 5 trang nói chung; riêng giá trúng thầu, gói Miễn phí và Theo dõi chỉ xem 1 trang 10 kết quả.
 - `isError: true`: đọc nguyên văn thông điệp cho người dùng, kèm liên kết có trong thông điệp. Khi gói hiện tại chưa có tính năng, đã hết lượt hoặc thiếu quyền, nói rõ giới hạn và không thử lại công cụ đó. Lỗi khác chỉ thử lại một lần.
-- Với câu hỏi về luật, không trả lời theo trí nhớ. Nói “tra cứu pháp lý chưa có trong bộ skill” và hướng người dùng đến [Cơ sở dữ liệu quốc gia về văn bản pháp luật](https://vbpl.vn).
+- Với câu hỏi về luật, không trả lời theo trí nhớ. Chuyển sang `tra-cuu-phap-ly` để tra điều khoản trong kho pháp lý đã duyệt; kho không có thì nói rõ và hướng người dùng đến [Cơ sở dữ liệu quốc gia về văn bản pháp luật](https://vbpl.vn).

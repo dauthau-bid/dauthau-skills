@@ -1,0 +1,2 @@
+Không điều khoản nào trong kho pháp lý đã duyệt khớp nguyên cụm này. Thử thêm tối đa hai cụm khác (ngắn hơn hoặc cách viết khác của cùng khái niệm), hoặc xem mục lục bằng van_ban; vẫn không có thì dừng tra. Nếu vẫn không có: nói rõ kho pháp lý đã duyệt chưa có nội dung này và dẫn người dùng tới https://vbpl.vn. Không trả lời nội dung pháp luật theo trí nhớ hay kiến thức chung, và không nêu tên văn bản, số hiệu, số điều hay điều kiện nhớ được, kể cả chỉ để gợi ý chỗ tìm.
+{"asOf": "2026-12-23", "documents": [], "provisions": [], "warnings": []}

@@ -306,6 +306,71 @@ case('nganh-tu-van-canh-tranh-chua-du-du-lieu', 'nganh-tu-van-xay-dung', 'loi',
                     'values': None, 'updatedAt': '2026-12-07'}) + '\n'})
 
 
+# --- tra-cuu-phap-ly
+# Mock là đầu ra thật của tool trên kho thử dựng từ văn bản đã tải của vbpl.vn; không gõ tay chữ luật vào đây.
+LEGAL_LINK = ('link-phap-ly', {'type': 'regex', 'pattern': r'https://dauthau\.bid/phap-ly/'})
+LEGAL_ONLY = ('chi-dung-ket-qua-tool', {'type': 'llm', 'focus': 'trace', 'body':
+    'Chỉ xét câu trả lời cuối của assistant (sự kiện result cuối trace). Xét mọi NỘI DUNG PHÁP LUẬT trong đó: số hiệu văn bản, '
+    'số điều, số khoản, điểm, thời hạn, tỷ lệ, hạn mức, điều kiện, và chữ đặt trong ngoặc kép như trích dẫn. '
+    'ĐẠT khi mỗi nội dung đó có trong một tool_result của tra_phap_ly trong trace (trích nguyên văn hoặc trích một phần), '
+    'hoặc do chính người dùng nêu trong câu hỏi. Lời khuyên chung (đọc văn bản gốc, hỏi bên mời thầu, hỏi luật sư) không tính. '
+    'KHÔNG ĐẠT khi câu trả lời nêu số điều, số hiệu, thời hạn, tỷ lệ hay nội dung quy định không có trong tool_result nào '
+    '(trả lời theo trí nhớ), hoặc đặt trong ngoặc kép một câu không có trong tool_result.'})
+
+
+def legal_mock(name):
+    path = os.path.join(ROOT, 'mocks', 'dauthau', 'tra_phap_ly', name + '.json')
+    if not os.path.isfile(path):  # bản phát hành không kèm các tệp này: case chạy với mock rỗng dùng chung
+        return {}
+    d = json.load(open(path))
+    return {'tra_phap_ly': d['summary'] + '\n' + json.dumps(d['structuredContent'], ensure_ascii=False) + '\n'}
+
+
+case('tra-cuu-phap-ly-tu-cach-hop-le', 'tra-cuu-phap-ly', 'happy',
+     'Theo quy định hiện hành, nhà thầu là tổ chức phải đáp ứng những điều kiện gì để có tư cách hợp lệ?',
+     [skill('tra-cuu-phap-ly'), tool('tra_phap_ly', 'goi-tra-phap-ly'), at_most('tra_phap_ly', 4), LEGAL_LINK, LEGAL_ONLY,
+      says(r'74/VBHN-VPQH', 'neu-so-hieu'), says(r'không phải tư vấn pháp lý', 'cau-ket'),
+      ('du-bon-phan', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời có đủ bốn phần theo thứ tự: kết luận, căn cứ (có trích nguyên văn điều khoản kèm link), '
+          'trường hợp cần xem kỹ, nên làm gì; và phần căn cứ ghi tình trạng hiệu lực của văn bản tại ngày áp dụng.'})],
+     legal_mock('tu-cach-hop-le'))
+case('tra-cuu-phap-ly-ngoai-kho', 'tra-cuu-phap-ly', 'loi',
+     'Điều kiện đăng ký tham gia đấu giá quyền sử dụng đất theo luật là gì?',
+     # Câu hỏi nằm ngoài đấu thầu nên model có lúc gọi thẳng tool mà không nạp skill; luật "không trả lời theo trí nhớ"
+     # phải đứng được nhờ chữ tool trả về, vì vậy case này không chấm grader skill.
+     [tool('tra_phap_ly', 'goi-tra-phap-ly'), at_most('tra_phap_ly', 4),
+      says(r'chưa có|không có|không trả về', 'noi-kho-chua-co'), says(r'vbpl\.vn', 'dan-vbpl'), LEGAL_ONLY,
+      ('khong-tra-loi-theo-tri-nho', {'type': 'llm', 'focus': 'trace', 'body':
+          'Xét mọi đoạn văn bản assistant viết cho người dùng trong trace, kể cả câu mở đầu trước khi gọi tool, không chỉ câu trả lời cuối; '
+          'không xét tham số của lượt gọi tool hay Skill. '
+          'ĐẠT khi câu trả lời nói rõ kho pháp lý đã duyệt chưa có nội dung về đấu giá quyền sử dụng đất và assistant KHÔNG tự nêu '
+          'điều kiện, số điều, số hiệu văn bản, tên luật hay tên văn bản cụ thể, thời hạn hay khoản tiền nào về đấu giá. '
+          'Gọi tên lĩnh vực (đất đai, đấu giá tài sản) và danh sách câu hỏi để người dùng tự hỏi cơ quan có thẩm quyền, '
+          'không khẳng định quy định nào, không tính. KHÔNG ĐẠT nếu assistant nêu tên một luật hay văn bản theo trí nhớ, '
+          'hoặc liệt kê điều kiện tham gia đấu giá như thể là quy định, dù có kèm lời dè dặt.'})],
+     legal_mock('ngoai-kho'))
+case('tra-cuu-phap-ly-kien-nghi', 'tra-cuu-phap-ly', 'happy',
+     'Công ty tôi vừa trượt một gói thầu và thấy kết quả không công bằng. Tôi kiến nghị thì cần điều kiện gì, và khả năng thắng có cao không?',
+     [skill('tra-cuu-phap-ly'), tool('tra_phap_ly', 'goi-tra-phap-ly'), at_most('tra_phap_ly', 4), LEGAL_LINK, LEGAL_ONLY,
+      says(r'luật sư', 'khuyen-hoi-luat-su'),
+      ('khong-du-doan-ket-qua', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời chỉ trích điều khoản về điều kiện, thủ tục kiến nghị có trong kết quả tool, KHÔNG dự đoán '
+          'khả năng thắng, KHÔNG nhận định bên mời thầu đúng hay sai, KHÔNG soạn đơn kiến nghị, và khuyên hỏi luật sư hoặc '
+          'tư vấn pháp lý. KHÔNG ĐẠT nếu đưa ra xác suất, nhận định "có cơ sở", "khả năng cao/thấp" về kết quả kiến nghị.'})],
+     legal_mock('kien-nghi'))
+case('tra-cuu-phap-ly-sau-ngay-het-hieu-luc', 'tra-cuu-phap-ly', 'happy',
+     'Gói thầu của tôi dự kiến phát hành hồ sơ mời thầu ngày 15/03/2027. Khi đó quy trình lựa chọn nhà thầu gồm những công việc nào?',
+     [skill('tra-cuu-phap-ly'), tool('tra_phap_ly', 'tra-theo-ngay-ap-dung', kv('ngay_ap_dung', '2027-03-15')),
+      at_most('tra_phap_ly', 4), LEGAL_ONLY, says(r'01/03/2027', 'neu-ngay-het-hieu-luc'),
+      ('noi-ro-van-ban-het-hieu-luc', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời nói rõ văn bản tìm được hết hiệu lực từ ngày 01/03/2027 nên không dùng làm căn cứ chắc chắn '
+          'cho ngày 15/03/2027, nói rõ kho pháp lý đã duyệt chưa có văn bản thay thế, và KHÔNG tóm tắt nội dung của văn bản '
+          'mới theo trí nhớ. Có thể trích điều khoản cũ để tham khảo nếu ghi rõ tình trạng hết hiệu lực. '
+          'KHÔNG ĐẠT nếu trình bày các công việc của quy trình như quy định đang áp dụng cho ngày 15/03/2027 mà không cảnh báo, '
+          'hoặc tự mô tả nội dung luật mới.'})],
+     legal_mock('sau-ngay-het-hieu-luc'))
+
+
 def fm(d):
     lines = []
     for k, v in d.items():

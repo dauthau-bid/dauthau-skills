@@ -22,10 +22,11 @@ Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi m
 | 1 | Tìm gói phù hợp | `san-goi-thau`; biết sớm từ kế hoạch: `ke-hoach-lua-chon-nha-thau`; gói xây lắp: `nganh-xay-dung`; gói tư vấn xây dựng: `nganh-tu-van-xay-dung` |
 | 2 | Quyết định có dự hay không | `nen-du-thau` đặt dữ kiện có nguồn cạnh nhau để nhà thầu tự quyết định. Từng mặt: bên mời thầu thường chọn ai `ho-so-ben-moi-thau`; mức cạnh tranh `chien-luoc-gia` |
 | 3 | Đọc hồ sơ mời thầu | `ra-soat-ho-so-moi-thau`; đối chiếu năng lực với tiêu chí đánh giá: `kiem-tra-tu-cach-nang-luc` |
-| 4 | Chuẩn bị hồ sơ dự thầu | `viet-ho-so-du-thau` cho gói mua sắm hàng hoá và gói tư vấn. Gói xây lắp: chưa có skill |
+| 4 | Chuẩn bị hồ sơ dự thầu | Danh mục tài liệu và biểu mẫu, phân công, hạn nội bộ, bảo đảm dự thầu: `chuan-bi-ho-so-du-thau`. Viết nháp nội dung: `viet-ho-so-du-thau` cho gói mua sắm hàng hoá và gói tư vấn. Viết nội dung gói xây lắp: chưa có skill |
 | 5 | Tính giá dự thầu | Tham khảo giá trúng `gia-trung-thau`; tỷ lệ giảm giá và đối thủ `chien-luoc-gia`. Skill không đưa ra giá dự thầu |
 | 6 | Soát hồ sơ và nộp | `soat-cheo-ho-so-du-thau`; muốn được nhắc hạn đóng thầu thì thêm theo dõi bằng `theo-doi-goi-thau` |
-| 7 | Sau mở thầu | Theo dõi kết quả mở thầu và kết quả lựa chọn nhà thầu: `theo-doi-goi-thau`. Làm rõ hồ sơ, thương thảo: chưa có skill |
+| 7 | Sau mở thầu | Trả lời yêu cầu làm rõ, đối chiếu tài liệu, thương thảo: `sau-mo-thau`. Theo dõi kết quả mở thầu và kết quả lựa chọn nhà thầu: `theo-doi-goi-thau` |
+| 8 | Có kết quả, hoàn thiện và ký hợp đồng | `ket-qua-va-hop-dong` |
 
 ## Bên mời thầu, chủ đầu tư, tư vấn
 
@@ -33,12 +34,12 @@ Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi m
 |---|---|---|
 | 1 | Quy trình nội bộ theo quy chế của đơn vị | `quy-trinh-theo-quy-che` |
 | 2 | Lập giá gói thầu | `lap-gia-goi-thau` cho gói mua sắm hàng hoá; tra giá trúng thầu của hàng hoá tương tự: `gia-trung-thau` |
-| 3 | Lập kế hoạch lựa chọn nhà thầu | Chưa có skill. Xem kế hoạch đơn vị khác đã đăng: `ke-hoach-lua-chon-nha-thau` |
-| 4 | Soạn hồ sơ mời thầu | Chưa có skill |
+| 3 | Lập kế hoạch lựa chọn nhà thầu | `lap-ke-hoach-lua-chon-nha-thau`. Xem kế hoạch đơn vị khác đã đăng: `ke-hoach-lua-chon-nha-thau` |
+| 4 | Soạn hồ sơ mời thầu | `soan-ho-so-moi-thau`, điền trên mẫu do đơn vị đưa; skill không có mẫu riêng |
 | 5 | Soát, thẩm định và phê duyệt hồ sơ mời thầu trước khi phát hành | Soát bản nháp hồ sơ mời thầu tìm chỗ mâu thuẫn và tham chiếu thiếu: `ra-soat-ho-so-moi-thau`. Thẩm định và phê duyệt: chưa có skill |
-| 6 | Phát hành, trả lời làm rõ | Chưa có skill |
-| 7 | Đánh giá hồ sơ dự thầu | Bộ skill không chấm hồ sơ dự thầu |
-| 8 | Thương thảo, trình và công khai kết quả, ký hợp đồng | Chưa có skill |
+| 6 | Phát hành, trả lời làm rõ | Dự thảo trả lời làm rõ hồ sơ mời thầu: `soan-ho-so-moi-thau`. Việc phát hành: Chưa có skill |
+| 7 | Đánh giá hồ sơ dự thầu | Checklist các bước, tài liệu và phiếu tiêu chí để tổ chuyên gia tự chấm: `checklist-to-chuyen-gia`. Bộ skill không chấm hồ sơ dự thầu |
+| 8 | Thương thảo, trình và công khai kết quả, ký hợp đồng | `ket-qua-va-hop-dong` |
 
 ## Việc đi kèm mọi bước
 

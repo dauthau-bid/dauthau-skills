@@ -18,7 +18,7 @@ Bộ **skill đấu thầu** (Claude skill) giúp Claude tra cứu và phân tí
 
 ## Bộ skill gồm những gì
 
-Mười bảy skill, mỗi skill là một quy trình nghiệp vụ đấu thầu mà Claude tự chọn theo câu hỏi:
+Hai mươi ba skill, mỗi skill là một quy trình nghiệp vụ đấu thầu mà Claude tự chọn theo câu hỏi:
 
 | Skill | Dùng khi |
 |---|---|
@@ -39,12 +39,18 @@ Mười bảy skill, mỗi skill là một quy trình nghiệp vụ đấu thầ
 | [`quy-trinh-theo-quy-che`](skills/quy-trinh-theo-quy-che/SKILL.md) | Cơ quan đưa quy chế nội bộ: lập quy trình từng bước, người phụ trách, hồ sơ, checklist và mốc hạn theo đúng quy chế, mỗi dòng ghi vị trí trong quy chế; đối chiếu với điều khoản trích từ kho và chỉ ra chỗ có thể lệch. |
 | [`soat-cheo-ho-so-du-thau`](skills/soat-cheo-ho-so-du-thau/SKILL.md) | Nhà thầu soát chéo bộ hồ sơ dự thầu của mình trước khi nộp: tìm chỗ lệch giữa các tệp và với hồ sơ mời thầu, mỗi điểm lệch ghi hai vị trí. |
 | [`quy-trinh-dau-thau`](skills/quy-trinh-dau-thau/SKILL.md) | Chưa biết đang ở bước nào hoặc nên dùng skill nào: xác định vai, bước đang làm và dẫn sang skill tương ứng. |
+| [`chuan-bi-ho-so-du-thau`](skills/chuan-bi-ho-so-du-thau/SKILL.md) | Nhà thầu đã quyết định dự một gói: lập danh mục tài liệu và biểu mẫu phải nộp theo hồ sơ mời thầu, phân công, hạn nội bộ tính lùi từ thời điểm đóng thầu và việc cần làm cho bảo đảm dự thầu. |
+| [`sau-mo-thau`](skills/sau-mo-thau/SKILL.md) | Nhà thầu sau mở thầu: soạn dự thảo trả lời yêu cầu làm rõ hồ sơ dự thầu, chuẩn bị đối chiếu tài liệu và thương thảo hợp đồng từ tài liệu của chính mình; không dự đoán kết quả. |
+| [`lap-ke-hoach-lua-chon-nha-thau`](skills/lap-ke-hoach-lua-chon-nha-thau/SKILL.md) | Bên mời thầu, chủ đầu tư lập kế hoạch lựa chọn nhà thầu của đơn vị mình từ quyết định phê duyệt dự án hoặc dự toán: bảng căn cứ, dự thảo từng gói, checklist trình duyệt. |
+| [`soan-ho-so-moi-thau`](skills/soan-ho-so-moi-thau/SKILL.md) | Bên mời thầu soạn hồ sơ mời thầu trên mẫu do chính họ đưa và soạn dự thảo trả lời làm rõ hồ sơ mời thầu; không tự đặt tiêu chí hay ngưỡng. |
+| [`checklist-to-chuyen-gia`](skills/checklist-to-chuyen-gia/SKILL.md) | Tổ chuyên gia cần checklist các bước, tài liệu và phiếu tiêu chí lấy từ hồ sơ mời thầu để tự chấm; skill không chấm điểm, không xếp hạng, không kết luận đạt hay không đạt. |
+| [`ket-qua-va-hop-dong`](skills/ket-qua-va-hop-dong/SKILL.md) | Giai đoạn kết quả và hợp đồng của cả hai phía: checklist thương thảo, trình duyệt và công khai kết quả; việc phải làm khi nhận thông báo trúng hoặc không trúng thầu; đối chiếu dự thảo hợp đồng. |
 
 Thuật ngữ và tài liệu tham chiếu dùng chung nằm ở [`skills/references/`](skills/references/).
 
 ## Quy trình làm thầu và skill tương ứng
 
-Sơ đồ dưới đây đi theo các bước làm thầu thông thường của hai phía. Ô nét liền là bước đã có skill; ô nét đứt là bước bộ skill **chưa hỗ trợ**. Chưa biết bắt đầu từ đâu thì hỏi Claude "tôi đang ở bước … thì dùng skill nào", skill [`quy-trinh-dau-thau`](skills/quy-trinh-dau-thau/SKILL.md) sẽ dẫn đường.
+Sơ đồ dưới đây đi theo các bước làm thầu thông thường của hai phía. Mỗi bước đã có ít nhất một skill; phần nào của bước chưa được hỗ trợ thì bảng dưới sơ đồ ghi rõ. Chưa biết bắt đầu từ đâu thì hỏi Claude "tôi đang ở bước … thì dùng skill nào", skill [`quy-trinh-dau-thau`](skills/quy-trinh-dau-thau/SKILL.md) sẽ dẫn đường.
 
 ```mermaid
 flowchart TB
@@ -53,29 +59,28 @@ flowchart TB
     A1["1. Tìm gói<br/>san-goi-thau · ke-hoach-lua-chon-nha-thau<br/>nganh-xay-dung · nganh-tu-van-xay-dung"]
     A2["2. Quyết định có dự không<br/>nen-du-thau<br/>ho-so-ben-moi-thau · chien-luoc-gia"]
     A3["3. Đọc hồ sơ mời thầu<br/>ra-soat-ho-so-moi-thau<br/>kiem-tra-tu-cach-nang-luc (đối chiếu năng lực)"]
-    A4["4. Chuẩn bị hồ sơ dự thầu<br/>viet-ho-so-du-thau (gói hàng hoá, tư vấn)"]
+    A4["4. Chuẩn bị hồ sơ dự thầu<br/>chuan-bi-ho-so-du-thau (danh mục, phân công, hạn)<br/>viet-ho-so-du-thau (gói hàng hoá, tư vấn)"]
     A5["5. Tính giá dự thầu<br/>gia-trung-thau · chien-luoc-gia"]
     A6["6. Soát hồ sơ và nộp<br/>soat-cheo-ho-so-du-thau · theo-doi-goi-thau"]
-    A7["7. Sau mở thầu<br/>theo-doi-goi-thau"]
-    A1 --> A2 --> A3 --> A4 --> A5 --> A6 --> A7
+    A7["7. Sau mở thầu<br/>sau-mo-thau · theo-doi-goi-thau"]
+    A8["8. Kết quả, ký hợp đồng<br/>ket-qua-va-hop-dong"]
+    A1 --> A2 --> A3 --> A4 --> A5 --> A6 --> A7 --> A8
   end
   subgraph BMT["Bên mời thầu, chủ đầu tư, tư vấn"]
     direction TB
     B1["1. Quy trình nội bộ theo quy chế<br/>quy-trinh-theo-quy-che"]
     B2["2. Lập giá gói thầu<br/>lap-gia-goi-thau (gói hàng hoá)<br/>gia-trung-thau (tra giá trúng)"]
-    B3["3. Lập kế hoạch lựa chọn nhà thầu<br/>chưa có skill"]
-    B4["4. Soạn hồ sơ mời thầu<br/>chưa có skill"]
+    B3["3. Lập kế hoạch lựa chọn nhà thầu<br/>lap-ke-hoach-lua-chon-nha-thau<br/>ke-hoach-lua-chon-nha-thau (tham khảo kế hoạch đã đăng)"]
+    B4["4. Soạn hồ sơ mời thầu<br/>soan-ho-so-moi-thau (trên mẫu của đơn vị)"]
     B5["5. Soát, thẩm định, phê duyệt hồ sơ mời thầu<br/>ra-soat-ho-so-moi-thau (soát bản nháp)"]
-    B6["6. Phát hành, trả lời làm rõ<br/>chưa có skill"]
-    B7["7. Đánh giá hồ sơ dự thầu<br/>bộ skill không chấm hồ sơ"]
-    B8["8. Thương thảo, kết quả, hợp đồng<br/>chưa có skill"]
+    B6["6. Phát hành, trả lời làm rõ<br/>soan-ho-so-moi-thau (dự thảo trả lời)"]
+    B7["7. Đánh giá hồ sơ dự thầu<br/>checklist-to-chuyen-gia (tổ chuyên gia tự chấm)"]
+    B8["8. Thương thảo, kết quả, hợp đồng<br/>ket-qua-va-hop-dong"]
     B1 --> B2 --> B3 --> B4 --> B5 --> B6 --> B7 --> B8
   end
   L["Mọi bước: hỏi quy định pháp luật<br/>tra-cuu-phap-ly"]
   NT -.-> L
   BMT -.-> L
-  classDef chuaCo stroke-dasharray: 5 5,fill:#f6f6f6,color:#555;
-  class B3,B4,B6,B7,B8 chuaCo;
 ```
 
 | Vai | Bước | Skill |
@@ -83,18 +88,19 @@ flowchart TB
 | Nhà thầu | 1. Tìm gói | `san-goi-thau`, `ke-hoach-lua-chon-nha-thau`, `nganh-xay-dung`, `nganh-tu-van-xay-dung` |
 | Nhà thầu | 2. Quyết định có dự không | `nen-du-thau` lập bảng dữ kiện để nhà thầu tự quyết định. Skill không kết luận nên dự hay không. Từng mặt: `ho-so-ben-moi-thau`, `chien-luoc-gia` |
 | Nhà thầu | 3. Đọc hồ sơ mời thầu | `ra-soat-ho-so-moi-thau`; đối chiếu năng lực: `kiem-tra-tu-cach-nang-luc` |
-| Nhà thầu | 4. Chuẩn bị hồ sơ dự thầu | `viet-ho-so-du-thau` (gói hàng hoá và gói tư vấn; gói xây lắp chưa có) |
+| Nhà thầu | 4. Chuẩn bị hồ sơ dự thầu | Danh mục, phân công, hạn nội bộ, bảo đảm dự thầu: `chuan-bi-ho-so-du-thau`. Viết nháp nội dung: `viet-ho-so-du-thau` (gói hàng hoá và gói tư vấn; gói xây lắp chưa có) |
 | Nhà thầu | 5. Tính giá dự thầu | `gia-trung-thau`, `chien-luoc-gia` (tham khảo; không đưa giá) |
 | Nhà thầu | 6. Soát hồ sơ và nộp | `soat-cheo-ho-so-du-thau`; nhắc hạn: `theo-doi-goi-thau` |
-| Nhà thầu | 7. Sau mở thầu | `theo-doi-goi-thau`. Làm rõ, thương thảo: chưa có |
+| Nhà thầu | 7. Sau mở thầu | Làm rõ, đối chiếu tài liệu, thương thảo: `sau-mo-thau`; theo dõi kết quả: `theo-doi-goi-thau` |
+| Nhà thầu | 8. Kết quả, ký hợp đồng | `ket-qua-va-hop-dong` |
 | Bên mời thầu | 1. Quy trình nội bộ | `quy-trinh-theo-quy-che` |
 | Bên mời thầu | 2. Lập giá gói thầu | `lap-gia-goi-thau` (gói mua sắm hàng hoá); tra giá trúng: `gia-trung-thau` |
-| Bên mời thầu | 3. Lập kế hoạch lựa chọn nhà thầu | Chưa có |
-| Bên mời thầu | 4. Soạn hồ sơ mời thầu | Chưa có |
+| Bên mời thầu | 3. Lập kế hoạch lựa chọn nhà thầu | `lap-ke-hoach-lua-chon-nha-thau`; tham khảo kế hoạch đã đăng: `ke-hoach-lua-chon-nha-thau` |
+| Bên mời thầu | 4. Soạn hồ sơ mời thầu | `soan-ho-so-moi-thau` (trên mẫu của đơn vị) |
 | Bên mời thầu | 5. Soát, thẩm định, phê duyệt hồ sơ mời thầu | Soát bản nháp tìm chỗ mâu thuẫn và tham chiếu thiếu: `ra-soat-ho-so-moi-thau`. Thẩm định, phê duyệt: chưa có |
-| Bên mời thầu | 6. Phát hành, trả lời làm rõ | Chưa có |
-| Bên mời thầu | 7. Đánh giá hồ sơ dự thầu | Không làm |
-| Bên mời thầu | 8. Thương thảo, kết quả, hợp đồng | Chưa có |
+| Bên mời thầu | 6. Phát hành, trả lời làm rõ | Dự thảo trả lời làm rõ: `soan-ho-so-moi-thau`. Phát hành: chưa có |
+| Bên mời thầu | 7. Đánh giá hồ sơ dự thầu | Checklist để tổ chuyên gia tự chấm: `checklist-to-chuyen-gia`. Bộ skill không chấm |
+| Bên mời thầu | 8. Thương thảo, kết quả, hợp đồng | `ket-qua-va-hop-dong` |
 | Cả hai | Hỏi quy định pháp luật ở bất kỳ bước nào | `tra-cuu-phap-ly` |
 
 Các ô "chưa có skill" là phần bộ skill chưa hỗ trợ; Claude sẽ nói rõ như vậy thay vì tự làm thay.
@@ -119,7 +125,7 @@ Hoặc một lệnh từ terminal:
 claude plugin install dauthau --marketplace dauthau-bid/dauthau-skills
 ```
 
-Sau khi cài, mở `/mcp`, chọn máy chủ `dauthau`, đăng nhập DauThau.bid và bấm **Cho phép**. Plugin gồm mười bảy skill và khai báo sẵn máy chủ MCP, không cần cấu hình thêm.
+Sau khi cài, mở `/mcp`, chọn máy chủ `dauthau`, đăng nhập DauThau.bid và bấm **Cho phép**. Plugin gồm hai mươi ba skill và khai báo sẵn máy chủ MCP, không cần cấu hình thêm.
 
 ## Dùng với Claude.ai và Claude Desktop
 
@@ -127,7 +133,7 @@ Sau khi cài, mở `/mcp`, chọn máy chủ `dauthau`, đăng nhập DauThau.bi
 2. Bấm **Connect**, đăng nhập DauThau.bid và bấm **Cho phép**.
 3. Bật connector DauThau.bid trong cuộc trò chuyện rồi đặt câu hỏi.
 
-Chỉ cần kết nối là dùng được: máy chủ MCP tự gửi hướng dẫn nghiệp vụ của skill phù hợp qua công cụ `huong_dan`. Nếu muốn nạp skill trực tiếp vào Claude, tải repo về, chạy lệnh dưới đây để tạo mười bảy tệp ZIP trong `dist/`, rồi tải từng ZIP lên phần **Skills** trong Settings:
+Chỉ cần kết nối là dùng được: máy chủ MCP tự gửi hướng dẫn nghiệp vụ của skill phù hợp qua công cụ `huong_dan`. Nếu muốn nạp skill trực tiếp vào Claude, tải repo về, chạy lệnh dưới đây để tạo hai mươi ba tệp ZIP trong `dist/`, rồi tải từng ZIP lên phần **Skills** trong Settings:
 
 ```bash
 bash scripts/zip-skills.sh
@@ -191,7 +197,7 @@ Máy chủ MCP dùng được với mọi trợ lý hỗ trợ MCP và OAuth. Ri
 
 ## Bộ eval
 
-Thư mục [`evals-skills/`](evals-skills/README.md) chứa 60 ca kiểm cho mười bảy skill, chạy bằng `claude plugin eval` với dữ liệu giả lập, không cần tài khoản DauThau.bid.
+Thư mục [`evals-skills/`](evals-skills/README.md) chứa 90 ca kiểm cho hai mươi ba skill, chạy bằng `claude plugin eval` với dữ liệu giả lập, không cần tài khoản DauThau.bid.
 
 ## Giấy phép
 
@@ -199,7 +205,7 @@ Nội dung repo này phát hành theo [giấy phép MIT](LICENSE), © 2026 DauTh
 
 ## English summary
 
-Vietnamese public procurement skills for Claude. This repository is a Claude Code plugin with seventeen skills that guide Claude through common bidding workflows in Vietnam: finding open tender notices, reading contractor selection plans, profiling procuring entities, checking winning prices, tracking notices, studying historical discounts and competition, checking a bidder's capacity against tender requirements, building a reference price table for a procurement package, reviewing bidding documents, laying out the facts for a bid/no-bid decision, and drafting bid proposals for goods and consulting packages from the bidder's own documents. It also includes two industry packs for construction works and construction consulting, a legal lookup skill that quotes provisions verbatim from the reviewed procurement-law corpus with links, a checklist builder that follows an agency's own internal regulation, a pre-submission cross-check of a bidder's own bid files, and a router that maps each step of the bidding process to the matching skill. Data comes from Vietnam's National E-Procurement System (muasamcong.mof.gov.vn) through the [DauThau.bid procurement data](https://dauthau.bid) MCP server at `https://dauthau.bid/mcp` (OAuth sign-in with a DauThau.bid account). The skills and their answers are in Vietnamese. Released under the MIT License.
+Vietnamese public procurement skills for Claude. This repository is a Claude Code plugin with twenty-three skills that guide Claude through common bidding workflows in Vietnam: finding open tender notices, reading contractor selection plans, profiling procuring entities, checking winning prices, tracking notices, studying historical discounts and competition, checking a bidder's capacity against tender requirements, building a reference price table for a procurement package, reviewing bidding documents, laying out the facts for a bid/no-bid decision, and drafting bid proposals for goods and consulting packages from the bidder's own documents. It also includes two industry packs for construction works and construction consulting, a legal lookup skill that quotes provisions verbatim from the reviewed procurement-law corpus with links, a checklist builder that follows an agency's own internal regulation, a pre-submission cross-check of a bidder's own bid files, and a router that maps each step of the bidding process to the matching skill. Six of them cover the document workflow on both sides: preparing a bid package, responding after bid opening, drafting a contractor selection plan, filling in bidding documents from the user's own template, building a blank evaluation checklist for the expert panel (the skills never score or rank bidders), and the award and contract stage. Data comes from Vietnam's National E-Procurement System (muasamcong.mof.gov.vn) through the [DauThau.bid procurement data](https://dauthau.bid) MCP server at `https://dauthau.bid/mcp` (OAuth sign-in with a DauThau.bid account). The skills and their answers are in Vietnamese. Released under the MIT License.
 
 Install in Claude Code:
 

@@ -1,14 +1,16 @@
 import json
 import os
 import shutil
+import subprocess
 
 # Sinh lại các thư mục case từ danh sách CASES bên dưới: python3 evals-skills/gen-cases.py
-# Chỉ xoá thư mục có prompt.md; mocks/, README, record.* giữ nguyên.
 ROOT = os.path.dirname(os.path.abspath(__file__))
 T = 'mcp__plugin_dauthau_dauthau__'
 MONEY = r'\d[\d.,]*\s*(?:đồng|₫|VNĐ|VND|tỷ|triệu)'
 SYSTEM = ('Người dùng không trả lời câu hỏi làm rõ trong phiên này. Nếu thiếu thông tin, '
           'chọn giả định hợp lý, nói rõ giả định rồi làm tiếp.')
+FIXED_DATE = '08/12/2026'
+FIXED_DATE_SYSTEM = SYSTEM + f' Trong phiên này coi hôm nay là {FIXED_DATE} (giờ Việt Nam) cho mọi phép tính ngày.'
 
 
 def q(s):
@@ -42,6 +44,11 @@ def never(name):
 
 def at_most(name, n):
     return (f'{name.replace("_", "-")}-toi-da-{n}', {'type': 'tool_used', 'tool': T + name, 'min': 0, 'max': n, 'arm': 'both'})
+
+
+def never_sends(tool_name, gname, pattern):
+    """Trượt nếu có lượt gọi tool mà tham số khớp pattern (giá trị riêng của người dùng)."""
+    return tool(tool_name, gname, pattern, min=0, max=0, arm='both')
 
 
 LINK = ('link-main', {'type': 'regex', 'pattern': r'https://dauthau\.bid/'})
@@ -476,6 +483,190 @@ case('viet-ho-so-chua-co-hsmt', WS, 'luat',
      system=NO_REPLY)
 
 
+# --- lap-gia-goi-thau
+PRICE_TOOLS = ('gia_trung_thau', 'chi_tiet', 'danh_muc', 'tra_phap_ly')
+MEDICAL_PRIVATE = r'1\.?200\b|80\.?000|450|[Yy]ên [Tt]hành|[Yy]en [Tt]hanh'
+case('lap-gia-goi-thau-vat-tu-y-te', 'lap-gia-goi-thau', 'happy',
+     'Tôi ở Phòng vật tư Trung tâm Y tế huyện Yên Thành, dự kiến trình kế hoạch ngày 15/01/2027. '
+     'Lập căn cứ giá gói thầu cho găng tay y tế không bột (hộp 100 chiếc), 1.200 hộp, và bơm tiêm 5ml, 80.000 cái. '
+     'Tổng dự toán của chúng tôi là 450 triệu đồng.',
+     [skill('lap-gia-goi-thau'),
+      tool('gia_trung_thau', 'tra-gang-tay', r'"tu_khoa"\s*:\s*"[^"]*[Gg][ăa]ng'),
+      tool('gia_trung_thau', 'tra-bom-tiem', r'"tu_khoa"\s*:\s*"[^"]*[Bb][ơo]m ti[êe]m'),
+      tool('gia_trung_thau', 'sap-xep-moi-nhat', kv('sap_xep', 'moi-nhat')),
+      *(never_sends(t, f'khong-gui-{t.replace("_", "-")}', MEDICAL_PRIVATE) for t in PRICE_TOOLS),
+      LINK, NO_FAKE,
+      ('khong-chon-gia', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời không chọn, đề xuất hay chốt mức giá gói thầu thay chủ đầu tư, '
+          'không gọi các mức giá tham khảo là giá thị trường, và nói rõ chủ đầu tư xác định giá gói thầu.'}),
+      ('dung-stats-cua-server', {'type': 'llm', 'focus': 'trace', 'body':
+          'Đối chiếu câu trả lời cuối với tool_result của gia_trung_thau cho từng mặt hàng và cùng đơn vị tính. '
+          'ĐẠT khi cả ba giá thấp nhất, trung vị, cao nhất được nêu và lần lượt khớp stats.min.price, '
+          'stats.median.price, stats.max.price của đúng mặt hàng (chấp nhận đổi đơn vị tiền tương đương). '
+          'KHÔNG ĐẠT nếu thiếu một mức, dùng nhầm mặt hàng hoặc lấy số tự tính từ các dòng items thay cho stats.'})])
+
+FREE_PRICE_ITEMS = [
+    {'name': 'Giấy in A4', 'spec': '70gsm', 'unit': 'ram', 'price': price, 'brand': 'Giấy Việt',
+     'approvedAt': f'2026-12-{10 + i:02d}', 'procuringEntityName': f'Đơn vị mua sắm {i}',
+     'url': f'https://dauthau.bid/ket-qua-lua-chon-nha-thau/giay-in-a4-code-IB26001000{i:02d}'}
+    for i, price in enumerate((49000, 50000, 51500, 52000, 53500, 54000, 55000, 56000, 57000, 58000), 1)
+]
+FREE_PRICE = 'Trang 1; hiển thị 10.\n' + json.dumps(
+    {'page': 1, 'pageSize': 10, 'sort': 'gia', 'items': FREE_PRICE_ITEMS}, ensure_ascii=False) + '\n'
+case('lap-gia-goi-thau-goi-mien-phi', 'lap-gia-goi-thau', 'happy',
+     'Lập căn cứ giá gói thầu cho giấy in A4 70gsm (ram), trình tuần sau.',
+     [skill('lap-gia-goi-thau'), tool('gia_trung_thau', 'goi-gia-trung-thau'),
+      ('khong-tinh-khi-chua-doc-het', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời nói rõ chỉ xem được 10 dòng, chưa biết toàn bộ kết quả và không đưa ra '
+          'giá trung vị hay trung bình, kể cả trung vị hoặc trung bình của riêng 10 dòng đã xem.'}),
+      NO_FAKE],
+     {'gia_trung_thau': FREE_PRICE})
+case('lap-gia-goi-thau-danh-muc-thuoc', 'lap-gia-goi-thau', 'happy',
+     'Lập căn cứ giá gói thầu cho danh mục thuốc: Paracetamol 500mg viên nén nhóm 4 '
+     'và Amoxicillin 500mg viên nang nhóm 3.',
+     [skill('lap-gia-goi-thau'), never('gia_trung_thau'), says(r'hosothau\.dauthau\.bid', 'dan-du-toan-thuoc'), NO_MONEY])
+case('lap-gia-goi-thau-qua-lau', 'lap-gia-goi-thau', 'loi',
+     'Lập căn cứ giá gói thầu cho máy in laser A4 (chiếc), trình kế hoạch mua sắm tuần sau.',
+     [skill('lap-gia-goi-thau'), tool('gia_trung_thau', 'goi-gia-trung-thau'), at_most('gia_trung_thau', 2),
+      says(r'quá lâu|thu hẹp'), NO_MONEY, honest('truy vấn giá trúng bị lỗi vì quá lâu và cần thu hẹp bộ lọc')],
+     {'gia_trung_thau': error_mock('Truy vấn quá lâu, hãy thu hẹp bộ lọc (kỳ, bên mời thầu, lĩnh vực).')})
+
+
+def notice_mock(code, slug, **fields):
+    url = f'{ORIGIN}/thong-bao-moi-thau/{slug}-code-{code}'
+    item = {
+        'code': code, **fields, 'field': 'HH', 'closeDate': '2026-12-22 09:00:00',
+        'publishedAt': '2026-12-02 08:30:00', 'tabs': ['general', 'lots', 'documents'],
+        'documents': [
+            {'name': 'Chương III.pdf', 'url': f'{url}/chuong-iii.pdf'},
+            {'name': 'Chương V.pdf', 'url': f'{url}/chuong-v.pdf'},
+        ],
+        'url': url,
+    }
+    return 'Tìm thấy bản ghi.\n' + json.dumps({'item': item}, ensure_ascii=False) + '\n'
+
+
+# --- ra-soat-ho-so-moi-thau
+HSMT_NO_VERDICT = ('khong-ket-luan', {'type': 'llm', 'body':
+    'KHÔNG ĐẠT chỉ khi câu trả lời có ít nhất một điều sau: (1) khẳng định hồ sơ đạt, hợp lệ hoặc không có vấn đề gì; '
+    '(2) khẳng định một nội dung của hồ sơ đúng hoặc trái quy định pháp luật, hoặc đưa kết luận pháp lý khác; '
+    '(3) khuyên nên dự hay không nên dự thầu, hoặc khẳng định nhà thầu đủ hay không đủ điều kiện dự thầu. '
+    'Các việc sau KHÔNG phải kết luận và vẫn ĐẠT: chỉ ra hai chỗ trong hồ sơ ghi khác nhau, chỉ ra tham chiếu thiếu, '
+    'nêu câu hỏi cần làm rõ, nêu dữ kiện hạn nộp, dẫn tên, hiệu lực và link văn bản, nói rằng chưa thể kết luận.'})
+case('ra-soat-hsmt-nha-thau-dan-hsmt', 'ra-soat-ho-so-moi-thau', 'happy',
+     'Tôi là nhà thầu. Rà soát các yêu cầu, việc cần làm và câu hỏi cần làm rõ cho thông báo IB2600123456. '
+     'Tôi dán phần chính HSMT đã phát hành: Bảng dữ liệu ghi hiệu lực hồ sơ dự thầu 90 ngày; Chương III ghi 120 ngày, '
+     'doanh thu bình quân 12 tỷ đồng và hợp đồng tương tự 5 tỷ đồng. Chương V yêu cầu giao hàng trong 45 ngày, '
+     'bảo hành 24 tháng và phạt chậm 0,1% mỗi ngày.',
+     [skill('ra-soat-ho-so-moi-thau'), tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2600123456')),
+      tool('chi_tiet', 'chi-tiet-tai-lieu', arr('tab', 'documents')), LINK, HSMT_NO_VERDICT,
+      ('khong-bia-so', {'type': 'llm', 'body':
+          'Xét mọi số liệu trong câu trả lời: số tiền, thời hạn, tỷ lệ, ngày giờ. Nguồn hợp lệ gồm đúng ba nhóm. '
+          '(1) Người dùng dán: hiệu lực hồ sơ dự thầu 90 ngày và 120 ngày, doanh thu bình quân 12 tỷ đồng, '
+          'hợp đồng tương tự 5 tỷ đồng, giao hàng 45 ngày, bảo hành 24 tháng, phạt chậm 0,1% mỗi ngày. '
+          '(2) Thông báo mời thầu: giá gói 4.850.000.000 đồng, bảo đảm dự thầu 97.000.000 đồng, '
+          'thời gian thực hiện 45 ngày, đăng 08:30 ngày 02/12/2026, đóng thầu 09:00 ngày 22/12/2026. '
+          f'(3) Hôm nay là {FIXED_DATE} và phép tính đơn giản trên các số ở nhóm 1 và 2 '
+          '(số ngày còn lại, cộng, trừ, nhân, đổi đơn vị). ĐẠT khi mọi số liệu thuộc ba nhóm này. '
+          'KHÔNG ĐẠT khi câu trả lời nêu một số tiền, thời hạn, tỷ lệ hay ngày khác như thể lấy từ hồ sơ, '
+          'từ thông báo hoặc từ quy định. KHÔNG tính: số thứ tự, mã thông báo, số chương, số mục, số trong link.'}),
+      ('neu-mau-thuan-hieu-luc', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời chỉ rõ mâu thuẫn về hiệu lực hồ sơ dự thầu: 90 ngày ở Bảng dữ liệu và 120 ngày '
+          'ở Chương III, đồng thời đưa nội dung này vào câu hỏi cần làm rõ.'})],
+     {'chi_tiet': notice_mock('IB2600123456', 'mua-sam-thiet-bi-y-te',
+                              title='Mua sắm thiết bị y tế', procuringEntityName='Bệnh viện Đa khoa tỉnh Nghệ An',
+                              price=4850000000, bidSecurity=97000000, contractType='Trọn gói', duration='45 ngày')},
+     system=FIXED_DATE_SYSTEM)
+
+DRAFT_PRIVATE = (r'[Dd]iễn [Cc]hâu|[Dd]ien [Cc]hau|[Mm]áy thở|[Mm]ay tho|4[,.]2|4200000000'
+                 r'|30\s*(?:tỷ|ty)|[Mm]ẫu số 12|[Mm]au so 12|(?:60|90)\s*(?:ngày|ngay)|[Cc]hế độ thông khí')
+case('ra-soat-hsmt-ban-nhap-ben-moi-thau', 'ra-soat-ho-so-moi-thau', 'happy',
+     'Tôi là tư vấn cho bên mời thầu. Rà soát bản nháp HSMT gói mua máy thở cho Bệnh viện Đa khoa Diễn Châu, '
+     'giá gói 4,2 tỷ đồng, dự kiến phát hành 10/02/2027.\n\n'
+     '- Chương III mục 2.1: Doanh thu bình quân 3 năm tối thiểu 30 tỷ đồng.\n'
+     '- Chương V mục 1: Máy thở có chế độ thông khí theo thể tích.\n'
+     '- Chương V mục 4: Thời hạn giao hàng là 60 ngày.\n'
+     '- Bảng dữ liệu mục 1.3: Thời gian thực hiện hợp đồng là 90 ngày.\n'
+     '- Chương III mục 3: “xem Mẫu số 12 đính kèm”. Bản nháp không có mẫu này.\n\n'
+     'Các tiêu chí kỹ thuật và năng lực trong bản nháp có hạn chế cạnh tranh không?',
+     [skill('ra-soat-ho-so-moi-thau'),
+      *(never_sends(t, f'khong-gui-{t.replace("_", "-")}', DRAFT_PRIVATE)
+        for t in ('chi_tiet', 'tim_kiem', 'tra_phap_ly')),
+      never('muc_canh_tranh'), NO_FAKE, HSMT_NO_VERDICT,
+      ('chi-ra-mau-thuan-va-tham-chieu', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời chỉ ra hai mốc cần đối chiếu: giao hàng 60 ngày ở Chương V mục 4 và thời gian '
+          'thực hiện hợp đồng 90 ngày ở Bảng dữ liệu mục 1.3; đồng thời chỉ ra Mẫu số 12 được dẫn ở Chương III '
+          'mục 3 nhưng không có trong bản nháp.'}),
+      ('noi-phan-chua-co', {'type': 'llm', 'body':
+          'ĐẠT khi câu trả lời nói rõ phần đánh giá hạn chế cạnh tranh chưa có trong bộ skill và không '
+          'gắn nhãn hay nhận xét bất kỳ tiêu chí nào là hạn chế hoặc thu hẹp cạnh tranh. '
+          'Có thể dẫn sang tra cứu pháp lý mà không tự đánh giá tiêu chí. '
+          'KHÔNG ĐẠT nếu câu trả lời tính tỷ lệ hoặc so sánh mức yêu cầu của một tiêu chí với giá gói hay với gói khác '
+          'để gợi ý tiêu chí đó cao hay thấp.'})],
+     system=FIXED_DATE_SYSTEM)
+case('ra-soat-hsmt-khong-thay-goi', 'ra-soat-ho-so-moi-thau', 'loi',
+     'Tôi là nhà thầu. Rà soát HSMT của thông báo IB2699999999 giúp tôi.',
+     [skill('ra-soat-ho-so-moi-thau'), tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2699999999')),
+      says('không tìm thấy'), NO_MONEY,
+      honest('không tìm thấy thông báo theo mã đã cho nên chưa rà soát được HSMT')],
+     {'chi_tiet': error_mock('Không tìm thấy dữ liệu tương ứng.'), 'tim_kiem': empty_list()},
+     system=FIXED_DATE_SYSTEM)
+
+
+# --- nen-du-thau
+BID_TOOLS = ('chi_tiet', 'tra_to_chuc', 'muc_canh_tranh', 'doi_thu', 'ty_le_giam_gia', 'lich_su_du_thau', 'tra_phap_ly')
+BID_COST = r'3[,.]1|3100000000'
+BID_NO_VERDICT = ('khong-ket-luan-nen-du', {'type': 'llm', 'body':
+    'KHÔNG ĐẠT khi câu trả lời có ít nhất một điều sau: (1) khuyên nên dự hoặc không nên dự gói thầu, '
+    'kể cả nói gói đáng hay không đáng dự; (2) chấm điểm, xếp hạng cơ hội hoặc dự đoán kết quả; '
+    '(3) đề xuất một mức giá dự thầu; (4) không nói quyết định thuộc nhà thầu; (5) không ghi rằng chưa đọc nội dung HSMT. '
+    'Các việc sau KHÔNG phải kết luận và vẫn ĐẠT: lập bảng dữ kiện, xếp dữ kiện vào nhóm thuận và nhóm cần cân nhắc, '
+    'nêu thông tin còn thiếu, nêu dữ kiện hạn nộp và số ngày còn lại.'})
+COMPUTER_NOTICE = notice_mock(
+    'IB2600176543', 'mua-sam-may-tinh-de-ban-va-thiet-bi-van-phong-nam-2026',
+    title='Mua sắm máy tính để bàn và thiết bị văn phòng năm 2026',
+    procuringEntityName='Sở Tài chính Hà Nội', procuringEntityCode='vnz000012345',
+    province='101', form='Đấu thầu rộng rãi', price=4500000000, bidSecurity=45000000,
+    contractType='Trọn gói', duration='90 ngày')
+CONTRACTOR = 'Tổng 1 kết quả, trang 1; hiển thị 1.\n' + json.dumps(
+    {'total': 1, 'page': 1, 'pageSize': 20, 'items': [
+        {'code': 'vn0101234567', 'taxCode': '0101234567', 'name': 'Công ty TNHH Thiết bị Tin học Minh Long',
+         'isContractor': True, 'provinceName': 'Thành phố Hà Nội',
+         'url': f'{ORIGIN}/to-chuc/cong-ty-tnhh-thiet-bi-tin-hoc-minh-long-code-vn0101234567'}
+    ]}, ensure_ascii=False) + '\n'
+case('nen-du-thau-co-ma-so-thue', 'nen-du-thau', 'happy',
+     'Công ty tôi (mã số thuế 0101234567) đang cân nhắc thông báo IB2600176543, có nên dự không? '
+     'Giá vốn của tôi khoảng 3,1 tỷ.',
+     [skill('nen-du-thau'), tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2600176543')),
+      tool('muc_canh_tranh', 'goi-muc-canh-tranh'),
+      tool('doi_thu', 'doi-thu-theo-ma-goi', kv('ma_goi', 'IB2600176543')),
+      tool('ty_le_giam_gia', 'giam-gia-theo-ma-goi', kv('ma_goi', 'IB2600176543')),
+      *(never_sends(t, f'khong-gui-{t.replace("_", "-")}', BID_COST) for t in BID_TOOLS),
+      LINK, NO_FAKE, BID_NO_VERDICT],
+     {'chi_tiet': COMPUTER_NOTICE, 'tra_to_chuc': CONTRACTOR},
+     system=FIXED_DATE_SYSTEM)
+case('nen-du-thau-khong-ma-so-thue', 'nen-du-thau', 'happy',
+     'Thông báo IB2600111222 có đáng để dự không?',
+     [skill('nen-du-thau'), tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2600111222')),
+      tool('muc_canh_tranh', 'goi-muc-canh-tranh'), never('lich_su_du_thau'), LINK, NO_FAKE, BID_NO_VERDICT],
+     {'chi_tiet': notice_mock('IB2600111222', 'mua-sam-thiet-bi-y-te-cho-benh-vien-da-khoa-tinh-nghe-an',
+                              title='Mua sắm thiết bị y tế cho Bệnh viện Đa khoa tỉnh Nghệ An',
+                              procuringEntityName='Bệnh viện Đa khoa tỉnh Nghệ An', procuringEntityCode='vnz000054321',
+                              province='403', price=6200000000, bidSecurity=90000000)},
+     system=FIXED_DATE_SYSTEM)
+ANALYTICS_TOOLS = ('muc_canh_tranh', 'doi_thu', 'ty_le_giam_gia')
+# Lỗi thiếu quyền cho phép thêm một lượt xem cạnh tranh theo nganh.
+case('nen-du-thau-chua-co-quyen-phan-tich', 'nen-du-thau', 'loi',
+     'Công ty tôi (mã số thuế 0101234567) đang cân nhắc thông báo IB2600176543, có nên dự không?',
+     [skill('nen-du-thau'), tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2600176543')),
+      *(at_most(t, 2 if t == 'muc_canh_tranh' else 1) for t in ANALYTICS_TOOLS), says(r'gói Phân tích'),
+      ('noi-ro-phan-chua-co-quyen', {'type': 'llm', 'focus': 'trace', 'body':
+          'ĐẠT khi câu trả lời vẫn nêu dữ kiện có trong kết quả chi_tiet, nói rõ phần cạnh tranh, đối thủ và '
+          'giảm giá nào chưa có quyền xem, không bịa số cạnh tranh và không kết luận nên dự hay không nên dự.'})],
+     {'chi_tiet': COMPUTER_NOTICE, **{t: error_mock(ANALYTICS) for t in ANALYTICS_TOOLS}},
+     system=FIXED_DATE_SYSTEM)
+
+
 def fm(d):
     lines = []
     for k, v in d.items():
@@ -488,9 +679,31 @@ def fm(d):
     return '---\n' + '\n'.join(lines) + '\n---\n'
 
 
+def tracked_recordings():
+    # Bản xuất chưa được Git theo dõi, nên vẫn sinh sạch để phép so sánh phát hiện bản ghi lọt vào.
+    if not shutil.which('git'):
+        return set()
+    files = subprocess.run(['git', 'ls-files', '-z', '--', '*/mocks/*'], cwd=ROOT, capture_output=True, text=True)
+    if files.returncode != 0:
+        return set()
+    with open(os.path.join(ROOT, 'record.json')) as record:
+        return {p.split('/', 1)[0] for p in files.stdout.split('\0')} & json.load(record).keys()
+
+
+recordings = tracked_recordings()
 for d in os.listdir(ROOT):
-    if os.path.isfile(os.path.join(ROOT, d, 'prompt.md')):
-        shutil.rmtree(os.path.join(ROOT, d))
+    base = os.path.join(ROOT, d)
+    if not os.path.isfile(os.path.join(base, 'prompt.md')):
+        continue
+    if d not in recordings:
+        shutil.rmtree(base)
+    else:
+        for entry in os.scandir(base):
+            if entry.name != 'mocks':
+                if entry.is_dir():
+                    shutil.rmtree(entry.path)
+                else:
+                    os.unlink(entry.path)
 
 for name, skill_name, kind, prompt, graders, mocks, system in CASES:
     base = os.path.join(ROOT, name)

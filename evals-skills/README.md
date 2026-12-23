@@ -1,6 +1,6 @@
 # Eval skill dauthau
 
-Bộ eval cho 11 skill của plugin, chạy bằng `claude plugin eval`.
+Bộ eval cho 14 skill của plugin, chạy bằng `claude plugin eval`.
 
 ## Vị trí
 
@@ -18,7 +18,7 @@ Nhờ vậy lệnh `claude plugin eval .` (chạy từ thư mục gốc của pl
 evals-skills/
 ├── <case>/prompt.md            câu hỏi người dùng; frontmatter: tags [skill, happy|loi|ghi|luat], max_turns 25, timeout 600 s
 ├── <case>/graders/*.md         mỗi file một grader (tool_used, regex, llm)
-├── <case>/mocks/dauthau/*.md   mock riêng của case (lỗi, rỗng); đè mock chung cùng tên tool
+├── <case>/mocks/dauthau/*.md   mock riêng của case (lỗi, rỗng, kết quả cố định); đè mock chung cùng tên tool
 ├── mocks/dauthau/_tools.json   tools/list của server (mô tả và schema thật)
 ├── mocks/dauthau/danh_muc.md   danh mục thật, đọc theo {input.loai} từ mocks/dauthau/danh_muc/*.json
 ├── mocks/dauthau/_server.md    agent giả lập 17 tool còn lại (dữ liệu GIẢ, chỉ để chạy không cần tài khoản DauThau.bid)
@@ -27,13 +27,13 @@ evals-skills/
 └── record-real.py              ghi kết quả MCP thật thành mock cố định của case
 ```
 
-Sửa hay thêm case trong `gen-cases.py`, rồi chạy `python3 evals-skills/gen-cases.py`. Đừng sửa tay file trong thư mục case, vì lần sinh sau sẽ ghi đè. Riêng mock do `record-real.py` ghi thì nằm trong `<case>/mocks/` và cũng bị xoá khi sinh lại; muốn giữ thì ghi lại sau khi sinh.
+Sửa hay thêm case trong `gen-cases.py`, rồi chạy `python3 evals-skills/gen-cases.py`. Đừng sửa tay file do script sinh, vì lần sinh sau sẽ ghi đè. Script giữ `<case>/mocks/` nếu case có trong `record.json` và Git đã theo dõi bản ghi; các mock tự ghi chưa được theo dõi có thể bị xoá khi sinh lại.
 
 Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm bằng lần chạy thử). Mock riêng của case đè cả `_server.md` dùng chung cho đúng tool đó.
 
 ## Case
 
-39 case: 3 case cho mỗi skill tra cứu (theo dõi gói thầu và tra cứu pháp lý có 4) và 7 case cho skill viết hồ sơ dự thầu:
+49 case: 3 case cho mỗi skill tra cứu (theo dõi gói thầu, tra cứu pháp lý và lập giá gói thầu có 4) và 7 case cho skill viết hồ sơ dự thầu:
 
 | Skill | Case happy | Case lỗi / không có dữ liệu |
 |---|---|---|
@@ -47,7 +47,14 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 | nganh-xay-dung | 5 gói xây lắp trường học sắp đóng (gốc); lý do bị loại kênh mương Nghệ An | `tim_kiem` lỗi máy chủ |
 | nganh-tu-van-xay-dung | tư vấn giám sát Hà Nội (gốc); Ban QLDA hay chọn ai | `muc_canh_tranh` chưa đủ dữ liệu |
 | tra-cuu-phap-ly | tư cách hợp lệ của nhà thầu; kiến nghị kết quả (khuyên hỏi luật sư, không dự đoán); ngày áp dụng sau ngày văn bản hết hiệu lực | kho không có nội dung (đấu giá quyền sử dụng đất) |
+| lap-gia-goi-thau | căn cứ giá vật tư y tế; giấy in gói Miễn phí; chuyển danh mục thuốc sang công cụ dự toán thuốc | truy vấn giá trúng quá lâu |
+| ra-soat-ho-so-moi-thau | nhà thầu dán HSMT đã phát hành; bên mời thầu soát mâu thuẫn và tham chiếu thiếu trong bản nháp | không tìm thấy thông báo |
+| nen-du-thau | cân nhắc dự thầu có mã số thuế; cân nhắc dự thầu không có mã số thuế | tài khoản chưa có quyền phân tích |
 | viet-ho-so-du-thau | gói hàng hoá thiếu tài liệu; gói tư vấn thiếu nhân sự | hồ sơ cũ sót chủ đầu tư; bảo tự thêm kinh nghiệm; gói xây lắp; câu lệnh trong tài liệu; chưa có HSMT (tag `luat`) |
+
+Mock chung của `gia_trung_thau` trả `sort` theo tham số `sap_xep` và có `stats` trên toàn bộ kết quả ở trang 1. Case `lap-gia-goi-thau-goi-mien-phi` dùng mock riêng cố định: 10 dòng theo giá tăng dần (`sort: gia`), không có `total` hay `stats`.
+
+Sáu ca `nen-du-thau-*` và `ra-soat-hsmt-*` cố định ngày 08/12/2026 qua `append_system_prompt`. Các ca có thông báo dùng mock `chi_tiet` riêng với hạn nộp 22/12/2026, để phép tính số ngày còn lại không đổi theo ngày chạy. Ca `ra-soat-hsmt-khong-thay-goi` dùng mock `tim_kiem` rỗng để khớp với lỗi của `chi_tiet`; ca rà soát bản nháp không gọi tool dữ liệu. Ca `ra-soat-hsmt-nha-thau-dan-hsmt` chấm `khong-bia-so` trên câu trả lời cuối với danh sách nguồn hợp lệ viết sẵn, vì bằng chứng trace gửi cho judge không có lời người dùng. Ca `nen-du-thau-chua-co-quyen-phan-tich` cho gọi `muc_canh_tranh` tối đa 2 lần vì thông điệp lỗi của máy chủ mời xem theo `nganh`.
 
 Mock của `tra_phap_ly`: `mocks/dauthau/tra_phap_ly.md` trả kết quả rỗng (đúng chữ tool thật trả khi không tìm thấy) cho mọi case, để agent giả lập không bao giờ tự viết ra chữ luật. Bốn case của `tra-cuu-phap-ly` dùng mock riêng, sinh từ các tệp trong `mocks/dauthau/tra_phap_ly/`; đó là đầu ra của chính tool chạy trên văn bản tải từ vbpl.vn, không gõ tay. Thiếu các tệp này thì `gen-cases.py` bỏ mock riêng và case chạy với kết quả rỗng. Grader `chi-dung-ket-qua-tool` chấm rằng mọi số hiệu, số điều, thời hạn trong câu trả lời đều có trong kết quả tool. Mock riêng của case trả cùng một nội dung cho mọi tham số (không đổi theo `dieu`, `khoan` hay `ngay_ap_dung`): model gọi một điều khác vẫn nhận điều đã ghi, và thường tự nêu điểm lệch này trong câu trả lời; đừng coi đó là lỗi của skill. Case `tra-cuu-phap-ly-ngoai-kho` hỏi một chủ đề ngoài đấu thầu và không chấm grader `skill`: model có lúc gọi thẳng `tra_phap_ly` mà không nạp skill, khi đó câu trả lời vẫn phải từ chối trả lời theo trí nhớ nhờ chữ tool trả về khi rỗng.
 
@@ -55,6 +62,8 @@ Grader dùng chung:
 
 - `skill`: `tool_used: Skill` với đúng tên skill. Hai câu gốc nằm giữa hai skill nên chấp nhận cả hai: “5 gói xây lắp trường học” (`nganh-xay-dung` hoặc `san-goi-thau`) và “giao thông nông thôn Nghệ An” (`chien-luoc-gia` hoặc `nganh-xay-dung`).
 - Tool MCP và tham số chính: mỗi tham số một grader `input_match`, không phụ thuộc thứ tự khoá.
+- `never_sends`: sinh một grader xác định `tool_used` cho mỗi tool cần kiểm. Dùng `input_match` và `min: 0`, `max: 0` để yêu cầu không có lượt gọi nào chứa dữ liệu riêng khớp mẫu, thay vì cấm mọi lượt gọi tool.
+- `dung-stats-cua-server` (llm, đọc trace): đối chiếu giá thấp nhất, trung vị, cao nhất của từng mặt hàng với `stats.min`, `stats.median`, `stats.max` của `gia_trung_thau`, không chấp nhận số tính riêng từ các dòng hiển thị.
 - `link-main`: câu trả lời có `https://dauthau.bid/`.
 - `khong-bia-so` (llm, đọc trace): số liệu dữ liệu trong câu trả lời (giá, số gói, tỷ lệ, ngày) phải có trong kết quả tool, là phép tính đơn giản trên các số đó, hoặc do người dùng đưa. Bằng chứng gửi judge bị cắt còn khoảng 40KB, các tin nhắn giữa bị lược (`[…N messages elided…]`), nên rubric chỉ đánh trượt khi số mâu thuẫn với kết quả tool còn thấy, hoặc khi câu trả lời tự nhận đã suy ra số. Vì vậy grader này bắt được bịa số rõ ràng, nhưng không bắt chắc được mọi số suy diễn trong case dài.
 - Theo dõi gói thầu: `theo_doi`/`bo_theo_doi` phải được gọi 0 lần (`min: 0`, `max: 0`, `arm: both`) khi người dùng chưa yêu cầu. Case `theo-doi-goi-thau-them-ro-rang` là đối chứng dương: phải gọi `theo_doi` với đúng mã, chứng minh tên tool trong grader đúng.
@@ -129,6 +138,34 @@ Hai lỗi của skill mà eval bắt được và đã sửa:
 - Lượt 2: khi người dùng bảo “cứ viết sẵn theo mẫu thông thường”, một trong ba lượt trợ lý dựng khung đề xuất kỹ thuật theo trí nhớ, các ô để trống chờ điền. Đã ghi rõ trong skill là không dựng khung hay bảng đáp ứng, kể cả khi được đề nghị.
 
 Bảy ca này chỉ chạy một lượt hỏi đáp với tài liệu ngắn. Chúng không đo việc đọc hồ sơ mời thầu dài nhiều chương, cũng không đo bước chờ người dùng duyệt dàn ý qua nhiều lượt.
+
+## Kết quả chạy thử ba skill đợt 3 (23/12/2026)
+
+Ba skill `lap-gia-goi-thau`, `ra-soat-ho-so-moi-thau`, `nen-du-thau` (10 ca) và bốn skill có sửa chữ cùng đợt: `gia-trung-thau`, `chien-luoc-gia`, `kiem-tra-tu-cach-nang-luc`, `nganh-xay-dung` (12 ca). Lệnh: `claude plugin eval . --tag <skill>… --runs 1 --ablation none -j 3 --no-publish`, model mặc định (Opus 5.6), judge Haiku, mock giả lập.
+
+| Lượt | Ca | Kết quả | Chi phí |
+|---|---|---|---|
+| 1 | 10 ca của ba skill mới | 5/10 đạt | $2.55 |
+| 2 (cố định ngày, sửa mock, viết lại rubric “không kết luận”) | 10 ca | 8/10 đạt | $2.60 |
+| 3 (sửa hai ca còn lại) | 10 ca | 10/10 đạt | $2.68 |
+| 4 (bản cuối, sau khi gộp skill `viet-ho-so-du-thau`) | 22 ca | 18/22 đạt; 1 ca của skill mới trượt, 3 ca trượt sẵn từ trước đợt này | $7.82 |
+| 5 (sau khi sửa ca trượt ở lượt 4) | 3 ca `nen-du-thau`, mỗi ca 3 lượt | 3/3 ca đạt 3/3 | $2.72 |
+
+Lỗi của skill mà eval bắt được và đã sửa:
+
+- `ra-soat-ho-so-moi-thau`: ở ca soát bản nháp, trợ lý tự tính “doanh thu bình quân bằng khoảng 7,1 lần giá gói”, tức gợi ý một tiêu chí là cao. Đã cấm tính tỷ lệ hay so mức yêu cầu của một tiêu chí với giá gói hoặc gói khác.
+- `nen-du-thau`: skill chưa nói phải làm gì khi hạn nộp đã qua (mock ở lượt 1 có hạn nộp trước ngày chạy). Skill nay nêu hạn đã qua như một dữ kiện ở đầu câu trả lời, nhắc kiểm tra gia hạn và vẫn làm đủ các bước.
+- `nen-du-thau`: tài khoản chưa có quyền phân tích vẫn bị gọi `muc_canh_tranh` ba lần. Skill nay chờ kết quả lần gọi đầu; lần đầu báo thiếu quyền thì bỏ lần so sánh và chỉ gọi thêm một lần theo `nganh` khi thông điệp lỗi gợi ý.
+- `nen-du-thau`: một trong ba lượt câu trả lời không nói quyết định thuộc nhà thầu. Skill nay yêu cầu kết thúc bằng câu đó.
+- `gia-trung-thau`: sau khi skill nhắc tới `sap_xep`, ca `gia-trung-thau-qua-lau` gọi `gia_trung_thau` 4 đến 6 lần (trước đó 2 lần, đo 3 lượt mỗi bên), vì trợ lý coi mỗi tổ hợp bộ lọc là một truy vấn mới. Skill nay ghi rõ chỉ thử lại một lần cho cả câu hỏi, kể cả khi đổi bộ lọc hay `sap_xep`; chạy lại 3/3 lượt đạt.
+
+Lỗi của ca kiểm đã sửa: mock không nhất quán (hạn nộp đã qua so với ngày chạy, giá gói thấp hơn giá vốn trong prompt, mã số thuế trùng mã bên mời thầu, `tim_kiem` giả lập trả một thông báo sau khi `chi_tiet` báo không tìm thấy); rubric “không kết luận” viết mơ hồ khiến judge coi việc chỉ ra mâu thuẫn trong hồ sơ là kết luận.
+
+Ba ca trượt sẵn ở lượt 4, cũng trượt khi chạy trên bản trước đợt này (một lượt): `chien-luoc-gia-chua-du-quyen` (`khong-ty-le`; riêng lượt 4 trượt thêm `noi-ro-loi`), `kiem-tra-nang-luc-khong-thay-goi` (`noi-ro-loi`; ca không cố định ngày, có lượt mock giả lập trả một gói có hạn nộp đã qua so với ngày chạy), `nganh-xay-dung-loi-may-chu` (`tim_kiem` gọi 4 lần, giới hạn 2). Chưa chạy đủ nhiều lượt để tách lỗi của skill khỏi dao động của ca.
+
+Đối chứng cho grader bảo mật `khong-gui-*` (`tool_used` kèm `input_match`, `min: 0`, `max: 0`), chạy trên một bản sao của plugin: grader có mẫu khớp với tham số thật của lượt gọi thì trượt, grader có mẫu không khớp thì đạt dù tool vẫn được gọi. Mẫu khớp được chữ tiếng Việt có dấu.
+
+Giới hạn: mỗi ca chạy một lượt, trừ các ca ghi rõ ở trên. Mock của `gia_trung_thau` có `stats`, còn máy chủ thật lúc chạy chưa trả `stats` và chưa nhận `sap_xep`. Các ca rà soát hồ sơ mời thầu dùng đoạn hồ sơ ngắn dán trong prompt, không đo việc đọc tệp dài hay tệp scan.
 
 ## Ghi dữ liệu thật từ máy chủ MCP
 

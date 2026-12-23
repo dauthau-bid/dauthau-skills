@@ -26,7 +26,7 @@ Người dùng muốn biết kế hoạch lựa chọn nhà thầu có gói xây
 ## Việc 2. Đối chiếu năng lực xây lắp
 
 1. `chi_tiet` một lần theo mã thông báo mời thầu với `tab: [general, lots, documents]`: giá gói thầu, loại hợp đồng, thời gian thực hiện, danh sách file HSMT kèm link. Nếu lập bảng dữ liệu thông báo, đặt `url` ở các dòng có số liệu thay vì một dòng nguồn chung. Khi dẫn lại ngày đăng để chọn nhóm văn bản, dẫn link thông báo hoặc trỏ đúng dòng của bảng trong cùng câu.
-2. Đề nghị người dùng dán chương tiêu chuẩn đánh giá của HSMT nếu chưa có. API chưa trả nội dung HSMT; không suy ra yêu cầu từ giá gói hay trí nhớ. Hỏi đủ bốn nhóm: hợp đồng tương tự, tài chính, nhân sự chủ chốt, thiết bị chủ yếu.
+2. Đề nghị người dùng dán chương tiêu chuẩn đánh giá của HSMT nếu chưa có. API chưa trả nội dung HSMT; không suy ra yêu cầu từ giá gói hay trí nhớ. Cần đọc cả bộ HSMT thì dùng `ra-soat-ho-so-moi-thau`. Hỏi đủ bốn nhóm: hợp đồng tương tự, tài chính, nhân sự chủ chốt, thiết bị chủ yếu.
 3. Có mã số thuế: `tra_to_chuc` lấy mã tổ chức. Chỉ khi đã biết tài khoản từ gói Chuyên sâu trở lên mới gọi `lich_su_du_thau` với `ket_qua=WIN`, `linh_vuc=XL`, `ky=tat-ca`. Với gói thấp hơn hoặc chưa rõ gói, bỏ qua tool này và nêu giới hạn. Trúng thầu không đồng nghĩa đã hoàn thành/nghiệm thu; không suy ra loại hay cấp công trình của gói đã trúng.
 4. Lập bảng, không kết luận “đủ điều kiện dự thầu”. Khi thiếu chứng từ (ví dụ chưa có biên bản nghiệm thu) hoặc thông tin, ghi “Chưa đủ dữ liệu để xác nhận” cho tiêu chí, kể cả trong tóm tắt. Chỉ ghi “Chưa đáp ứng” khi có bằng chứng tiêu chí không đạt; thiếu biên bản không chứng minh công trình chưa nghiệm thu.
 
@@ -39,7 +39,7 @@ Người dùng muốn biết kế hoạch lựa chọn nhà thầu có gói xây
 
 1. Kiểm từng dòng có hạng mục, đơn vị, khối lượng, đơn giá, thành tiền; đánh dấu dòng thiếu hoặc thành tiền khác khối lượng × đơn giá.
 2. Cộng thành tiền, ghi công thức; so tổng với giá gói từ `chi_tiet` (dẫn `url`).
-3. Không định giá, không nói đơn giá cao hay thấp, không nêu định mức. Câu hỏi về định mức hay cách lập dự toán là câu hỏi luật (mục Luật).
+3. Không định giá, không nói đơn giá cao hay thấp, không nêu định mức. Giá gói thầu mua sắm hàng hoá: `lap-gia-goi-thau`. Câu hỏi về định mức hay cách lập dự toán là câu hỏi luật (mục Luật).
 
 ## Việc 4. Vì sao nhà thầu bị loại
 

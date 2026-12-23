@@ -40,7 +40,7 @@ Liệt kê mọi thứ hồ sơ dự thầu phải trả lời: từng tiêu ch�
 - Cách chấm: đạt/không đạt, hoặc điểm tối đa và điểm tối thiểu, đúng như HSMT ghi; HSMT không ghi thì để “không nêu”.
 - Vị trí: tệp, chương, mục, trang nếu có.
 
-Dưới bảng ghi hai thứ: phần HSMT chưa đọc được (chương chỉ có trên Hệ thống mà chưa có nội dung, tệp chưa đưa), và những chỗ HSMT tự mâu thuẫn mà việc viết phụ thuộc vào, ví dụ hai mốc thời gian khác nhau cho cùng một việc. Không tự chọn một cách hiểu: hỏi người dùng và gợi ý họ gửi câu hỏi làm rõ tới bên mời thầu. Soát cả bộ HSMT là việc của `ra-soat-ho-so-moi-thau`, nếu bộ skill có.
+Dưới bảng ghi hai thứ: phần HSMT chưa đọc được (chương chỉ có trên Hệ thống mà chưa có nội dung, tệp chưa đưa), và những chỗ HSMT tự mâu thuẫn mà việc viết phụ thuộc vào, ví dụ hai mốc thời gian khác nhau cho cùng một việc. Không tự chọn một cách hiểu: hỏi người dùng và gợi ý họ gửi câu hỏi làm rõ tới bên mời thầu. Soát cả bộ HSMT là việc của `ra-soat-ho-so-moi-thau`.
 
 ## Bước 2. Ghép bằng chứng
 

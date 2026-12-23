@@ -52,8 +52,11 @@
               "ho-so-ben-moi-thau",
               "ke-hoach-lua-chon-nha-thau",
               "kiem-tra-tu-cach-nang-luc",
+              "lap-gia-goi-thau",
+              "nen-du-thau",
               "nganh-tu-van-xay-dung",
               "nganh-xay-dung",
+              "ra-soat-ho-so-moi-thau",
               "san-goi-thau",
               "theo-doi-goi-thau",
               "tra-cuu-phap-ly",
@@ -62,6 +65,7 @@
               "nganh-xay-dung/tieu-chi-thuong-gap",
               "nganh-xay-dung/van-ban-nganh",
               "thuat-ngu",
+              "van-ban-dau-thau",
               "viet-ho-so-du-thau/goi-hang-hoa",
               "viet-ho-so-du-thau/goi-tu-van"
             ],
@@ -545,7 +549,7 @@
     {
       "name": "gia_trung_thau",
       "title": "Tra cứu giá trúng thầu",
-      "description": "Tìm đơn giá hàng hoá trúng thầu, ví dụ máy tính tại Hà Nội (101).",
+      "description": "Tìm đơn giá hàng hoá trúng thầu, ví dụ máy tính tại Hà Nội (101). Mặc định xếp giá thấp đến cao; sap_xep=moi-nhat xếp ngày quyết định mới nhất trước. Gói Phân tích trở lên có thêm stats ở trang 1: thấp nhất, trung vị, cao nhất trên toàn bộ kết quả.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -571,6 +575,12 @@
           },
           "ben_moi_thau": {
             "type": "string"
+          },
+          "sap_xep": {
+            "type": "string",
+            "enum": [
+              "moi-nhat"
+            ]
           },
           "trang": {
             "type": "integer",

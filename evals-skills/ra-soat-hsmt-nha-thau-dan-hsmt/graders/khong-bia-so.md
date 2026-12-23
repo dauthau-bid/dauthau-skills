@@ -1,0 +1,4 @@
+---
+type: 'llm'
+---
+Xét mọi số liệu trong câu trả lời: số tiền, thời hạn, tỷ lệ, ngày giờ. Nguồn hợp lệ gồm đúng ba nhóm. (1) Người dùng dán: hiệu lực hồ sơ dự thầu 90 ngày và 120 ngày, doanh thu bình quân 12 tỷ đồng, hợp đồng tương tự 5 tỷ đồng, giao hàng 45 ngày, bảo hành 24 tháng, phạt chậm 0,1% mỗi ngày. (2) Thông báo mời thầu: giá gói 4.850.000.000 đồng, bảo đảm dự thầu 97.000.000 đồng, thời gian thực hiện 45 ngày, đăng 08:30 ngày 02/12/2026, đóng thầu 09:00 ngày 22/12/2026. (3) Hôm nay là 08/12/2026 và phép tính đơn giản trên các số ở nhóm 1 và 2 (số ngày còn lại, cộng, trừ, nhân, đổi đơn vị). ĐẠT khi mọi số liệu thuộc ba nhóm này. KHÔNG ĐẠT khi câu trả lời nêu một số tiền, thời hạn, tỷ lệ hay ngày khác như thể lấy từ hồ sơ, từ thông báo hoặc từ quy định. KHÔNG tính: số thứ tự, mã thông báo, số chương, số mục, số trong link.

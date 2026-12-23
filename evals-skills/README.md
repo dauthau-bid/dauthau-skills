@@ -21,7 +21,7 @@ evals-skills/
 ├── <case>/mocks/dauthau/*.md   mock riêng của case (lỗi, rỗng); đè mock chung cùng tên tool
 ├── mocks/dauthau/_tools.json   tools/list của server (mô tả và schema thật)
 ├── mocks/dauthau/danh_muc.md   danh mục thật, đọc theo {input.loai} từ mocks/dauthau/danh_muc/*.json
-├── mocks/dauthau/_server.md    agent giả lập 12 tool dữ liệu còn lại (dữ liệu GIẢ, chỉ để chạy không cần tài khoản DauThau.bid)
+├── mocks/dauthau/_server.md    agent giả lập 17 tool còn lại (dữ liệu GIẢ, chỉ để chạy không cần tài khoản DauThau.bid)
 ├── gen-cases.py                sinh lại các thư mục case (prompt, grader, mock lỗi) từ danh sách trong file
 ├── record.json                 các lượt gọi cần ghi từ máy chủ thật cho từng case
 └── record-real.py              ghi kết quả MCP thật thành mock cố định của case
@@ -157,4 +157,4 @@ claude plugin eval . --mocks off \
 
 ## `_tools.json` và danh mục
 
-`mocks/dauthau/_tools.json` và `mocks/dauthau/danh_muc/*.json` là bản chụp `tools/list` và danh mục công khai của máy chủ DauThau.bid tại thời điểm viết bộ eval. Khi có token OAuth, `record-real.py` ghi đè `_tools.json` bằng bản mới nhất. Bản phát hành công khai không kèm bản ghi kết quả thật của các tool dữ liệu.
+`mocks/dauthau/_tools.json` là `tools/list` của máy chủ DauThau.bid: tên, mô tả và schema của 18 tool. File được sinh từ mã nguồn máy chủ và có test giữ cho khớp mỗi khi tool đổi; khi có token OAuth, `record-real.py` ghi đè bằng bản máy chủ đang chạy trả về (token phải có cả quyền `data:read` và `follows:write`, nếu không danh sách thiếu các tool ghi). `mocks/dauthau/danh_muc/*.json` là bản chụp danh mục công khai tại thời điểm viết bộ eval. Bản phát hành công khai không kèm bản ghi kết quả thật của các tool dữ liệu.

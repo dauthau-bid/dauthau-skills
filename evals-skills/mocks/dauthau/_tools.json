@@ -2,6 +2,7 @@
   "tools": [
     {
       "name": "danh_muc",
+      "title": "Danh mục mã bộ lọc",
       "description": "Tra danh mục mã lọc đấu thầu, ví dụ tỉnh Hà Nội (101), lĩnh vực hàng hoá (HH) hoặc ngành y tế (y-te-thuoc).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -26,7 +27,53 @@
         ]
       },
       "annotations": {
-        "readOnlyHint": true
+        "title": "Danh mục mã bộ lọc",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "huong_dan",
+      "title": "Hướng dẫn nghiệp vụ",
+      "description": "Tra cứu hướng dẫn nghiệp vụ đấu thầu theo chủ đề, gồm quy trình, mẫu bảng và tài liệu tham chiếu. Không trừ lượt.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "chu_de": {
+            "type": "string",
+            "enum": [
+              "chien-luoc-gia",
+              "gia-trung-thau",
+              "ho-so-ben-moi-thau",
+              "ke-hoach-lua-chon-nha-thau",
+              "kiem-tra-tu-cach-nang-luc",
+              "nganh-tu-van-xay-dung",
+              "nganh-xay-dung",
+              "san-goi-thau",
+              "theo-doi-goi-thau",
+              "tra-cuu-phap-ly",
+              "nganh-xay-dung/thuat-ngu-nganh",
+              "nganh-xay-dung/tieu-chi-thuong-gap",
+              "nganh-xay-dung/van-ban-nganh",
+              "thuat-ngu"
+            ],
+            "description": "Tên hướng dẫn nghiệp vụ hoặc tài liệu tham chiếu"
+          }
+        },
+        "required": [
+          "chu_de"
+        ]
+      },
+      "annotations": {
+        "title": "Hướng dẫn nghiệp vụ",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -78,7 +125,8 @@
     },
     {
       "name": "tim_kiem",
-      "description": "Tìm thông báo, kết quả, kế hoạch hoặc dự án; ví dụ tìm gói hàng hoá (HH) tại Hà Nội (101). Lọc ngành bằng nganh (mã từ danh_muc loai nganh; nhiều mã là phép hoặc). Dùng danh_muc để tra mã lọc.",
+      "title": "Tìm hồ sơ đấu thầu",
+      "description": "Tìm thông báo, kết quả, kế hoạch hoặc dự án; ví dụ tìm gói hàng hoá (HH) tại Hà Nội (101). Bộ lọc nganh khớp bất kỳ mã ngành nào trong danh sách, ví dụ y-te-thuoc.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -334,6 +382,10 @@
               "CDTRG"
             ]
           },
+          "bidFormGroup": {
+            "type": "string",
+            "const": "direct"
+          },
           "sap_xep": {
             "type": "string",
             "enum": [
@@ -358,15 +410,25 @@
         ]
       },
       "annotations": {
-        "readOnlyHint": true
+        "title": "Tìm hồ sơ đấu thầu",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://dauthau/result-v3.html"
+        },
+        "ui/resourceUri": "ui://dauthau/result-v3.html"
       }
     },
     {
       "name": "chi_tiet",
-      "description": "Đọc chi tiết theo loại hồ sơ và mã, ví dụ thông báo mời thầu IB2600000001. Dùng danh_muc để tra mã lọc.",
+      "title": "Chi tiết hồ sơ đấu thầu",
+      "description": "Đọc chi tiết theo loại hồ sơ và mã, ví dụ thông báo mời thầu IB2600000001. Tham số tab nhận một phần hoặc danh sách các phần, ví dụ documents, opening, award.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -388,7 +450,19 @@
             "type": "string"
           },
           "tab": {
-            "type": "string"
+            "anyOf": [
+              {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
           }
         },
         "required": [
@@ -397,15 +471,25 @@
         ]
       },
       "annotations": {
-        "readOnlyHint": true
+        "title": "Chi tiết hồ sơ đấu thầu",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://dauthau/result-v3.html"
+        },
+        "ui/resourceUri": "ui://dauthau/result-v3.html"
       }
     },
     {
       "name": "tra_to_chuc",
-      "description": "Tìm tổ chức theo tên, mã số thuế hoặc mã hồ sơ như vn0100000000. Dùng danh_muc để tra mã lọc.",
+      "title": "Tra cứu tổ chức",
+      "description": "Tìm tổ chức theo tên, mã số thuế hoặc mã hồ sơ như vn0100000000.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -440,15 +524,25 @@
         }
       },
       "annotations": {
-        "readOnlyHint": true
+        "title": "Tra cứu tổ chức",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://dauthau/result-v3.html"
+        },
+        "ui/resourceUri": "ui://dauthau/result-v3.html"
       }
     },
     {
       "name": "gia_trung_thau",
-      "description": "Tìm đơn giá hàng hoá trúng thầu, ví dụ máy tính tại Hà Nội (101). Dùng danh_muc để tra mã lọc.",
+      "title": "Tra cứu giá trúng thầu",
+      "description": "Tìm đơn giá hàng hoá trúng thầu, ví dụ máy tính tại Hà Nội (101).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -491,7 +585,10 @@
         ]
       },
       "annotations": {
-        "readOnlyHint": true
+        "title": "Tra cứu giá trúng thầu",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -499,7 +596,8 @@
     },
     {
       "name": "lich_su_du_thau",
-      "description": "Lịch sử dự thầu của tổ chức, ví dụ ma=vn0100000001 và ket_qua=WIN. Từ gói Chuyên sâu. Dùng danh_muc để tra mã.",
+      "title": "Lịch sử dự thầu",
+      "description": "Lịch sử dự thầu của tổ chức, ví dụ ma=vn0100000001 và ket_qua=WIN. Từ gói Chuyên sâu.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -560,15 +658,25 @@
         ]
       },
       "annotations": {
-        "readOnlyHint": true
+        "title": "Lịch sử dự thầu",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://dauthau/result-v3.html"
+        },
+        "ui/resourceUri": "ui://dauthau/result-v3.html"
       }
     },
     {
       "name": "doi_thu",
-      "description": "Đối thủ/liên danh của tổ chức (ma=vn0100000001) hoặc nhà thầu hay dự theo gói (ma_goi=IB2600000001). Từ gói Phân tích. Dùng danh_muc để tra mã.",
+      "title": "Đối thủ và liên danh",
+      "description": "Đối thủ/liên danh của tổ chức (ma=vn0100000001) hoặc nhà thầu hay dự theo gói (ma_goi=IB2600000001). Từ gói Phân tích, xem tối đa ky=36t; gói Miễn phí và Theo dõi xem trước 3 kết quả đầu theo ma, cũng tối đa ky=36t.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -591,6 +699,7 @@
             "enum": [
               "12t",
               "24t",
+              "36t",
               "tat-ca"
             ]
           },
@@ -627,15 +736,25 @@
         }
       },
       "annotations": {
-        "readOnlyHint": true
+        "title": "Đối thủ và liên danh",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://dauthau/result-v3.html"
+        },
+        "ui/resourceUri": "ui://dauthau/result-v3.html"
       }
     },
     {
       "name": "muc_canh_tranh",
-      "description": "Cỡ mẫu và mức cạnh tranh theo bên mời thầu, lĩnh vực (linh_vuc=HH) hoặc ngành (nganh=y-te-thuoc). Từ gói Phân tích. Dùng danh_muc để tra mã.",
+      "title": "Mức cạnh tranh",
+      "description": "Cỡ mẫu và mức cạnh tranh theo bên mời thầu, lĩnh vực (linh_vuc=HH) hoặc ngành (nganh=y-te-thuoc). Từ gói Phân tích; gói Phân tích xem ky 12t hoặc 24t, gói Miễn phí và Theo dõi xem được số nhà thầu theo hình thức của ngành (nganh).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -731,15 +850,25 @@
         }
       },
       "annotations": {
-        "readOnlyHint": true
+        "title": "Mức cạnh tranh",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://dauthau/result-v3.html"
+        },
+        "ui/resourceUri": "ui://dauthau/result-v3.html"
       }
     },
     {
       "name": "ty_le_giam_gia",
-      "description": "Tỷ lệ giảm giá tham chiếu theo gói (ma_goi=IB2600000001) hoặc nhóm (linh_vuc=HH). Từ gói Phân tích. Dùng danh_muc để tra mã.",
+      "title": "Tỷ lệ giảm giá",
+      "description": "Tỷ lệ giảm giá tham chiếu theo gói (ma_goi=IB2600000001) hoặc nhóm (linh_vuc=HH). Từ gói Phân tích.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -779,15 +908,25 @@
         }
       },
       "annotations": {
-        "readOnlyHint": true
+        "title": "Tỷ lệ giảm giá",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://dauthau/result-v3.html"
+        },
+        "ui/resourceUri": "ui://dauthau/result-v3.html"
       }
     },
     {
       "name": "danh_sach_theo_doi",
-      "description": "Liệt kê theo dõi cá nhân và hạn mức của tài khoản dùng khoá API.",
+      "title": "Danh sách theo dõi",
+      "description": "Danh sách theo dõi cá nhân và hạn mức của tài khoản.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -810,7 +949,10 @@
         }
       },
       "annotations": {
-        "readOnlyHint": true
+        "title": "Danh sách theo dõi",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -818,7 +960,8 @@
     },
     {
       "name": "theo_doi",
-      "description": "Thêm theo dõi cá nhân, ví dụ loai=notice, ma=IB2600000001. Chỉ gọi khi người dùng yêu cầu.",
+      "title": "Thêm theo dõi",
+      "description": "Thêm một mục vào danh sách theo dõi cá nhân, ví dụ loai=notice, ma=IB2600000001.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -842,8 +985,11 @@
         ]
       },
       "annotations": {
+        "title": "Thêm theo dõi",
         "readOnlyHint": false,
-        "idempotentHint": true
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -851,7 +997,8 @@
     },
     {
       "name": "bo_theo_doi",
-      "description": "Bỏ theo dõi cá nhân theo loại và mã; xác nhận trước khi thực hiện.",
+      "title": "Bỏ theo dõi",
+      "description": "Xoá một mục khỏi danh sách theo dõi cá nhân theo loại và mã.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -875,9 +1022,11 @@
         ]
       },
       "annotations": {
+        "title": "Bỏ theo dõi",
         "readOnlyHint": false,
         "destructiveHint": true,
-        "idempotentHint": true
+        "idempotentHint": true,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -885,7 +1034,8 @@
     },
     {
       "name": "thay_doi_theo_doi",
-      "description": "Đọc các thay đổi mới của thông báo, kế hoạch và dự án cá nhân đang theo dõi (mặc định 7 ngày).",
+      "title": "Thay đổi của mục theo dõi",
+      "description": "Các thay đổi mới của thông báo, kế hoạch và dự án cá nhân đang theo dõi (mặc định 7 ngày).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -898,10 +1048,406 @@
         }
       },
       "annotations": {
-        "readOnlyHint": true
+        "title": "Thay đổi của mục theo dõi",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "danh_sach_bo_loc",
+      "title": "Danh sách bộ lọc",
+      "description": "Liệt kê bộ lọc cá nhân và số suất bộ lọc đã dùng trong gói.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "title": "Danh sách bộ lọc",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "luu_bo_loc",
+      "title": "Lưu bộ lọc",
+      "description": "Tạo bộ lọc cá nhân theo loại hồ sơ và điều kiện tìm kiếm; có thể bật cảnh báo và đặt tần suất.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "loai": {
+            "type": "string",
+            "enum": [
+              "thong-bao-moi-thau",
+              "ket-qua-mo-thau",
+              "ket-qua-lua-chon-nha-thau",
+              "thong-bao-moi-so-tuyen",
+              "ket-qua-mo-so-tuyen",
+              "ket-qua-so-tuyen",
+              "ke-hoach-lua-chon-nha-thau",
+              "du-an"
+            ]
+          },
+          "tu_khoa": {
+            "type": "string"
+          },
+          "tinh": {
+            "type": "string"
+          },
+          "linh_vuc": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "HH",
+                    "XL",
+                    "PTV",
+                    "TV",
+                    "HON_HOP",
+                    "Other"
+                  ]
+                }
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "HH",
+                  "XL",
+                  "PTV",
+                  "TV",
+                  "HON_HOP",
+                  "Other"
+                ]
+              }
+            ]
+          },
+          "nganh": {
+            "anyOf": [
+              {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "y-te",
+                    "y-te-thuoc",
+                    "y-te-thiet-bi",
+                    "y-te-vat-tu",
+                    "y-te-dich-vu",
+                    "cntt",
+                    "cntt-phan-mem",
+                    "cntt-phan-cung",
+                    "cntt-dich-vu",
+                    "xay-dung",
+                    "xay-dung-dan-dung",
+                    "xay-dung-giao-thong",
+                    "xay-dung-thuy-loi",
+                    "xay-dung-ha-tang",
+                    "dien-nang-luong",
+                    "dien-nang-luong-luoi-dien",
+                    "dien-nang-luong-chieu-sang",
+                    "dien-nang-luong-tai-tao",
+                    "giao-duc",
+                    "giao-duc-thiet-bi",
+                    "giao-duc-hoc-lieu",
+                    "nong-lam-thuy-san",
+                    "nong-lam-thuy-san-giong",
+                    "nong-lam-thuy-san-phan-bon-bvtv",
+                    "nong-lam-thuy-san-thu-y",
+                    "moi-truong",
+                    "moi-truong-thu-gom-rac",
+                    "moi-truong-nuoc-thai",
+                    "van-phong-pham",
+                    "noi-that",
+                    "xe-phuong-tien",
+                    "xe-phuong-tien-o-to",
+                    "xe-phuong-tien-xe-chuyen-dung",
+                    "xe-phuong-tien-tau-thuyen",
+                    "may-moc-cong-nghiep",
+                    "may-moc-cong-nghiep-do-luong",
+                    "pccc-an-ninh",
+                    "thuc-pham",
+                    "truyen-thong",
+                    "truyen-thong-su-kien",
+                    "truyen-thong-phat-song",
+                    "tu-van",
+                    "tu-van-thiet-ke",
+                    "tu-van-giam-sat",
+                    "tu-van-tham-tra",
+                    "tu-van-lap-du-an",
+                    "bao-hiem-tai-chinh",
+                    "dich-vu-toa-nha",
+                    "dat-dai",
+                    "ra-pha-bom-min",
+                    "nhien-lieu",
+                    "may-mac-trang-phuc",
+                    "vat-lieu-xay-dung",
+                    "hoa-chat",
+                    "dien-lanh-dien-tu",
+                    "vien-thong",
+                    "van-hoa-the-thao",
+                    "van-tai-thue-xe"
+                  ]
+                }
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "y-te",
+                  "y-te-thuoc",
+                  "y-te-thiet-bi",
+                  "y-te-vat-tu",
+                  "y-te-dich-vu",
+                  "cntt",
+                  "cntt-phan-mem",
+                  "cntt-phan-cung",
+                  "cntt-dich-vu",
+                  "xay-dung",
+                  "xay-dung-dan-dung",
+                  "xay-dung-giao-thong",
+                  "xay-dung-thuy-loi",
+                  "xay-dung-ha-tang",
+                  "dien-nang-luong",
+                  "dien-nang-luong-luoi-dien",
+                  "dien-nang-luong-chieu-sang",
+                  "dien-nang-luong-tai-tao",
+                  "giao-duc",
+                  "giao-duc-thiet-bi",
+                  "giao-duc-hoc-lieu",
+                  "nong-lam-thuy-san",
+                  "nong-lam-thuy-san-giong",
+                  "nong-lam-thuy-san-phan-bon-bvtv",
+                  "nong-lam-thuy-san-thu-y",
+                  "moi-truong",
+                  "moi-truong-thu-gom-rac",
+                  "moi-truong-nuoc-thai",
+                  "van-phong-pham",
+                  "noi-that",
+                  "xe-phuong-tien",
+                  "xe-phuong-tien-o-to",
+                  "xe-phuong-tien-xe-chuyen-dung",
+                  "xe-phuong-tien-tau-thuyen",
+                  "may-moc-cong-nghiep",
+                  "may-moc-cong-nghiep-do-luong",
+                  "pccc-an-ninh",
+                  "thuc-pham",
+                  "truyen-thong",
+                  "truyen-thong-su-kien",
+                  "truyen-thong-phat-song",
+                  "tu-van",
+                  "tu-van-thiet-ke",
+                  "tu-van-giam-sat",
+                  "tu-van-tham-tra",
+                  "tu-van-lap-du-an",
+                  "bao-hiem-tai-chinh",
+                  "dich-vu-toa-nha",
+                  "dat-dai",
+                  "ra-pha-bom-min",
+                  "nhien-lieu",
+                  "may-mac-trang-phuc",
+                  "vat-lieu-xay-dung",
+                  "hoa-chat",
+                  "dien-lanh-dien-tu",
+                  "vien-thong",
+                  "van-hoa-the-thao",
+                  "van-tai-thue-xe"
+                ]
+              }
+            ]
+          },
+          "tu_ngay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "den_ngay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "gia_tu": {
+            "type": "number",
+            "minimum": 0
+          },
+          "gia_den": {
+            "type": "number",
+            "minimum": 0
+          },
+          "ben_moi_thau": {
+            "type": "string"
+          },
+          "dong_trong_gio": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 48
+              },
+              {
+                "type": "number",
+                "const": 72
+              }
+            ]
+          },
+          "hinh_thuc": {
+            "type": "string",
+            "enum": [
+              "CGTT",
+              "CGTTRG",
+              "DTRR",
+              "DH_GNV",
+              "ESHOP",
+              "DH",
+              "GNV",
+              "CHCT",
+              "CHCTRG",
+              "DTHC",
+              "MSTT",
+              "TTH",
+              "LCNT_DB",
+              "TVCN",
+              "TCTVCN",
+              "DPCT",
+              "QCBS",
+              "DPG",
+              "QBS",
+              "FBS",
+              "LCS",
+              "CQS",
+              "SSS",
+              "TGTC",
+              "NHBD",
+              "TVCT",
+              "TGTHCD",
+              "TVCNRG",
+              "KHAC",
+              "CDT",
+              "CDTRG"
+            ]
+          },
+          "bidFormGroup": {
+            "type": "string",
+            "const": "direct"
+          },
+          "ten": {
+            "type": "string"
+          },
+          "canh_bao": {
+            "type": "boolean"
+          },
+          "tan_suat": {
+            "type": "string",
+            "enum": [
+              "instant",
+              "daily",
+              "weekly"
+            ]
+          }
+        },
+        "required": [
+          "loai",
+          "ten"
+        ]
+      },
+      "annotations": {
+        "title": "Lưu bộ lọc",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "xoa_bo_loc",
+      "title": "Xoá bộ lọc",
+      "description": "Xoá bộ lọc cá nhân theo ID.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^\\u0000]+$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "title": "Xoá bộ lọc",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false,
+        "idempotentHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "ket_qua_bo_loc",
+      "title": "Kết quả bộ lọc",
+      "description": "Xem hồ sơ khớp bộ lọc cá nhân theo ID. Mặc định từ hôm nay với thông báo, từ thứ Hai tuần này với kế hoạch và dự án (giờ Việt Nam).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^\\u0000]+$"
+          },
+          "tu_ngay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "trang": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "so_dong": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "title": "Kết quả bộ lọc",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://dauthau/result-v3.html"
+        },
+        "ui/resourceUri": "ui://dauthau/result-v3.html"
       }
     }
   ]

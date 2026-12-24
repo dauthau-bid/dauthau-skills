@@ -41,6 +41,8 @@ Người dùng muốn biết kế hoạch lựa chọn nhà thầu có gói xây
 2. Cộng thành tiền, ghi công thức; so tổng với giá gói từ `chi_tiet` (dẫn `url`).
 3. Không định giá, không nói đơn giá cao hay thấp, không nêu định mức. Giá gói thầu mua sắm hàng hoá: `lap-gia-goi-thau`. Câu hỏi về định mức hay cách lập dự toán là câu hỏi luật (mục Luật).
 
+Người dùng cần bóc khối lượng từ bản vẽ: làm theo [bóc khối lượng từ bản vẽ](../references/nganh-xay-dung/boc-khoi-luong-ban-ve.md).
+
 ## Việc 4. Vì sao nhà thầu bị loại
 
 1. Người dùng đưa mã thông báo mời thầu: `chi_tiet` với `tab: award`. Không có mã: `tim_kiem` `loai: ket-qua-lua-chon-nha-thau` cùng `nganh`, `tinh`, rồi đọc tối đa 5 gói.

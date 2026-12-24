@@ -34,7 +34,7 @@ Hai mươi ba skill, mỗi skill là một quy trình nghiệp vụ đấu thầ
 | [`nganh-tu-van-xay-dung`](skills/nganh-tu-van-xay-dung/SKILL.md) | Tìm gói tư vấn xây dựng, kể cả chỉ định thầu; đọc tiêu chuẩn HSMT qua `noi_dung_hsmt` để đối chiếu năng lực. |
 | [`tra-cuu-phap-ly`](skills/tra-cuu-phap-ly/SKILL.md) | Hỏi quy định pháp luật về đấu thầu: trích nguyên văn điều khoản từ kho văn bản đã duyệt kèm link, theo ngày áp dụng; kho chưa có thì nói chưa có. |
 | [`lap-gia-goi-thau`](skills/lap-gia-goi-thau/SKILL.md) | Bên mời thầu, tư vấn: lập bảng căn cứ giá gói thầu mua sắm hàng hoá từ kết quả trúng thầu của hàng hoá tương tự, kèm danh sách nguồn. |
-| [`ra-soat-ho-so-moi-thau`](skills/ra-soat-ho-so-moi-thau/SKILL.md) | Nhà thầu: đọc hồ sơ mời thầu (HSMT) qua `noi_dung_hsmt` khi cần, lập bảng yêu cầu, việc cần làm và câu hỏi làm rõ. Bên mời thầu: soát bản nháp để tìm mâu thuẫn và tham chiếu thiếu. Cả hai vai: đặt từng tiêu chí cạnh điều khoản trong kho pháp lý đã duyệt, có danh sách phần chưa đối chiếu được. |
+| [`ra-soat-ho-so-moi-thau`](skills/ra-soat-ho-so-moi-thau/SKILL.md) | Nhà thầu: đọc hồ sơ mời thầu (HSMT) qua `noi_dung_hsmt` khi cần, lập bảng yêu cầu, việc cần làm và câu hỏi làm rõ. Bên mời thầu: soát bản nháp để tìm mâu thuẫn và tham chiếu thiếu. Cả hai vai: đặt từng tiêu chí cạnh điều khoản trong kho pháp lý đã duyệt, có danh sách phần chưa đối chiếu được. Có danh sách bảy dấu hiệu cần xem lại. |
 | [`nen-du-thau`](skills/nen-du-thau/SKILL.md) | Xem mục lục HSMT qua `noi_dung_hsmt` và dữ kiện về hạn nộp, cạnh tranh, nhà thầu thường dự, giảm giá lịch sử. Quyết định thuộc nhà thầu. |
 | [`viet-ho-so-du-thau`](skills/viet-ho-so-du-thau/SKILL.md) | Viết nháp hồ sơ dự thầu gói hàng hoá hoặc tư vấn từ HSMT (đọc qua `noi_dung_hsmt` khi cần) và tài liệu công ty bạn đưa. Có bảng yêu cầu, ghép bằng chứng, dàn ý, bản nháp đánh dấu chỗ thiếu và bảng độ phủ. Chưa hỗ trợ gói xây lắp. |
 | [`quy-trinh-theo-quy-che`](skills/quy-trinh-theo-quy-che/SKILL.md) | Cơ quan đưa quy chế nội bộ: lập quy trình từng bước, người phụ trách, hồ sơ, checklist và mốc hạn theo đúng quy chế, mỗi dòng ghi vị trí trong quy chế; đối chiếu với điều khoản trích từ kho và chỉ ra chỗ có thể lệch. |
@@ -88,7 +88,7 @@ flowchart TB
 |---|---|---|
 | Nhà thầu | 1. Tìm gói | `san-goi-thau`, `ke-hoach-lua-chon-nha-thau`, `nganh-xay-dung`, `nganh-tu-van-xay-dung` |
 | Nhà thầu | 2. Quyết định có dự không | `nen-du-thau` lập bảng dữ kiện để nhà thầu tự quyết định. Skill không kết luận nên dự hay không. Từng mặt: `ho-so-ben-moi-thau`, `chien-luoc-gia` |
-| Nhà thầu | 3. Đọc hồ sơ mời thầu | Đọc hồ sơ và đối chiếu tiêu chí với điều khoản: `ra-soat-ho-so-moi-thau`; đối chiếu năng lực: `kiem-tra-tu-cach-nang-luc`. Lấy nội dung bằng `noi_dung_hsmt`; tệp scan cần đọc thì tải về máy theo [hướng dẫn](skills/references/doc-ho-so-moi-thau.md); tệp nén thì trợ lý không tự giải nén, nhờ người dùng giải nén rồi đưa đường dẫn thư mục. |
+| Nhà thầu | 3. Đọc hồ sơ mời thầu | Đọc hồ sơ và đối chiếu tiêu chí với điều khoản và soát bảy dấu hiệu cần xem lại: `ra-soat-ho-so-moi-thau`; đối chiếu năng lực: `kiem-tra-tu-cach-nang-luc`. Lấy nội dung bằng `noi_dung_hsmt`; tệp scan cần đọc thì tải về máy theo [hướng dẫn](skills/references/doc-ho-so-moi-thau.md); tệp nén thì trợ lý không tự giải nén, nhờ người dùng giải nén rồi đưa đường dẫn thư mục. |
 | Nhà thầu | 4. Chuẩn bị hồ sơ dự thầu | Danh mục, phân công, hạn nội bộ, bảo đảm dự thầu: `chuan-bi-ho-so-du-thau`. Viết nháp nội dung: `viet-ho-so-du-thau` (gói hàng hoá và gói tư vấn; gói xây lắp chưa có) |
 | Nhà thầu | 5. Tính giá dự thầu | `gia-trung-thau`, `chien-luoc-gia` (tham khảo; không đưa giá) |
 | Nhà thầu | 6. Soát hồ sơ và nộp | `soat-cheo-ho-so-du-thau`; nhắc hạn: `theo-doi-goi-thau` |
@@ -98,7 +98,7 @@ flowchart TB
 | Bên mời thầu | 2. Lập giá gói thầu | `lap-gia-goi-thau` (gói mua sắm hàng hoá); tra giá trúng: `gia-trung-thau` |
 | Bên mời thầu | 3. Lập kế hoạch lựa chọn nhà thầu | `lap-ke-hoach-lua-chon-nha-thau`; tham khảo kế hoạch đã đăng: `ke-hoach-lua-chon-nha-thau` |
 | Bên mời thầu | 4. Soạn hồ sơ mời thầu | `soan-ho-so-moi-thau` (trên mẫu của đơn vị) |
-| Bên mời thầu | 5. Soát, thẩm định, phê duyệt hồ sơ mời thầu | Soát bản nháp tìm chỗ mâu thuẫn và tham chiếu thiếu, đối chiếu tiêu chí với điều khoản: `ra-soat-ho-so-moi-thau`. Thẩm định, phê duyệt: chưa có |
+| Bên mời thầu | 5. Soát, thẩm định, phê duyệt hồ sơ mời thầu | Soát bản nháp tìm chỗ mâu thuẫn và tham chiếu thiếu, đối chiếu tiêu chí với điều khoản và soát bảy dấu hiệu cần xem lại: `ra-soat-ho-so-moi-thau`. Thẩm định, phê duyệt: chưa có |
 | Bên mời thầu | 6. Phát hành, trả lời làm rõ | Dự thảo trả lời làm rõ: `soan-ho-so-moi-thau`. Phát hành: chưa có |
 | Bên mời thầu | 7. Đánh giá hồ sơ dự thầu | Checklist để tổ chuyên gia tự chấm: `checklist-to-chuyen-gia`. Bộ skill không chấm |
 | Bên mời thầu | 8. Thương thảo, kết quả, hợp đồng | `ket-qua-va-hop-dong` |
@@ -191,7 +191,7 @@ Không. Skill `tra-cuu-phap-ly` chỉ trích nguyên văn điều khoản từ k
 Không. Tệp bạn đính kèm do trợ lý đọc theo điều khoản của nhà cung cấp trợ lý. Skill chỉ gửi tới DauThau.bid mã thông báo mời thầu, mã số thuế, tên mặt hàng, đơn vị tính, mã tỉnh và kỳ để tra dữ liệu công khai; không gửi số lượng, giá dự kiến hay nội dung bản nháp.
 
 **Skill rà soát hồ sơ mời thầu có chỉ ra tiêu chí hạn chế cạnh tranh không?**
-Không. Danh sách dấu hiệu hạn chế cạnh tranh chưa có trong bộ skill, và skill không kết luận tiêu chí nào hạn chế cạnh tranh hay vi phạm. Skill chỉ ra chỗ mâu thuẫn trong hồ sơ, tham chiếu thiếu, và đặt từng tiêu chí cạnh điều khoản mà kho văn bản đã duyệt trả về dưới nhãn “Cần xem lại”; phần kho không có thì ghi là chưa đối chiếu được.
+Skill không kết luận tiêu chí nào hạn chế cạnh tranh hay vi phạm. Skill có một danh sách đóng gồm bảy dấu hiệu cần xem lại: nêu nhãn hiệu, hãng, mã hiệu cụ thể; nêu xuất xứ cụ thể; yêu cầu giấy phép bán hàng; yêu cầu hàng mẫu; gói xây lắp đặt yêu cầu nhân sự chủ chốt, thiết bị thi công trong phần kỹ thuật; gói xây lắp buộc theo một biện pháp thi công; yêu cầu năng lực, kinh nghiệm nằm trong tệp đính kèm ngoài biểu trên Hệ thống. Thấy dấu hiệu thì skill đặt tiêu chí cạnh điều khoản mà kho văn bản đã duyệt trả về dưới nhãn “Cần xem lại”; phần kho không có thì ghi là chưa đối chiếu được. Không thấy dấu hiệu nào không có nghĩa là hồ sơ đúng quy định.
 
 **Tài liệu công ty tôi đưa cho trợ lý có được gửi tới DauThau.bid không?**
 Không. Hồ sơ mời thầu, hồ sơ năng lực, hợp đồng và các tệp khác bạn đính kèm do trợ lý AI bạn đang dùng xử lý, theo điều khoản của nhà cung cấp trợ lý đó. Skill viết hồ sơ dự thầu chỉ gửi mã thông báo mời thầu tới DauThau.bid để lấy danh sách tệp và nội dung hồ sơ công khai cần đọc.

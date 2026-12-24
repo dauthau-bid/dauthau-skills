@@ -6,8 +6,9 @@
 
 - Mốc là ngày phát hành hồ sơ mời thầu (HSMT). Với bản nháp, hỏi ngày dự kiến phát hành.
 - HSMT phát hành trước 01/03/2027: đưa nhóm "Trước 01/03/2027".
-- HSMT phát hành từ 01/03/2027: đưa nhóm "Từ 01/03/2027", và nói rõ văn bản hướng dẫn nào chưa có trong danh mục.
-- Chưa biết ngày, hoặc gói đã duyệt kế hoạch lựa chọn nhà thầu nhưng chưa phát hành HSMT: đưa cả hai nhóm, mỗi dòng kèm hiệu lực. Việc áp dụng chuyển tiếp do người dùng đối chiếu điều khoản chuyển tiếp của Luật 60/2026/QH16; không tự kết luận.
+- HSMT phát hành từ 01/03/2027: tra `tra_phap_ly` với `ngay_ap_dung` là đúng ngày đó để lấy luật ở nhóm "Từ 01/03/2027" và các văn bản khác áp dụng vào ngày đó. Văn bản hướng dẫn luật này có thể chưa có trong kho pháp lý đã duyệt và chưa có trong danh mục: theo đúng những gì tool trả, và nói rõ văn bản hướng dẫn nào chưa có.
+- Nhóm "Trước 01/03/2027" là Luật 22/2023/QH15 cùng văn bản sửa đổi, hợp nhất và hướng dẫn luật đó. Với việc từ 01/03/2027, tool có thể vẫn ghi một số văn bản của nhóm này còn hiệu lực; chúng được ban hành theo luật trước, nên điều khoản lấy từ đó phải ghi rõ như vậy và cần đối chiếu lại với luật mới. Skill nào có quy tắc riêng cho nhóm này thì theo skill đó.
+- Chưa biết ngày, hoặc gói bắt đầu trước 01/03/2027 mà còn việc diễn ra từ ngày đó (ví dụ đã duyệt kế hoạch lựa chọn nhà thầu nhưng chưa phát hành HSMT): đưa cả hai nhóm, mỗi dòng kèm hiệu lực. Luật nào áp dụng thì theo điều khoản chuyển tiếp của Luật 60/2026/QH16: đọc điều khoản đó bằng `tra_phap_ly` (với `ngay_ap_dung` từ 01/03/2027) và trích nguyên văn; không tự kết luận.
 
 ## Từ 01/03/2027
 
@@ -15,7 +16,7 @@
 |---|---|---|---|---|
 | Luật | Luật Đấu thầu 60/2026/QH16 | 01/03/2027 → | Chưa có hiệu lực | [vbpl](https://vbpl.vn/van-ban/chi-tiet/luat-dau-thau-so-60-2026-qh16--bec07f20-f7af-11f1-bb5d-4f85c5e37c32); toàn văn đọc ở [Cổng Pháp luật quốc gia](https://phapluat.gov.vn/legal-documents/bec07f20-f7af-11f1-bb5d-4f85c5e37c32) |
 
-Nghị định và thông tư hướng dẫn luật này chưa thấy trên vbpl vào ngày đọc.
+Nghị định và thông tư hướng dẫn luật này chưa thấy trên vbpl vào ngày đọc. Cột tình trạng ghi theo ngày đọc; hiệu lực vào một ngày cụ thể thì theo kết quả `tra_phap_ly`.
 
 ## Trước 01/03/2027
 

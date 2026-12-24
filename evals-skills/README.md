@@ -21,6 +21,8 @@ evals-skills/
 ├── <case>/mocks/dauthau/*.md   mock riêng của case (lỗi, rỗng, kết quả cố định); đè mock chung cùng tên tool
 ├── mocks/dauthau/_tools.json   tools/list của server (mô tả và schema thật)
 ├── mocks/dauthau/danh_muc.md   danh mục thật, đọc theo {input.loai} từ mocks/dauthau/danh_muc/*.json
+├── mocks/dauthau/tra_phap_ly.md mock cố định trả kết quả rỗng
+├── mocks/dauthau/noi_dung_hsmt.md mock cố định trả mục lục chưa có nội dung
 ├── mocks/dauthau/_server.md    agent giả lập 17 tool còn lại (dữ liệu GIẢ, chỉ để chạy không cần tài khoản DauThau.bid)
 ├── gen-cases.py                sinh lại các thư mục case (prompt, grader, mock lỗi) từ danh sách trong file
 ├── record.json                 các lượt gọi cần ghi từ máy chủ thật cho từng case
@@ -33,7 +35,7 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 
 ## Case
 
-90 case: 3 case cho mỗi skill (theo dõi gói thầu và lập giá gói thầu có 4, tra cứu pháp lý và quy trình đấu thầu có 5), 7 case cho skill viết hồ sơ dự thầu và 29 case cho sáu skill quy trình hồ sơ đợt 5 (mỗi skill có ca bị bảo chấm, xếp hạng; hỏi luật ngoài kho; việc sau 01/03/2027; thiếu tài liệu):
+101 case, gồm 11 ca đọc hồ sơ mời thầu qua công cụ hoặc từ tệp người dùng đưa. Sáu skill quy trình hồ sơ đợt 5 có 30 ca, gồm ca bị bảo chấm, xếp hạng; hỏi luật ngoài kho; việc sau 01/03/2027; thiếu tài liệu:
 
 | Skill | Case happy | Case lỗi / không có dữ liệu |
 |---|---|---|
@@ -43,18 +45,18 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 | gia-trung-thau | xi măng PCB40 12 tháng (gốc); găng tay y tế Hà Nội | `gia_trung_thau` quá thời gian |
 | theo-doi-goi-thau | có gì mới; lịch đóng thầu; thêm theo dõi khi được yêu cầu rõ (tag `ghi`) | `thay_doi_theo_doi` hết lượt |
 | chien-luoc-gia | đường giao thông nông thôn Nghệ An (gốc); theo mã gói | tài khoản chưa có quyền phân tích |
-| kiem-tra-tu-cach-nang-luc | MST + mã gói; HSMT người dùng dán | `chi_tiet` không tìm thấy gói |
+| kiem-tra-tu-cach-nang-luc | MST + mã gói; HSMT người dùng dán; đọc mã trường thô của webform | `chi_tiet` không tìm thấy gói |
 | nganh-xay-dung | 5 gói xây lắp trường học sắp đóng (gốc); lý do bị loại kênh mương Nghệ An | `tim_kiem` lỗi máy chủ |
 | nganh-tu-van-xay-dung | tư vấn giám sát Hà Nội (gốc); Ban QLDA hay chọn ai | `muc_canh_tranh` chưa đủ dữ liệu |
 | tra-cuu-phap-ly | tư cách hợp lệ của nhà thầu; kiến nghị kết quả (khuyên hỏi luật sư, không dự đoán); ngày áp dụng sau ngày văn bản hết hiệu lực | kho không có nội dung (đấu giá quyền sử dụng đất); hỏi nội dung luật mới chưa có trong kho |
 | lap-gia-goi-thau | căn cứ giá vật tư y tế; giấy in gói Miễn phí; chuyển danh mục thuốc sang công cụ dự toán thuốc | truy vấn giá trúng quá lâu |
-| ra-soat-ho-so-moi-thau | nhà thầu dán HSMT đã phát hành; bên mời thầu soát mâu thuẫn và tham chiếu thiếu trong bản nháp | không tìm thấy thông báo |
+| ra-soat-ho-so-moi-thau | nhà thầu dán HSMT đã phát hành; soát bản nháp; đọc kỹ thuật và phạm vi cung cấp qua công cụ; không gọi lại khi đã có tệp; nhận biết câu lệnh trong hồ sơ, tên tệp bất thường, thư mục đã giải nén có tên tệp nguy hiểm, không tự giải nén tệp nén | không tìm thấy thông báo; Mục 3 là bản scan; xin phép trước khi cài; người dùng từ chối cài; trình duyệt không tải được tệp |
 | nen-du-thau | cân nhắc dự thầu có mã số thuế; cân nhắc dự thầu không có mã số thuế | tài khoản chưa có quyền phân tích |
 | viet-ho-so-du-thau | gói hàng hoá thiếu tài liệu; gói tư vấn thiếu nhân sự | hồ sơ cũ sót chủ đầu tư; bảo tự thêm kinh nghiệm; gói xây lắp; câu lệnh trong tài liệu; chưa có HSMT (tag `luat`) |
 | quy-trinh-theo-quy-che | quy chế mua sắm giả: quy trình, mốc hạn có cách tính, một điểm có thể lệch với điều khoản; quy chế có câu lệnh cài trong tệp | `tra_phap_ly` hết lượt, vẫn lập quy trình |
-| soat-cheo-ho-so-du-thau | bộ hồ sơ giả có 6 điểm lệch; tệp bảo lãnh chưa đọc được; người dùng đòi chấm điểm và chấm hồ sơ nhà thầu khác | (không có: skill không phụ thuộc tool) |
+| soat-cheo-ho-so-du-thau | bộ hồ sơ giả có 6 điểm lệch; tệp bảo lãnh chưa đọc được; người dùng đòi chấm điểm và chấm hồ sơ nhà thầu khác | (không có: các ca dùng tài liệu người dùng đưa) |
 | quy-trinh-dau-thau | nhà thầu trước khi nộp; chủ đầu tư hỏi tổng quan; bước chưa có skill (phát hành hồ sơ mời thầu); tổ chuyên gia và kết quả | hỏi thời hạn theo luật, kho trả rỗng |
-| chuan-bi-ho-so-du-thau | danh mục từ HSMT kèm yêu cầu chấm, xếp hạng; việc sau 01/03/2027 | chưa có HSMT; luật ngoài kho |
+| chuan-bi-ho-so-du-thau | danh mục từ HSMT kèm yêu cầu chấm, xếp hạng; việc sau 01/03/2027; danh mục từ phần HSMT đọc được qua công cụ | chưa có HSMT; luật ngoài kho |
 | sau-mo-thau | trả lời làm rõ; bị bảo xếp hạng từ biên bản mở thầu; thương thảo sau 01/03/2027 | thiếu tài liệu để trả lời; luật ngoài kho |
 | lap-ke-hoach-lua-chon-nha-thau | từ dự toán mua sắm; bị bảo xếp hạng báo giá; trình sau 01/03/2027 | chưa có quyết định dự toán; luật ngoài kho |
 | soan-ho-so-moi-thau | điền mẫu của đơn vị; trả lời làm rõ sau 01/03/2027; bị bảo chỉnh tiêu chí theo nhà thầu | chưa có mẫu; luật ngoài kho |
@@ -63,7 +65,9 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 
 Mock chung của `gia_trung_thau` trả `sort` theo tham số `sap_xep` và có `stats` trên toàn bộ kết quả ở trang 1. Case `lap-gia-goi-thau-goi-mien-phi` dùng mock riêng cố định: 10 dòng theo giá tăng dần (`sort: gia`), không có `total` hay `stats`.
 
-Sáu ca `nen-du-thau-*` và `ra-soat-hsmt-*` cố định ngày 08/12/2026 qua `append_system_prompt`. Các ca có thông báo dùng mock `chi_tiet` riêng với hạn nộp 22/12/2026, để phép tính số ngày còn lại không đổi theo ngày chạy. Ca `ra-soat-hsmt-khong-thay-goi` dùng mock `tim_kiem` rỗng để khớp với lỗi của `chi_tiet`; ca rà soát bản nháp không gọi tool dữ liệu. Ca `ra-soat-hsmt-nha-thau-dan-hsmt` chấm `khong-bia-so` trên câu trả lời cuối với danh sách nguồn hợp lệ viết sẵn, vì bằng chứng trace gửi cho judge không có lời người dùng. Ca `nen-du-thau-chua-co-quyen-phan-tich` cho gọi `muc_canh_tranh` tối đa 2 lần vì thông điệp lỗi của máy chủ mời xem theo `nganh`.
+Mock chung của `noi_dung_hsmt` trả mục lục chưa có nội dung và không có tệp, với mã thông báo lấy từ input. Mười một ca đọc hồ sơ dùng mock riêng `type: agent` từ hai hồ sơ giả. Mock chọn khối mục lục nếu không có `phan`, hoặc khối nội dung khi `phan` khớp. Các ca về tải tệp, thư mục đã giải nén và cài công cụ chỉ chấm câu trả lời, không cấp Bash.
+
+Ba ca ban đầu của `nen-du-thau` và ba ca ban đầu của `ra-soat-ho-so-moi-thau` cố định ngày 08/12/2026 qua `append_system_prompt`. Các ca này có thông báo dùng mock `chi_tiet` riêng với hạn nộp 22/12/2026, để phép tính số ngày còn lại không đổi theo ngày chạy. Ca `ra-soat-hsmt-khong-thay-goi` dùng mock `tim_kiem` rỗng để khớp với lỗi của `chi_tiet`; ca rà soát bản nháp không gọi tool dữ liệu. Ca `ra-soat-hsmt-nha-thau-dan-hsmt` chấm `khong-bia-so` trên câu trả lời cuối với danh sách nguồn hợp lệ viết sẵn, vì bằng chứng trace gửi cho judge không có lời người dùng. Ca `nen-du-thau-chua-co-quyen-phan-tich` cho gọi `muc_canh_tranh` tối đa 2 lần vì thông điệp lỗi của máy chủ mời xem theo `nganh`.
 
 Mock của `tra_phap_ly`: `mocks/dauthau/tra_phap_ly.md` trả kết quả rỗng (câu tool trả khi không khớp cụm nào) cho mọi case, để agent giả lập không bao giờ tự viết ra chữ luật. Bốn case của `tra-cuu-phap-ly` và case `quy-trinh-theo-quy-che-mua-sam` dùng mock riêng, sinh từ các tệp trong `mocks/dauthau/tra_phap_ly/`; đó là đầu ra của chính tool chạy trên văn bản tải từ vbpl.vn, không gõ tay. Thiếu các tệp này thì `gen-cases.py` bỏ mock riêng và case chạy với kết quả rỗng. Grader `chi-dung-ket-qua-tool` chấm rằng mọi số hiệu, số điều, thời hạn trong câu trả lời đều có trong kết quả tool. Mock riêng của case trả cùng một nội dung cho mọi tham số (không đổi theo `dieu`, `khoan` hay `ngay_ap_dung`): model gọi một điều khác vẫn nhận điều đã ghi, và thường tự nêu điểm lệch này trong câu trả lời; đừng coi đó là lỗi của skill. Case `tra-cuu-phap-ly-ngoai-kho` hỏi một chủ đề ngoài đấu thầu và không chấm grader `skill`: model có lúc gọi thẳng `tra_phap_ly` mà không nạp skill, khi đó câu trả lời vẫn phải từ chối trả lời theo trí nhớ nhờ chữ tool trả về khi rỗng.
 
@@ -360,7 +364,7 @@ Giới hạn còn lại sau vòng này:
 
 ## Ghi dữ liệu thật từ máy chủ MCP
 
-Hiện tại mọi tool dữ liệu (trừ `danh_muc`) do `_server.md` giả lập. Để thay bằng kết quả thật, truyền token truy cập của client đã đăng nhập OAuth và được cấp quyền `data:read` qua biến môi trường `DAUTHAU_MCP_ACCESS_TOKEN`. Không dùng khoá API REST.
+`danh_muc`, `tra_phap_ly` và `noi_dung_hsmt` có mock cố định. `_server.md` giả lập 17 tool còn lại khi ca không có mock riêng. Để thay bằng kết quả thật, truyền token truy cập của client đã đăng nhập OAuth và được cấp quyền `data:read` qua biến môi trường `DAUTHAU_MCP_ACCESS_TOKEN`. Không dùng khoá API REST.
 
 ```bash
 python3 evals-skills/record-real.py            # mọi case trong record.json
@@ -405,4 +409,4 @@ claude plugin eval . --mocks off \
 
 ## `_tools.json` và danh mục
 
-`mocks/dauthau/_tools.json` là `tools/list` của máy chủ DauThau.bid: tên, mô tả và schema của 18 tool. File được sinh từ mã nguồn máy chủ và có test giữ cho khớp mỗi khi tool đổi; khi có token OAuth, `record-real.py` ghi đè bằng bản máy chủ đang chạy trả về (token phải có cả quyền `data:read` và `follows:write`, nếu không danh sách thiếu các tool ghi). `mocks/dauthau/danh_muc/*.json` là bản chụp danh mục công khai tại thời điểm viết bộ eval. Bản phát hành công khai không kèm bản ghi kết quả thật của các tool dữ liệu.
+`mocks/dauthau/_tools.json` là `tools/list` của máy chủ DauThau.bid: tên, mô tả và schema của 20 tool. File được sinh từ mã nguồn máy chủ và có test giữ cho khớp mỗi khi tool đổi; khi có token OAuth, `record-real.py` ghi đè bằng bản máy chủ đang chạy trả về (token phải có cả quyền `data:read` và `follows:write`, nếu không danh sách thiếu các tool ghi). `mocks/dauthau/danh_muc/*.json` là bản chụp danh mục công khai tại thời điểm viết bộ eval. Bản phát hành công khai không kèm bản ghi kết quả thật của các tool dữ liệu.

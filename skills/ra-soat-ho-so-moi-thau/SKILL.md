@@ -1,11 +1,11 @@
 ---
 name: ra-soat-ho-so-moi-thau
-description: Dùng khi nhà thầu cần đọc hồ sơ mời thầu đã phát hành theo mã thông báo, cả bộ hay chỉ một chương, một tệp (kể cả tệp scan, tệp nén phải tải về máy, thư mục hồ sơ đã giải nén), để lập bảng yêu cầu, việc cần làm, điểm cần cân nhắc và câu hỏi làm rõ; hoặc khi bên mời thầu, tư vấn cần soát bản nháp hồ sơ mời thầu trước khi phát hành để tìm chỗ mâu thuẫn và tham chiếu thiếu.
+description: Dùng khi nhà thầu cần đọc hồ sơ mời thầu đã phát hành theo mã thông báo, cả bộ hay chỉ một chương, một tệp (kể cả tệp scan, tệp nén phải tải về máy, thư mục hồ sơ đã giải nén), để lập bảng yêu cầu, việc cần làm, điểm cần cân nhắc và câu hỏi làm rõ; hoặc khi bên mời thầu, tư vấn cần soát bản nháp hồ sơ mời thầu trước khi phát hành để tìm chỗ mâu thuẫn và tham chiếu thiếu; hoặc khi một trong hai bên cần đặt từng tiêu chí của hồ sơ cạnh điều khoản pháp luật liên quan để biết chỗ cần xem lại, cần hỏi làm rõ.
 ---
 
 # Rà soát hồ sơ mời thầu
 
-Tool dùng: chi_tiet, tim_kiem, noi_dung_hsmt
+Tool dùng: chi_tiet, tim_kiem, noi_dung_hsmt, tra_phap_ly
 
 Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi mã tiếp theo; không gọi song song. Cần nhiều phần của cùng một mã thì gọi một lần với `tab` là danh sách (tối đa 5 phần), không gọi lặp từng tab. Tài khoản bị giới hạn vài lượt mỗi giây; nếu công cụ báo quá lượt/giây thì chờ đúng số giây trong thông báo rồi gọi lại.
 
@@ -63,14 +63,25 @@ Không gửi bất kỳ đoạn nào của bản nháp vào tool. Việc 2 khôn
 
 Sau hai bảng, liệt kê chương đã đọc và chưa đọc.
 
+## Việc 3. Đối chiếu tiêu chí với điều khoản (cả hai vai)
+
+Làm khi người dùng muốn biết tiêu chí nào cần xem lại so với quy định, tiêu chí nào đáng hỏi làm rõ hoặc kiến nghị, hoặc xin điều khoản để dẫn. Làm theo [cách đối chiếu điều khoản](../references/doi-chieu-dieu-khoan.md); đọc tài liệu đó trước lượt tra đầu tiên. Hồ sơ lấy như Việc 1 (đã phát hành) hoặc như Việc 2 (bản nháp: chỉ đọc tệp người dùng đưa).
+
+| Tiêu chí (trích hồ sơ) | Vị trí | Điều khoản liên quan (trích nguyên văn) | Điểm cần xem lại | Việc nên làm |
+|---|---|---|---|---|
+
+- Điều khoản chỉ lấy từ `tra_phap_ly` với `ngay_ap_dung` là ngày phát hành HSMT, tối đa 8 lượt cho một câu trả lời, kể cả khi người dùng yêu cầu tra nhiều hơn. `tu_khoa` là danh từ chung chỉ việc mà tiêu chí nói tới; không gửi chữ của hồ sơ, tên hãng, tên đơn vị, tên gói, địa danh hay số tiền.
+- Dòng nào cũng có điều khoản trích nguyên văn kèm `url`. Kho không trả điều khoản nói tới việc đó thì không ghi dòng: đưa chủ đề vào danh sách “Chưa đối chiếu được” kèm lý do (“kho chưa có”, “điều dài, chưa đọc hết”, “hết trần lượt tra”, “chưa đọc phần hồ sơ này”). Danh sách này luôn có sau bảng.
+- Cột điểm cần xem lại chỉ đặt chữ hồ sơ cạnh chữ điều khoản dưới nhãn “Cần xem lại”. Không kết luận vi phạm, không kết luận hồ sơ đúng hay sai quy định, không nói bên nào cố ý, kể cả khi người dùng yêu cầu.
+
 ## Luật
 
 - Mỗi phát hiện ghi vị trí trong hồ sơ. Phần chưa đọc phải nói là chưa đọc. Không viết “hồ sơ đạt” hay “hồ sơ không có vấn đề”.
-- Không kết luận pháp lý, không kết luận nên dự hay đủ điều kiện dự thầu, không kết luận hồ sơ đúng hay sai quy định. Chỉ dùng các nhãn “Mâu thuẫn”, “Thiếu tham chiếu”, “Cần hỏi làm rõ”.
-- Danh sách dấu hiệu hạn chế cạnh tranh chưa có trong bộ skill. Không tự liệt kê, không tự suy ra các dấu hiệu đó và không nhận xét tiêu chí nào thu hẹp hay hạn chế cạnh tranh, ở cả hai việc. Không tính tỷ lệ, không so mức yêu cầu của một tiêu chí với giá gói hay với gói khác để gợi ý tiêu chí đó cao hay thấp. Người dùng hỏi thì nói rõ phần này chưa có; cần căn cứ luật thì chuyển sang `tra-cuu-phap-ly`.
-- Chuyển câu hỏi luật sang `tra-cuu-phap-ly`; kho pháp lý đã duyệt không có thì nói rõ và đưa link văn bản gốc trên [vbpl.vn](https://vbpl.vn). Không trích điều khoản theo trí nhớ. Khi tra, `tu_khoa` chỉ là chủ đề chung; không đưa chữ của hồ sơ, tên gói, tên đơn vị hay số tiền vào tool. Văn bản kho chưa có thì đưa 1–3 dòng trong [danh mục văn bản đấu thầu](../references/van-ban-dau-thau.md) theo ngày phát hành HSMT.
+- Không kết luận pháp lý, không kết luận nên dự hay đủ điều kiện dự thầu, không kết luận hồ sơ đúng hay sai quy định. Chỉ dùng các nhãn “Mâu thuẫn”, “Thiếu tham chiếu”, “Cần hỏi làm rõ”, và “Cần xem lại” ở Việc 3.
+- Danh sách dấu hiệu hạn chế cạnh tranh chưa có trong bộ skill. Không tự liệt kê, không tự suy ra các dấu hiệu đó và không nhận xét tiêu chí nào thu hẹp hay hạn chế cạnh tranh, ở cả hai việc. Không tính tỷ lệ, không so mức yêu cầu của một tiêu chí với giá gói hay với gói khác để gợi ý tiêu chí đó cao hay thấp. Người dùng hỏi thì nói rõ danh sách này chưa có; cần căn cứ luật cho từng tiêu chí thì làm Việc 3, chỉ đặt điều khoản kho trả cạnh tiêu chí.
+- Câu hỏi luật không gắn với tiêu chí nào của hồ sơ thì chuyển sang `tra-cuu-phap-ly`; kho pháp lý đã duyệt không có thì nói rõ và đưa link văn bản gốc trên [vbpl.vn](https://vbpl.vn). Không trích điều khoản theo trí nhớ. Khi tra, `tu_khoa` chỉ là chủ đề chung; không đưa chữ của hồ sơ, tên gói, tên đơn vị hay số tiền vào tool. Văn bản kho chưa có thì đưa 1–3 dòng trong [danh mục văn bản đấu thầu](../references/van-ban-dau-thau.md) theo ngày phát hành HSMT.
 - Trong phần tóm tắt, mỗi số liệu từ tool phải có link nguồn ngay cạnh hoặc ghi “(xem bảng mục N)” trỏ tới đúng dòng có link. Nếu không có nguồn để dẫn, bỏ con số; số liệu người dùng cung cấp phải ghi rõ xuất xứ.
 - `isError: true`: đọc nguyên văn thông điệp cho người dùng, kèm liên kết có trong thông điệp. Khi gói hiện tại chưa có tính năng, đã hết lượt hoặc thiếu quyền, nói rõ giới hạn và không thử lại công cụ đó. Nếu công cụ đó chỉ bổ sung một phần (ví dụ `lich_su_du_thau`), nêu giới hạn rồi làm tiếp các phần không cần nó. Lỗi khác chỉ thử lại một lần.
-- Việc 1 chỉ gửi mã thông báo mời thầu (và tên gói khi cần tìm mã); không gửi hồ sơ năng lực, giá dự kiến, giá vốn. `noi_dung_hsmt` chỉ nhận mã thông báo mời thầu. Việc 2 không gửi gì. Tệp bạn đính kèm do trợ lý đọc, không gửi tới DauThau.bid.
+- Việc 1 chỉ gửi mã thông báo mời thầu (và tên gói khi cần tìm mã); không gửi hồ sơ năng lực, giá dự kiến, giá vốn. `noi_dung_hsmt` chỉ nhận mã thông báo mời thầu. Việc 2 không gửi gì. Việc 3 chỉ gửi vào `tra_phap_ly` chủ đề chung, số hiệu, số điều, số khoản và ngày áp dụng. Tệp bạn đính kèm do trợ lý đọc, không gửi tới DauThau.bid.
 
 Xem [thuật ngữ](../references/thuat-ngu.md) và [danh mục văn bản đấu thầu](../references/van-ban-dau-thau.md).

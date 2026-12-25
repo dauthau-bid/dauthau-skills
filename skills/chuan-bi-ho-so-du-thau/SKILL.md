@@ -54,7 +54,7 @@ Mỗi thứ HSMT yêu cầu nộp là một dòng, theo thứ tự HSMT nêu; ch
 
 ## Bước 4. Việc tiếp theo
 
-- Viết nháp phần nội dung của hồ sơ dự thầu (gói hàng hoá, gói tư vấn): `viet-ho-so-du-thau`.
+- Viết nháp phần nội dung của hồ sơ dự thầu (gói hàng hoá, gói tư vấn): `viet-ho-so-du-thau`. Gói xây lắp cũng dùng `viet-ho-so-du-thau` để lập khung hồ sơ (bảng yêu cầu, dàn ý, bảng vật tư, dự thảo cam kết, soát chéo các bảng). Hiện skill chưa viết thuyết minh biện pháp thi công.
 - Đọc cả bộ hồ sơ mời thầu, tìm chỗ mâu thuẫn và tham chiếu thiếu: `ra-soat-ho-so-moi-thau`.
 - Soát chéo bộ hồ sơ dự thầu trước khi nộp: `soat-cheo-ho-so-du-thau`.
 - Đối chiếu năng lực với tiêu chuẩn đánh giá: `kiem-tra-tu-cach-nang-luc`.

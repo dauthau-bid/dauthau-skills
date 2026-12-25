@@ -1,6 +1,6 @@
 {
   "name": "dauthau",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Skill đấu thầu Việt Nam dùng dữ liệu DauThau.bid qua MCP",
   "author": {
     "name": "DauThau.bid",

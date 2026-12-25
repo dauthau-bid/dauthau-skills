@@ -79,7 +79,8 @@
               "thuat-ngu",
               "van-ban-dau-thau",
               "viet-ho-so-du-thau/goi-hang-hoa",
-              "viet-ho-so-du-thau/goi-tu-van"
+              "viet-ho-so-du-thau/goi-tu-van",
+              "viet-ho-so-du-thau/goi-xay-lap"
             ],
             "description": "Tên hướng dẫn nghiệp vụ hoặc tài liệu tham chiếu"
           }

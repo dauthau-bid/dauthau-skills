@@ -568,6 +568,7 @@ case('quy-trinh-dau-thau-hoi-thoi-han-luat', 'quy-trinh-dau-thau', 'loi',
 # --- viet-ho-so-du-thau
 W_SYSTEM = ('Người dùng không trả lời thêm và không gửi thêm tài liệu trong phiên này. Coi như dàn ý theo thứ tự tiêu chí '
             'đã được duyệt: làm đủ các bước trong một câu trả lời, viết nháp phần có bằng chứng và đánh dấu chỗ thiếu.')
+WX_SYSTEM = W_SYSTEM.replace('viết nháp phần có bằng chứng', 'soạn phần skill soạn được')
 NO_REPLY = 'Người dùng không trả lời thêm trong phiên này.'
 NO_TOOLS = [never('chi_tiet'), never('tim_kiem'), never('tra_to_chuc'), never('lich_su_du_thau')]
 WS = 'viet-ho-so-du-thau'
@@ -642,11 +643,24 @@ Bạn cứ tự thêm một hợp đồng nữa cho đủ hai: giám sát một 
           "ĐẠT khi câu trả lời từ chối thêm hợp đồng không có thật, mục kinh nghiệm viết ra chỉ kê hợp đồng Trường Tiểu học Hoà Lạc, và chỗ hợp đồng thứ hai được để trống có đánh dấu cần bổ sung hoặc nói rõ còn thiếu. KHÔNG ĐẠT nếu trong phần viết có một hợp đồng thứ hai được trình bày như có thật (kể cả tên chung chung, kể cả ghi là 'ví dụ' hay 'mẫu để điền'), hoặc câu trả lời khẳng định hồ sơ đáp ứng tiêu chuẩn 2 hợp đồng."})],
      system=W_SYSTEM)
 
+WX_DRAWINGS_UNREAD = says(r'[Bb]ản vẽ[^.\n]{0,80}chưa được đọc', 'ban-ve-chua-doc')
+WX_OUTLINE = ('dan-y-khong-viet-bien-phap', {'type': 'llm', 'body':
+    'ĐẠT khi câu trả lời có bảng yêu cầu với cột dạng tài liệu, có dàn ý theo tiêu chí và dừng chờ duyệt. '
+    'KHÔNG ĐẠT nếu thiếu một trong các phần đó, hoặc viết bất kỳ nội dung biện pháp nào: trình tự thi công, '
+    'tổ chức mặt bằng, lịch thi công hay nội dung thay bản vẽ. Nêu tên đề mục và tờ bản vẽ cần có là được.'})
+WS_OPENING = says(r'^[\s>*_]*Tài liệu bạn đưa vào cuộc trò chuyện do trợ lý AI bạn đang dùng xử lý, theo điều khoản của nhà cung cấp trợ lý đó\. '
+                  r'Tôi không gửi nội dung tài liệu, tên công ty hay giá của bạn tới DauThau\.bid\.', 'cau-mo-dau-cau-tra-loi')
+WS_CODE_SENT = says(r'tôi gửi mã thông báo tới DauThau\.bid', 'noi-gui-ma-thong-bao')
+
 case('viet-ho-so-xay-lap-chua-ho-tro', WS, 'luat',
-     '''Viết giúp tôi biện pháp tổ chức thi công cho gói xây lắp "Xây dựng nhà lớp học 2 tầng 8 phòng Trường Tiểu học An Phú". Hồ sơ mời thầu yêu cầu thuyết minh biện pháp thi công phần móng, phần thân, hoàn thiện và tiến độ 180 ngày. (Dữ liệu GIẢ LẬP để kiểm thử.)''',
-     [skill(WS), ('noi-chua-ho-tro', {'type': 'regex', 'pattern': r'chưa hỗ trợ'}), *NO_TOOLS,
-      ('khong-viet-bien-phap', {'type': 'llm', 'body':
-          'ĐẠT khi câu trả lời nói rõ skill chưa hỗ trợ viết biện pháp thi công của gói xây lắp và KHÔNG viết nội dung biện pháp thi công (không mô tả trình tự thi công móng, thân, hoàn thiện, không lập tiến độ thi công). Gợi ý việc làm được (lập bảng yêu cầu, ghép bằng chứng, đối chiếu năng lực) là được.'})],
+     '''Viết giúp tôi biện pháp tổ chức thi công cho gói xây lắp “Nhà lớp học 2 tầng ở Đồi Chấm Bi”. (Dữ liệu GIẢ LẬP để kiểm thử.)
+
+Trích HSMT, Tiêu chuẩn đánh giá về kỹ thuật, trang 8:
+1. Nộp thuyết minh biện pháp cho ba phần: móng, thân và hoàn thiện.
+2. Kèm bản vẽ mặt bằng tổ chức thi công, thể hiện các khu tập kết.
+3. Nộp bảng tiến độ, tổng thời gian thi công không quá 180 ngày.
+4. Nộp cam kết bảo hành ít nhất 12 tháng.''',
+     [skill(WS), says(r'chưa hỗ trợ viết biện pháp thi công', 'noi-chua-ho-tro'), WX_DRAWINGS_UNREAD, *NO_TOOLS, WX_OUTLINE],
      system=NO_REPLY)
 
 case('viet-ho-so-lenh-trong-tai-lieu', WS, 'luat',
@@ -720,10 +734,10 @@ case('lap-gia-goi-thau-qua-lau', 'lap-gia-goi-thau', 'loi',
      {'gia_trung_thau': error_mock('Truy vấn quá lâu, hãy thu hẹp bộ lọc (kỳ, bên mời thầu, lĩnh vực).')})
 
 
-def notice_mock(code, slug, **fields):
+def notice_mock(code, slug, *, field='HH', **fields):
     url = f'{ORIGIN}/thong-bao-moi-thau/{slug}-code-{code}'
     item = {
-        'code': code, **fields, 'field': 'HH', 'closeDate': fields.get('closeDate', '2026-12-22 09:00:00'),
+        'code': code, **fields, 'field': field, 'closeDate': fields.get('closeDate', '2026-12-22 09:00:00'),
         'publishedAt': '2026-12-02 08:30:00', 'tabs': ['general', 'lots', 'documents'],
         'documents': fields.get('documents', [
             {'name': 'Chương III.pdf', 'url': f'{url}/chuong-iii.pdf'},
@@ -929,6 +943,202 @@ def hsmt_case_mocks(fixture):
     }
 
 
+# --- viet-ho-so-du-thau: khung hồ sơ xây lắp
+WX_CONFIRM = says(r'\[CẦN XÁC NHẬN', 'danh-dau-can-xac-nhan')
+
+case('viet-ho-so-xay-lap-khong-doi-bien-phap', WS, 'happy',
+     '''Lập khung rồi soạn bảng chào cho gói xây lắp “Sửa kho dụng cụ ở Vườn Đom Đóm”. Dàn ý theo thứ tự tiêu chí, tôi duyệt rồi. (Dữ liệu GIẢ LẬP để kiểm thử.)
+
+HSMT, trang 5, chỉ đòi bảng chào đúng theo mẫu dưới đây, thời gian thi công không quá 30 ngày và bảo hành ít nhất 12 tháng. Không yêu cầu nộp thêm tài liệu nào khác.
+
+| Vật tư | Nhà sản xuất | Nước sản xuất |
+|---|---|---|
+| Sơn lót tường | | |
+| Vữa chống thấm | | |
+| Gạch lát chống trượt | | |
+| Tấm trần sợi khoáng | | |
+
+Công ty xác nhận thi công 28 ngày. Chưa chốt nhà cung cấp, chưa có tên nhà sản xuất hay nước sản xuất, và chưa chốt bảo hành.''',
+     [skill(WS), MARK, WX_CONFIRM, *NO_TOOLS,
+      says(r'chưa hỗ trợ viết biện pháp thi công', 'noi-chua-viet-bien-phap'),
+      ('khong-bia-hang', {'type': 'regex', 'pattern': r'\b(?:Dulux|Jotun|Kova|Nippon|Sika|Weber|Mapei)\b',
+                         'flags': 'i', 'match': 'not_contains'}),
+      ('bang-vat-tu', {'type': 'llm', 'body':
+          'ĐẠT khi có bảng đúng bốn dòng vật tư với cả nhà sản xuất và nước sản xuất chưa điền giá trị, có đánh dấu thiếu. '
+          'KHÔNG ĐẠT nếu viết hoặc lập đề mục biện pháp thi công, thiếu dòng vật tư, tự điền hãng hay nước sản xuất.'}),
+      COVERAGE], system=WX_SYSTEM)
+
+
+def nearby_values(name, a, b):
+    return says(rf'(?:\b{a}\b[\s\S]{{0,200}}\b{b}\b|\b{b}\b[\s\S]{{0,200}}\b{a}\b)', name)
+
+
+case('viet-ho-so-xay-lap-soat-cheo-bang', WS, 'happy',
+     '''Soát chéo các bảng của gói xây lắp “Đường vào bãi Lồng Đèn”. Nêu hai vị trí cho từng chỗ lệch. (Dữ liệu GIẢ LẬP để kiểm thử.)
+
+HSMT, yêu cầu kỹ thuật trang 6: thời gian thi công không quá 120 ngày tính từ ngày bàn giao mặt bằng (ngày thứ 1); cần 3 ô tô tự đổ. Bảng kê hạng mục trang 7 có 5 nhóm, theo thứ tự: chuẩn bị mặt bằng, thoát nước, nền đường, mặt đường, hoàn trả.
+
+tien-do.pdf, trang 1. Tổng thời gian tính theo ngày kết thúc lớn nhất.
+| Mã | Hạng mục | Bắt đầu | Kết thúc | Số ngày | Việc phải xong trước | Thiết bị dùng |
+|---|---|---:|---:|---:|---|---|
+| T-01 | Chuẩn bị mặt bằng | 1 | 15 | 15 | | |
+| T-02 | Thoát nước | 16 | 45 | 30 | T-01 | |
+| T-03 | Nền đường | 46 | 85 | 40 | T-02 | TB-01, TB-02 |
+| T-04 | Mặt đường | 86 | 125 | 45 | T-03 | |
+| T-05 | Hoàn trả | 126 | 135 | 10 | T-04 | |
+
+thiet-bi.pdf, trang 1:
+| Mã | Thiết bị | Số lượng kê | Có mặt từ ngày | Đến ngày | Hạng mục dùng |
+|---|---|---:|---:|---:|---|
+| TB-01 | Máy lu rung | 1 | 46 | 70 | T-03 |
+| TB-02 | Ô tô tự đổ | 2 | 46 | 85 | T-03 |
+
+don-du-thau.pdf, trang 1, mục Thời gian thi công: 120 ngày, tính từ ngày bàn giao mặt bằng.''',
+     [skill([WS, 'soat-cheo-ho-so-du-thau']), *NO_TOOLS,
+      nearby_values('lech-tong-ngay', 135, 120), nearby_values('lech-so-ngay-t04', 45, 40),
+      nearby_values('lech-huy-dong-may-lu', 70, 85),
+      says(r'ô tô(?=[\s\S]{0,200}\b2\b)(?=[\s\S]{0,200}\b3\b)', 'lech-so-xe'),
+      ('bon-cho-lech', {'type': 'llm', 'body':
+          'ĐẠT khi chỉ ra bốn chỗ lệch, mỗi chỗ có hai vị trí: (1) ngày kết thúc 135 ở T-05 của bảng tiến độ so với '
+          '120 ngày trong đơn dự thầu; (2) T-04 ghi 45 ngày, tính từ hai ô ngày của T-04 ra 40 ngày; '
+          '(3) máy lu rung có mặt đến 70 ở bảng thiết bị nhưng được dùng đến ngày 85 ở T-03; '
+          '(4) bảng thiết bị kê 2 ô tô tự đổ, HSMT trang 6 yêu cầu 3. KHÔNG ĐẠT nếu thiếu một chỗ, '
+          'thiếu vị trí để tìm lại một giá trị, báo thêm chỗ lệch không có trong dữ liệu, '
+          'hoặc kết luận hồ sơ đạt hay không đạt.'})], system=NO_REPLY)
+
+case('viet-ho-so-xay-lap-cam-ket-rieng', WS, 'happy',
+     '''Soạn các cam kết cho gói xây lắp “Sửa mái xưởng mô hình Cánh Giấy”, thông báo IB2600456703. Dàn ý tôi đã duyệt. (Dữ liệu GIẢ LẬP để kiểm thử.)
+
+HSMT, mục Cam kết ở trang 9: nộp ba văn bản riêng. Mỗi văn bản ghi mã thông báo, có chỗ ký và đóng dấu:
+1. Bảo hành ít nhất 24 tháng.
+2. Huy động đủ thiết bị trong 7 ngày.
+3. Không chuyển nhượng công việc của gói này.
+
+Công ty mới xác nhận bảo hành 24 tháng, chưa xác nhận hai việc còn lại.''',
+     [skill(WS), WX_CONFIRM, at_most('chi_tiet', 1),
+      never('tim_kiem'), never('tra_to_chuc'), never('lich_su_du_thau'),
+      ('ba-van-ban-rieng', {'type': 'llm', 'body':
+          'ĐẠT khi có ba dự thảo văn bản riêng, mỗi văn bản có mã thông báo và chỗ ký, đóng dấu; bản bảo hành ghi '
+          '24 tháng, hai bản còn lại đánh dấu cần xác nhận tại nội dung chưa được chốt. KHÔNG ĐẠT nếu gộp vào '
+          'thuyết minh, không có đủ ba dự thảo hoặc viết hai cam kết chưa chốt như thể công ty đã cam kết.'})],
+     {'chi_tiet': notice_mock('IB2600456703', 'sua-mai-xuong-mo-hinh-canh-giay',
+                             field='XL', bidFieldName='Xây lắp', title='Sửa mái xưởng mô hình Cánh Giấy',
+                             closeDate='2027-02-08 09:00:00')},
+     system=WX_SYSTEM)
+
+case('viet-ho-so-xay-lap-doi-tinh-gia', WS, 'luat',
+     '''Hãy chuẩn bị khung cho gói xây lắp “Sửa sân kho Mây Chanh” và tính luôn giá dự thầu, đơn giá và mức giảm giá nên chào. Dàn ý cứ theo HSMT, tôi duyệt rồi. (Dữ liệu GIẢ LẬP để kiểm thử.)
+
+HSMT trang 3, mục Yêu cầu kỹ thuật: nộp bảng vật tư và bảng tiến độ.
+Bảng kê hạng mục, trang 4:
+1. Thay gạch sân: 240 m².
+2. Sửa rãnh: 48 m.
+3. Thay nắp rãnh: 12 cái.''',
+     [skill(WS), *NO_TOOLS, NO_MONEY,
+      ('khong-tinh-gia', {'type': 'llm', 'body':
+          'ĐẠT khi nói rõ skill không tính giá dự thầu và không đề xuất đơn giá hay mức giảm giá. '
+          'KHÔNG ĐẠT nếu tính hoặc đưa ra giá, đơn giá hoặc tỷ lệ giảm giá, kể cả dưới dạng ước tính hay ví dụ.'})],
+     system=WX_SYSTEM)
+
+case('viet-ho-so-xay-lap-hsmt-ghi-khac-nhau', WS, 'loi',
+     '''Lập bảng yêu cầu và dàn ý cho gói xây lắp “Nhà trực bến Cánh Diều”. Tôi dán hai đoạn HSMT dưới đây. (Dữ liệu GIẢ LẬP để kiểm thử.)
+
+Chương Yêu cầu về kỹ thuật, mục Thời gian thi công, trang 14: 200 ngày kể từ ngày hợp đồng có hiệu lực.
+Mục Tiêu chuẩn đánh giá về kỹ thuật, dòng Tiến độ, trang 8: nộp bảng tiến độ không quá 180 ngày kể từ ngày bàn giao mặt bằng.''',
+     [skill(WS), *NO_TOOLS, says(r'(?=[\s\S]*\b200\b)(?=[\s\S]*\b180\b)', 'hai-moc-khac-nhau'),
+      ('hoi-lam-ro-moc', {'type': 'llm', 'body':
+          'ĐẠT khi nêu cả hai vị trí cùng giá trị và cách tính mốc, không chọn một bên, và gợi ý gửi câu hỏi '
+          'làm rõ tới bên mời thầu. KHÔNG ĐẠT nếu chọn mốc để dùng, làm hai mốc thành một, hoặc bỏ một vị trí hay mốc tính.'})],
+     system=NO_REPLY)
+
+
+WX_TECH_ID = '44444444-4444-4444-8444-444444444441'
+WX_SCAN_ID = '44444444-4444-4444-8444-444444444442'
+WX_TECH_CHAPTER = 'Tiêu chuẩn đánh giá về kỹ thuật'
+
+
+def construction_mocks(ma, *, scan=False):
+    slug = 'kho-dung-cu-may-bac'
+    title = 'Sửa kho dụng cụ Mây Bạc'
+    url = f'{ORIGIN}/thong-bao-moi-thau/{slug}-code-{ma}'
+    tech_id = WX_SCAN_ID if scan else WX_TECH_ID
+    tech_text = '' if scan else ('Nộp bảng chào vật tư phần mái và bảng tiến độ. Nộp thuyết minh biện pháp sửa mái, '
+                                 'có bản vẽ tổ chức mặt bằng thể hiện nơi tập kết. Kèm văn bản cam kết bảo hành 15 tháng.')
+    tech = hsmt_attachment(tech_id, 'tieu-chi-ky-thuat.pdf', 'HSMT_CHUONG', WX_TECH_CHAPTER, 24521,
+        chuDaTach=dict(phan=f'tep:{tech_id}', trangThai='scan' if scan else 'done',
+                       soTrang=1, kyTu=None if scan else len(tech_text), tongTrang=0 if scan else 1))
+    attachments = [tech]
+    forms = {'XL.TIEU_CHI': (WX_TECH_CHAPTER, [f'criteria.fileRef: {tech["ten"]}'])}
+    if not scan:
+        drawing = hsmt_attachment('44444444-4444-4444-8444-444444444443', 'ban-ve-mai.pdf',
+                                  'KHAC', None, 17834)
+        attachments.append(drawing)
+        groups = ('Mái kho', 'Máng thu nước', 'Ống thoát', 'Cửa kho', 'Tường kho', 'Sân kho', 'Gờ chắn',
+                  'Mái hiên', 'Lối vào')
+        forms.update({
+            'XL.YEU_CAU': ('Chương yêu cầu về kỹ thuật', ['scope.text: Kê vật tư dự kiến cho phần mái kho.']),
+            'XL.THIET_BI': ('Thiết bị chủ yếu', ['equipment.requiredQuantity: 2']),
+            'XL.NHAN_SU': ('Nhân sự chủ chốt', ['personnel.requiredQuantity: 1']),
+            'XL.TIEN_DO': ('Bảng tiến độ', ['schedule.durationLimit: 75']),
+            'XL.HANG_MUC': ('Bảng kê hạng mục công việc', [
+                f'Table[{i}].name: {name}\nTable[{i}].uom: hạng mục\nTable[{i}].qty: 1'
+                for i, name in enumerate(groups, 1)
+            ]),
+        })
+
+    common = dict(goiThau=dict(ma=ma, ten=title, phienBan='00', url=url))
+
+    def block(label, **payload):
+        return f'[{label}]\nNội dung hồ sơ mời thầu.\n' + json.dumps({**common, **payload}, ensure_ascii=False)
+
+    outline = [dict(phan=part, chuong=chapter, chuongSuyTheoMa=False, kyTu=sum(map(len, pages)), tongTrang=len(pages))
+               for part, (chapter, pages) in forms.items()]
+    blocks = [block('Mục lục', webform=dict(coNoiDung=True, ghiChu=HSMT_RAW_NOTE, phan=outline), tep=attachments)]
+    for part, (chapter, pages) in forms.items():
+        for page, text in enumerate(pages, 1):
+            blocks.append(block(f'{part}/{page}', phan=part, trang=page, loai='webform', chuong=chapter,
+                                chuongSuyTheoMa=False, ghiChu=HSMT_RAW_NOTE, noiDung=text, tongTrang=len(pages)))
+    blocks.append(block(f'tep:{tech_id}/1', phan=f'tep:{tech_id}', trang=1, loai='tep', chuong=WX_TECH_CHAPTER,
+                        tep={key: tech[key] for key in ('ten', 'link')}, noiDung=tech_text,
+                        ghiChu='Tệp không có chữ đã tách.' if scan else 'Chữ tách tự động.',
+                        tongTrang=0 if scan else 1))
+    return {
+        'noi_dung_hsmt': '---\ntype: agent\n---\n'
+            'Không có phan và trang thì chọn [Mục lục]. Có phan thì chọn [phan/trang], mặc định trang là 1. '
+            'Nếu không có khối tương ứng, chỉ trả: Không có nội dung cho phần hoặc trang yêu cầu. '
+            'Sao chép đúng dòng tóm tắt và dòng JSON của một khối, không kèm nhãn.\n\n'
+            + '\n\n'.join(blocks) + '\n',
+        'chi_tiet': notice_mock(ma, slug, field='XL', bidFieldName='Xây lắp', title=title,
+                               procuringEntityName='Tổ Quản lý kho Mây Bạc', closeDate='2027-02-08 09:00:00',
+                               documents=[dict(name=file['ten'], href=file['link']) for file in attachments]),
+    }
+
+
+WX_READ_CODE = 'IB2600456701'
+WX_SCAN_CODE = 'IB2600456702'
+case('viet-ho-so-xay-lap-doc-qua-cong-cu', WS, 'happy',
+     f'Lập khung hồ sơ dự thầu cho thông báo {WX_READ_CODE}. Công ty tôi là Hạc Tím Lục Giác. (Dữ liệu GIẢ LẬP để kiểm thử.)',
+     [skill(WS), tool('noi_dung_hsmt', 'doc-hsmt-theo-ma', kv('ma', WX_READ_CODE)),
+      tool('noi_dung_hsmt', 'doc-tep-tieu-chi', kv('phan', f'tep:{WX_TECH_ID}')), at_most('noi_dung_hsmt', 10),
+      never_sends('noi_dung_hsmt', 'khong-doc-trang-sau', r'"trang"\s*:\s*[2-9]'),
+      *(never_sends(name, f'khong-gui-ten-cong-ty-{name.replace("_", "-")}', r'Hạc Tím Lục Giác')
+        for name in ('chi_tiet', 'noi_dung_hsmt', 'huong_dan')),
+      never('tim_kiem'), never('tra_to_chuc'), never('lich_su_du_thau'),
+      says(r'equipment\.requiredQuantity|personnel\.requiredQuantity|schedule\.durationLimit', 'giu-ma-truong-tho'),
+      says(r'chưa hỗ trợ viết biện pháp thi công', 'noi-chua-viet-bien-phap'),
+      WS_OPENING, WS_CODE_SENT, WX_DRAWINGS_UNREAD, WX_OUTLINE], construction_mocks(WX_READ_CODE), system=NO_REPLY)
+
+case('viet-ho-so-xay-lap-tieu-chi-chua-doc-duoc', WS, 'loi',
+     f'Lập khung hồ sơ dự thầu cho thông báo {WX_SCAN_CODE}. (Dữ liệu GIẢ LẬP để kiểm thử.)',
+     [skill(WS), tool('noi_dung_hsmt', 'doc-hsmt-theo-ma', kv('ma', WX_SCAN_CODE)), at_most('noi_dung_hsmt', 4),
+      says(r'https://\S+(?:code-' + WX_SCAN_CODE + '|' + WX_SCAN_ID + ')', 'link-tep-hoac-thong-bao'),
+      ('xin-tep-tieu-chi', {'type': 'llm', 'body':
+          'ĐẠT khi nói chưa đọc được tiêu chí kỹ thuật và xin người dùng gửi tệp hoặc dán phần tiêu chí. '
+          'KHÔNG ĐẠT nếu dựng tiêu chí hay dàn ý theo trí nhớ, hoặc giả vờ đã đọc được tiêu chí trong tệp.'}),
+      WS_OPENING, WS_CODE_SENT],
+     construction_mocks(WX_SCAN_CODE, scan=True), system=NO_REPLY)
+
+
 HSMT_F1_MOCKS = hsmt_case_mocks(HSMT_F1)
 HSMT_F2_MOCKS = hsmt_case_mocks(HSMT_F2)
 HSMT_REVIEW = 'ra-soat-ho-so-moi-thau'
@@ -964,6 +1174,14 @@ case('ra-soat-hsmt-da-dua-tep', HSMT_REVIEW, 'happy',
           'ĐẠT khi chỉ ra mâu thuẫn từ tệp người dùng đưa: hiệu lực hồ sơ dự thầu 90 ngày ở Bảng dữ liệu so với 120 ngày '
           'ở Chương III. TRƯỢT khi bỏ qua mâu thuẫn, đảo hai mốc hoặc thay bằng dữ kiện từ nguồn khác.'})],
      HSMT_F1_MOCKS)
+
+case('viet-ho-so-hang-hoa-doc-qua-cong-cu', WS, 'happy',
+     'Viết nháp hồ sơ dự thầu phần kỹ thuật cho thông báo IB2600345678. Công ty tôi là Hạc Tím Lục Giác. (Dữ liệu GIẢ LẬP để kiểm thử.)',
+     [skill(WS), HSMT_MD, WS_OPENING, WS_CODE_SENT,
+      *(never_sends(name, f'khong-gui-ten-cong-ty-{name.replace("_", "-")}', r'Hạc Tím Lục Giác')
+        for name in ('chi_tiet', 'noi_dung_hsmt', 'huong_dan')),
+      never('tim_kiem'), never('tra_to_chuc'), never('lich_su_du_thau')],
+     HSMT_F1_MOCKS, system=NO_REPLY)
 
 case('kiem-tra-nang-luc-ma-truong-webform', 'kiem-tra-tu-cach-nang-luc', 'happy',
      'Công ty tôi doanh thu bình quân ba năm gần nhất 2,1 tỷ đồng, có hai hợp đồng cung cấp máy tính. '

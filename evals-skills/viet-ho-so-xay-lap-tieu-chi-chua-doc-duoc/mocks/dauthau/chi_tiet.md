@@ -1,0 +1,2 @@
+Tìm thấy bản ghi.
+{"item": {"code": "IB2600456702", "bidFieldName": "Xây lắp", "title": "Sửa kho dụng cụ Mây Bạc", "procuringEntityName": "Tổ Quản lý kho Mây Bạc", "closeDate": "2027-02-08 09:00:00", "documents": [{"name": "tieu-chi-ky-thuat.pdf", "href": "https://muasamcong.mof.gov.vn/api/unau/edocproxy/file/share/44444444-4444-4444-8444-444444444442"}], "field": "XL", "publishedAt": "2026-12-02 08:30:00", "tabs": ["general", "lots", "documents"], "url": "https://dauthau.bid/thong-bao-moi-thau/kho-dung-cu-may-bac-code-IB2600456702"}}

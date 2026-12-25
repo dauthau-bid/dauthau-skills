@@ -22,7 +22,7 @@ Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi m
 | 1 | Tìm gói phù hợp | `san-goi-thau`; biết sớm từ kế hoạch: `ke-hoach-lua-chon-nha-thau`; gói xây lắp: `nganh-xay-dung`; gói tư vấn xây dựng: `nganh-tu-van-xay-dung` |
 | 2 | Quyết định có dự hay không | `nen-du-thau` đặt dữ kiện có nguồn cạnh nhau để nhà thầu tự quyết định. Từng mặt: bên mời thầu thường chọn ai `ho-so-ben-moi-thau`; mức cạnh tranh `chien-luoc-gia` |
 | 3 | Đọc hồ sơ mời thầu | `ra-soat-ho-so-moi-thau`; đối chiếu năng lực với tiêu chí đánh giá: `kiem-tra-tu-cach-nang-luc` |
-| 4 | Chuẩn bị hồ sơ dự thầu | Danh mục tài liệu và biểu mẫu, phân công, hạn nội bộ, bảo đảm dự thầu: `chuan-bi-ho-so-du-thau`. Viết nháp nội dung: `viet-ho-so-du-thau` cho gói mua sắm hàng hoá và gói tư vấn. Viết nội dung gói xây lắp: chưa có skill |
+| 4 | Chuẩn bị hồ sơ dự thầu | Danh mục tài liệu và biểu mẫu, phân công, hạn nội bộ, bảo đảm dự thầu: `chuan-bi-ho-so-du-thau`. Viết nháp nội dung: `viet-ho-so-du-thau` cho gói mua sắm hàng hoá và gói tư vấn. Gói xây lắp cũng dùng `viet-ho-so-du-thau` để lập khung hồ sơ (bảng yêu cầu, dàn ý, bảng vật tư, dự thảo cam kết, soát chéo các bảng). Hiện skill chưa viết thuyết minh biện pháp thi công. |
 | 5 | Tính giá dự thầu | Tham khảo giá trúng `gia-trung-thau`; tỷ lệ giảm giá và đối thủ `chien-luoc-gia`. Skill không đưa ra giá dự thầu |
 | 6 | Soát hồ sơ và nộp | `soat-cheo-ho-so-du-thau`; muốn được nhắc hạn đóng thầu thì thêm theo dõi bằng `theo-doi-goi-thau` |
 | 7 | Sau mở thầu | Trả lời yêu cầu làm rõ, đối chiếu tài liệu, thương thảo: `sau-mo-thau`. Theo dõi kết quả mở thầu và kết quả lựa chọn nhà thầu: `theo-doi-goi-thau` |

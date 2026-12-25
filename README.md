@@ -36,7 +36,7 @@ Hai mươi ba skill, mỗi skill là một quy trình nghiệp vụ đấu thầ
 | [`lap-gia-goi-thau`](skills/lap-gia-goi-thau/SKILL.md) | Bên mời thầu, tư vấn: lập bảng căn cứ giá gói thầu mua sắm hàng hoá từ kết quả trúng thầu của hàng hoá tương tự, kèm danh sách nguồn. |
 | [`ra-soat-ho-so-moi-thau`](skills/ra-soat-ho-so-moi-thau/SKILL.md) | Nhà thầu: đọc hồ sơ mời thầu (HSMT) qua `noi_dung_hsmt` khi cần, lập bảng yêu cầu, việc cần làm và câu hỏi làm rõ. Bên mời thầu: soát bản nháp để tìm mâu thuẫn và tham chiếu thiếu. Cả hai vai: đặt từng tiêu chí cạnh điều khoản trong kho pháp lý đã duyệt, có danh sách phần chưa đối chiếu được. Có danh sách bảy dấu hiệu cần xem lại. |
 | [`nen-du-thau`](skills/nen-du-thau/SKILL.md) | Xem mục lục HSMT qua `noi_dung_hsmt` và dữ kiện về hạn nộp, cạnh tranh, nhà thầu thường dự, giảm giá lịch sử. Quyết định thuộc nhà thầu. |
-| [`viet-ho-so-du-thau`](skills/viet-ho-so-du-thau/SKILL.md) | Viết nháp hồ sơ dự thầu gói hàng hoá hoặc tư vấn từ HSMT (đọc qua `noi_dung_hsmt` khi cần) và tài liệu công ty bạn đưa. Có bảng yêu cầu, ghép bằng chứng, dàn ý, bản nháp đánh dấu chỗ thiếu và bảng độ phủ. Chưa hỗ trợ gói xây lắp. |
+| [`viet-ho-so-du-thau`](skills/viet-ho-so-du-thau/SKILL.md) | Viết nháp hồ sơ dự thầu gói hàng hoá hoặc tư vấn từ HSMT (đọc qua `noi_dung_hsmt` khi cần) và tài liệu công ty bạn đưa. Có bảng yêu cầu, ghép bằng chứng, dàn ý, bản nháp đánh dấu chỗ thiếu và bảng độ phủ. Với gói xây lắp, lập khung hồ sơ (bảng yêu cầu, dàn ý, bảng vật tư, dự thảo cam kết, soát chéo các bảng). Hiện skill chưa viết thuyết minh biện pháp thi công. |
 | [`quy-trinh-theo-quy-che`](skills/quy-trinh-theo-quy-che/SKILL.md) | Cơ quan đưa quy chế nội bộ: lập quy trình từng bước, người phụ trách, hồ sơ, checklist và mốc hạn theo đúng quy chế, mỗi dòng ghi vị trí trong quy chế; đối chiếu với điều khoản trích từ kho và chỉ ra chỗ có thể lệch. |
 | [`soat-cheo-ho-so-du-thau`](skills/soat-cheo-ho-so-du-thau/SKILL.md) | Tìm chỗ lệch giữa các tệp dự thầu và với HSMT (đọc qua `noi_dung_hsmt` khi cần). Mỗi điểm lệch ghi hai vị trí. |
 | [`quy-trinh-dau-thau`](skills/quy-trinh-dau-thau/SKILL.md) | Chưa biết đang ở bước nào hoặc nên dùng skill nào: xác định vai, bước đang làm và dẫn sang skill tương ứng. |
@@ -60,7 +60,7 @@ flowchart TB
     A1["1. Tìm gói<br/>san-goi-thau · ke-hoach-lua-chon-nha-thau<br/>nganh-xay-dung · nganh-tu-van-xay-dung"]
     A2["2. Quyết định có dự không<br/>nen-du-thau<br/>ho-so-ben-moi-thau · chien-luoc-gia"]
     A3["3. Đọc hồ sơ mời thầu<br/>ra-soat-ho-so-moi-thau · kiem-tra-tu-cach-nang-luc<br/>Nội dung qua noi_dung_hsmt<br/>Tệp scan: tải về máy theo hướng dẫn Đọc hồ sơ mời thầu<br/>Tệp nén: người dùng tự giải nén"]
-    A4["4. Chuẩn bị hồ sơ dự thầu<br/>chuan-bi-ho-so-du-thau (danh mục, phân công, hạn)<br/>viet-ho-so-du-thau (gói hàng hoá, tư vấn)"]
+    A4["4. Chuẩn bị hồ sơ dự thầu<br/>chuan-bi-ho-so-du-thau (danh mục, phân công, hạn)<br/>viet-ho-so-du-thau (hàng hoá, tư vấn, khung hồ sơ xây lắp)"]
     A5["5. Tính giá dự thầu<br/>gia-trung-thau · chien-luoc-gia"]
     A6["6. Soát hồ sơ và nộp<br/>soat-cheo-ho-so-du-thau · theo-doi-goi-thau"]
     A7["7. Sau mở thầu<br/>sau-mo-thau · theo-doi-goi-thau"]
@@ -89,7 +89,7 @@ flowchart TB
 | Nhà thầu | 1. Tìm gói | `san-goi-thau`, `ke-hoach-lua-chon-nha-thau`, `nganh-xay-dung`, `nganh-tu-van-xay-dung` |
 | Nhà thầu | 2. Quyết định có dự không | `nen-du-thau` lập bảng dữ kiện để nhà thầu tự quyết định. Skill không kết luận nên dự hay không. Từng mặt: `ho-so-ben-moi-thau`, `chien-luoc-gia` |
 | Nhà thầu | 3. Đọc hồ sơ mời thầu | Đọc hồ sơ và đối chiếu tiêu chí với điều khoản và soát bảy dấu hiệu cần xem lại: `ra-soat-ho-so-moi-thau`; đối chiếu năng lực: `kiem-tra-tu-cach-nang-luc`. Lấy nội dung bằng `noi_dung_hsmt`; tệp scan cần đọc thì tải về máy theo [hướng dẫn](skills/references/doc-ho-so-moi-thau.md); tệp nén thì trợ lý không tự giải nén, nhờ người dùng giải nén rồi đưa đường dẫn thư mục. |
-| Nhà thầu | 4. Chuẩn bị hồ sơ dự thầu | Danh mục, phân công, hạn nội bộ, bảo đảm dự thầu: `chuan-bi-ho-so-du-thau`. Viết nháp nội dung: `viet-ho-so-du-thau` (gói hàng hoá và gói tư vấn; gói xây lắp chưa có) |
+| Nhà thầu | 4. Chuẩn bị hồ sơ dự thầu | Danh mục, phân công, hạn nội bộ, bảo đảm dự thầu: `chuan-bi-ho-so-du-thau`. Viết nháp nội dung gói hàng hoá và tư vấn: `viet-ho-so-du-thau`. Gói xây lắp cũng dùng `viet-ho-so-du-thau` để lập khung hồ sơ (bảng yêu cầu, dàn ý, bảng vật tư, dự thảo cam kết, soát chéo các bảng). Hiện skill chưa viết thuyết minh biện pháp thi công. |
 | Nhà thầu | 5. Tính giá dự thầu | `gia-trung-thau`, `chien-luoc-gia` (tham khảo; không đưa giá) |
 | Nhà thầu | 6. Soát hồ sơ và nộp | `soat-cheo-ho-so-du-thau`; nhắc hạn: `theo-doi-goi-thau` |
 | Nhà thầu | 7. Sau mở thầu | Làm rõ, đối chiếu tài liệu, thương thảo: `sau-mo-thau`; theo dõi kết quả: `theo-doi-goi-thau` |

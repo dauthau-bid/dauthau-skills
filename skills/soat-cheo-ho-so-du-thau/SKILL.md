@@ -22,6 +22,7 @@ Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi m
    - Thời hạn: thời gian thực hiện, hiệu lực hồ sơ dự thầu, ngày ký các văn bản.
    - Bảo đảm dự thầu: giá trị, thời hạn hiệu lực, bên phát hành, bên thụ hưởng, tên gói ghi trên bảo lãnh.
    - Nhân sự chủ chốt, thiết bị, hợp đồng tương tự: tên, số lượng, giá trị, thời gian, và tài liệu chứng minh đi kèm.
+   - Gói xây lắp: so tổng thời gian thi công ở mọi nơi có ghi; so thiết bị và nhân sự giữa bảng kê khai và biểu đồ huy động; so hạng mục giữa thuyết minh, bảng tiến độ và bảng kê hạng mục công việc.
 3. **Bảng 1 — Lệch giữa các tệp.** Một dòng cho mỗi điểm lệch, luôn có đủ hai vị trí. Kiểm số học và ghi công thức đã dùng: tổng có bằng cộng các dòng; khối lượng nhân đơn giá có bằng thành tiền; số bằng chữ có khớp số bằng số; tỷ lệ liên danh có cộng đủ 100%. Chỉ báo lệch khi đã đọc được cả hai nơi.
 
 | Trường | Vị trí thứ nhất (tệp, mục, giá trị) | Vị trí thứ hai (tệp, mục, giá trị) | Lệch thế nào |

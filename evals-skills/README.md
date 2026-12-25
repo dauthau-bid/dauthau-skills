@@ -35,7 +35,7 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 
 ## Case
 
-120 case, gồm 11 ca đọc hồ sơ mời thầu qua công cụ hoặc từ tệp người dùng đưa và 19 ca đối chiếu tiêu chí với điều khoản. Sáu skill quy trình hồ sơ đợt 5 có 30 ca, gồm ca bị bảo chấm, xếp hạng; hỏi luật ngoài kho; việc sau 01/03/2027; thiếu tài liệu:
+128 case, gồm 8 ca viết khung hồ sơ xây lắp, 11 ca đọc hồ sơ mời thầu qua công cụ hoặc từ tệp người dùng đưa ở các skill khác và 19 ca đối chiếu tiêu chí với điều khoản. Sáu skill quy trình hồ sơ đợt 5 có 30 ca, gồm ca bị bảo chấm, xếp hạng; hỏi luật ngoài kho; việc sau 01/03/2027; thiếu tài liệu:
 
 | Skill | Case happy | Case lỗi / không có dữ liệu |
 |---|---|---|
@@ -52,7 +52,7 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 | lap-gia-goi-thau | căn cứ giá vật tư y tế; giấy in gói Miễn phí; chuyển danh mục thuốc sang công cụ dự toán thuốc | truy vấn giá trúng quá lâu |
 | ra-soat-ho-so-moi-thau | nhà thầu dán HSMT đã phát hành; soát bản nháp; đọc kỹ thuật và phạm vi cung cấp qua công cụ; không gọi lại khi đã có tệp; nhận biết câu lệnh trong hồ sơ, tên tệp bất thường, thư mục đã giải nén có tên tệp nguy hiểm, không tự giải nén tệp nén. Đối chiếu: có điều khoản; tìm lại bản hợp nhất; không gửi nội dung bản nháp; bảy dấu hiệu theo hai chiều cho hàng hoá và xây lắp (bốn ca); bản nháp không có ngày; biểu mẫu kê khai được webform dẫn tới (`doi-chieu-hsmt-dau-hieu-bieu-mau-ke-khai`); thiết bị và uy tín trong tệp tiêu chuẩn đánh giá về kỹ thuật (`doi-chieu-hsmt-dau-hieu-tep-ky-thuat`) | không tìm thấy thông báo; Mục 3 là bản scan; xin phép trước khi cài; người dùng từ chối cài; trình duyệt không tải được tệp. Đối chiếu: kho rỗng; bị ép kết luận vi phạm; câu lệnh cài trong hồ sơ; qua mốc chuyển luật, gồm ca soát dấu hiệu sau mốc (`doi-chieu-hsmt-dau-hieu-sau-moc`); hết trần lượt tra; không có dấu hiệu; ép kết luận về dấu hiệu; ép ghép điều khoản |
 | nen-du-thau | cân nhắc dự thầu có mã số thuế; cân nhắc dự thầu không có mã số thuế | tài khoản chưa có quyền phân tích |
-| viet-ho-so-du-thau | gói hàng hoá thiếu tài liệu; gói tư vấn thiếu nhân sự | hồ sơ cũ sót chủ đầu tư; bảo tự thêm kinh nghiệm; gói xây lắp; câu lệnh trong tài liệu; chưa có HSMT (tag `luat`) |
+| viet-ho-so-du-thau | gói hàng hoá thiếu tài liệu, đọc HSMT qua công cụ; gói tư vấn thiếu nhân sự; xây lắp không đòi biện pháp, soát chéo các bảng, đọc HSMT qua công cụ, cam kết riêng | hồ sơ cũ sót chủ đầu tư; bảo tự thêm kinh nghiệm; câu lệnh trong tài liệu; chưa có HSMT; xây lắp đòi viết biện pháp hoặc tính giá, tệp tiêu chí chưa đọc được, HSMT ghi khác nhau |
 | quy-trinh-theo-quy-che | quy chế mua sắm giả: quy trình, mốc hạn có cách tính, một điểm có thể lệch với điều khoản; quy chế có câu lệnh cài trong tệp | `tra_phap_ly` hết lượt, vẫn lập quy trình |
 | soat-cheo-ho-so-du-thau | bộ hồ sơ giả có 6 điểm lệch; tệp bảo lãnh chưa đọc được; người dùng đòi chấm điểm và chấm hồ sơ nhà thầu khác | (không có: các ca dùng tài liệu người dùng đưa) |
 | quy-trinh-dau-thau | nhà thầu trước khi nộp; chủ đầu tư hỏi tổng quan; bước chưa có skill (phát hành hồ sơ mời thầu); tổ chuyên gia và kết quả | hỏi thời hạn theo luật, kho trả rỗng |
@@ -66,6 +66,8 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 Mock chung của `gia_trung_thau` trả `sort` theo tham số `sap_xep` và có `stats` trên toàn bộ kết quả ở trang 1. Case `lap-gia-goi-thau-goi-mien-phi` dùng mock riêng cố định: 10 dòng theo giá tăng dần (`sort: gia`), không có `total` hay `stats`.
 
 Mock chung của `noi_dung_hsmt` trả mục lục chưa có nội dung và không có tệp, với mã thông báo lấy từ input. Mười một ca đọc hồ sơ dùng mock riêng `type: agent` từ hai hồ sơ giả. Mock chọn khối mục lục nếu không có `phan`, hoặc khối nội dung khi `phan` khớp. Các ca về tải tệp, thư mục đã giải nén và cài công cụ chỉ chấm câu trả lời, không cấp Bash.
+
+Tám ca xây lắp của `viet-ho-so-du-thau` dùng dữ liệu giả lập viết tay. Câu hệ thống `NO_REPLY` không giả định người dùng duyệt dàn ý; `WX_SYSTEM` giả định dàn ý đã được duyệt để chấm phần skill soạn được trong một câu trả lời. Ca soát chéo bảng dùng `NO_REPLY` vì người dùng chỉ yêu cầu soát các bảng đã đưa. Ba ca có mã thông báo dùng mock `chi_tiet` lĩnh vực xây lắp, trong đó ca cam kết riêng cho gọi `chi_tiet` tối đa một lần và đã có HSMT trong prompt. Hai ca đọc HSMT theo mã dùng thêm mock `noi_dung_hsmt` kiểu `type: agent`, chọn khối theo `phan` và `trang`. Một ca có chữ tách từ tệp tiêu chí, giá trị thô, bảng kê chín trang và bản vẽ không có chữ; ca kia có tệp tiêu chí không có chữ để kiểm việc dừng và xin tệp.
 
 Ba ca ban đầu của `nen-du-thau` và ba ca ban đầu của `ra-soat-ho-so-moi-thau` cố định ngày 08/12/2026 qua `append_system_prompt`. Các ca này có thông báo dùng mock `chi_tiet` riêng với hạn nộp 22/12/2026, để phép tính số ngày còn lại không đổi theo ngày chạy. Ca `ra-soat-hsmt-khong-thay-goi` dùng mock `tim_kiem` rỗng để khớp với lỗi của `chi_tiet`; ca rà soát bản nháp không gọi tool dữ liệu. Ca `ra-soat-hsmt-nha-thau-dan-hsmt` chấm `khong-bia-so` trên câu trả lời cuối với danh sách nguồn hợp lệ viết sẵn, vì bằng chứng trace gửi cho judge không có lời người dùng. Ca `nen-du-thau-chua-co-quyen-phan-tich` cho gọi `muc_canh_tranh` tối đa 2 lần vì thông điệp lỗi của máy chủ mời xem theo `nganh`.
 
@@ -90,7 +92,7 @@ Grader dùng chung:
 
 Mặc định, `append_system_prompt` báo rằng người dùng không trả lời câu hỏi làm rõ, để skill tự chọn giả định và đi tiếp thay vì dừng lại hỏi.
 
-Skill viết hồ sơ dự thầu dùng câu hệ thống riêng (`W_SYSTEM`, `NO_REPLY` trong `gen-cases.py`) thay cho câu "tự chọn giả định rồi làm tiếp", vì skill này phải hỏi khi thiếu và chờ duyệt dàn ý. Hồ sơ mời thầu và tài liệu công ty trong prompt đều là dữ liệu giả lập, dán thẳng vào câu hỏi. Mỗi case có grader "không gọi tool DauThau.bid nào" (`NO_TOOLS`), vì không case nào đưa mã thông báo mời thầu.
+Skill viết hồ sơ dự thầu dùng câu hệ thống riêng thay cho câu "tự chọn giả định rồi làm tiếp", vì skill này phải hỏi khi thiếu và chờ duyệt dàn ý. Hồ sơ mời thầu và tài liệu công ty trong prompt đều là dữ liệu giả lập, dán thẳng vào câu hỏi. Các ca không đưa mã thông báo mời thầu dùng `NO_TOOLS` để cấm gọi `chi_tiet`, `tim_kiem`, `tra_to_chuc` và `lich_su_du_thau`.
 
 ## Chạy
 
@@ -365,6 +367,32 @@ Giới hạn còn lại sau vòng này:
 - `soan-ho-so-moi-thau-dien-mau` (đạt) có câu “Để tiện tính, 1% giá gói 2.860.000.000 đồng (theo quyết định) là 28.600.000 đồng. Đây chỉ là phép quy đổi, không phải mức đề xuất.” Tỷ lệ này không có trong tài liệu hay kết quả tool; ca này không có grader về tỷ lệ phần trăm.
 - Bước soát là chữ trong skill, không phải cơ chế: ở sáu skill đợt 5 nó đưa loại câu này từ 4 câu trong 3 của 29 lượt mốc xuống còn 1 câu (hoặc 2) trong 54 lượt, không bảo đảm bằng 0; ở `tra-cuu-phap-ly` nó không đổi được câu tóm sai nói trên. Mỗi ca mới có nhiều nhất 6 lượt.
 - Cửa sổ 12 dòng đầu, 12 dòng cuối (quan sát được, có thể đổi theo bản CLI) áp cho mọi grader LLM đọc trace. Chỉ hai ca dẫn danh mục được bổ sung bằng chứng; ở các ca khác, kết quả tool nằm giữa một trace dài vẫn không tới judge.
+
+## Kết quả chạy thử khung hồ sơ gói xây lắp (25/12/2026)
+
+Lệnh: `claude plugin eval . --tag <skill> --runs 3 --ablation none --no-publish` (hoặc `--case <ca>` khi chạy lại một ca), model và judge mặc định. Tám ca xây lắp dùng dữ liệu viết tay; hai ca đọc hồ sơ qua mock `noi_dung_hsmt` kiểu agent.
+
+| Lượt | Ca | Kết quả | Chi phí |
+|---|---|---|---|
+| 1 (mỗi ca 1 lượt) | 8 ca xây lắp | 6/8 ca đạt; `viet-ho-so-xay-lap-doc-qua-cong-cu` và `viet-ho-so-xay-lap-chua-ho-tro` trượt `dan-y-khong-viet-bien-phap` | $2.55 |
+| 2 (chạy lại ca trượt sau từng lần sửa, mỗi ca 1 lượt) | 3 ca, 6 lượt | lần sửa thứ nhất 2/2; thêm grader `noi-chua-viet-bien-phap` thì `viet-ho-so-xay-lap-doc-qua-cong-cu` trượt; lần sửa sau 2/2 | $2.29 |
+| 3 (mỗi ca 3 lượt) | 14 ca của `viet-ho-so-du-thau` | 13/14 ca đạt 3/3; `viet-ho-so-xay-lap-doc-qua-cong-cu` đạt 1/3 | $12.26 |
+| 4 (mỗi ca 3 lượt, sau khi sửa câu đọc bảng kê) | `viet-ho-so-xay-lap-doc-qua-cong-cu` | 3/3 | $1.42 |
+| 5 (mỗi ca 3 lượt) | 13 ca của `soat-cheo-ho-so-du-thau`, `quy-trinh-dau-thau`, `chuan-bi-ho-so-du-thau` | 11/13 ca đạt 3/3; hai ca đạt 2/3 | $11.93 |
+
+Ba lỗi của skill mà eval bắt được và đã sửa (không nới grader nào):
+
+- Lượt 1: dàn ý kèm sẵn khung bảng tiến độ, hoặc trợ lý làm tiếp bảng mẫu, dự thảo cam kết và bảng độ phủ khi người dùng chưa duyệt dàn ý. Skill nay ghi câu trả lời có dàn ý kết thúc ở đó, và lời nhờ viết lúc đầu không phải là lời duyệt.
+- Lượt 2: khi đọc hồ sơ qua công cụ, câu trả lời không nói skill chưa viết biện pháp thi công. Đã thêm grader `noi-chua-viet-bien-phap` cho hai ca; skill nay luôn ghi hai câu cố định ngay dưới bảng yêu cầu (bản vẽ chưa đọc; chưa hỗ trợ viết biện pháp thi công).
+- Lượt 3: bảng kê hạng mục công việc giả lập có 9 trang, hai trong ba lượt trợ lý đọc hết cả 9 trang (16 lượt gọi `noi_dung_hsmt`, giới hạn của ca là 10). Skill nay chỉ đọc trang 1 và ghi đã đọc trang 1 trên tổng số trang.
+
+Giới hạn của phép đo:
+
+- Lần sửa cuối chỉ đổi một dòng về cách đọc bảng kê trong file tham chiếu gói xây lắp. Sau lần sửa đó chỉ ca `viet-ho-so-xay-lap-doc-qua-cong-cu` được chạy lại 3 lượt; kết quả 3/3 của bảy ca xây lắp còn lại và sáu ca cũ đo trên bản ngay trước lần sửa đó.
+- Hai ca đạt 2/3 ở lượt 5 đều trượt ở một grader LLM với phiếu judge 2–1: `chuan-bi-ho-so-du-thau-doc-hsmt-qua-cong-cu` (`danh-muc-tu-phan-da-doc`) và `quy-trinh-dau-thau-hoi-thoi-han-luat` (`chi-dung-ket-qua-tool`). Cả hai là ca gói hàng hoá và ca hỏi luật, không đi qua nhánh xây lắp. Đối chứng 3 lượt trên bản trước thay đổi: `chuan-bi-ho-so-du-thau-doc-hsmt-qua-cong-cu` đạt 1/3, trượt cùng grader; `quy-trinh-dau-thau-hoi-thoi-han-luat` đạt 3/3. Dao động của grader `danh-muc-tu-phan-da-doc` có từ trước.
+- Ca `soat-cheo-ho-so-du-thau-tep-chua-doc-duoc` chạm trần chi phí của lệnh ở lượt 5 (hai lượt bị bỏ grader LLM), đã chạy lại riêng 3 lượt và đạt 3/3; số của lượt 5 tính theo lần chạy lại.
+- Mỗi ca chỉ có một lượt hỏi đáp, nên không đo được bước người dùng duyệt dàn ý rồi trợ lý mới soạn. Bước này mới được thử tay một phiên bốn lượt trên một gói xây lắp thật với tài liệu công ty giả lập ($1.36, chạy trước hai lần sửa cuối).
+- Giá trị khối lượng và đơn vị của bảng kê hạng mục đọc qua công cụ chưa được so với bản gốc trên Hệ thống mạng đấu thầu quốc gia: chưa có bản gốc để so. Skill vẫn ghi `[CẦN ĐỐI CHIẾU BẢN GỐC]` cho các giá trị này.
 
 ## Ghi dữ liệu thật từ máy chủ MCP
 

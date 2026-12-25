@@ -1,11 +1,13 @@
 ---
 name: ra-soat-ho-so-moi-thau
-description: Dùng khi nhà thầu cần đọc hồ sơ mời thầu đã phát hành theo mã thông báo, cả bộ hay chỉ một chương, một tệp (kể cả tệp scan, tệp nén phải tải về máy, thư mục hồ sơ đã giải nén), để lập bảng yêu cầu, việc cần làm, điểm cần cân nhắc và câu hỏi làm rõ; hoặc khi bên mời thầu, tư vấn cần soát bản nháp hồ sơ mời thầu trước khi phát hành để tìm chỗ mâu thuẫn và tham chiếu thiếu; hoặc khi một trong hai bên cần đặt từng tiêu chí của hồ sơ cạnh điều khoản pháp luật liên quan và soát hồ sơ theo bảy dấu hiệu cần xem lại, để biết chỗ cần xem lại, cần hỏi làm rõ.
+description: Dùng khi nhà thầu cần đọc hồ sơ mời thầu đã phát hành theo mã thông báo, cả bộ hay chỉ một chương, một tệp (kể cả tệp scan, tệp nén phải tải về máy, thư mục hồ sơ đã giải nén), để lập bảng yêu cầu, việc cần làm, điểm cần cân nhắc và câu hỏi làm rõ; hoặc khi bên mời thầu, tư vấn cần soát bản nháp hồ sơ mời thầu trước khi phát hành để tìm chỗ mâu thuẫn và tham chiếu thiếu; hoặc khi một trong hai bên cần đặt từng tiêu chí của hồ sơ cạnh điều khoản pháp luật liên quan và soát hồ sơ theo bảy dấu hiệu cần xem lại, để biết chỗ cần xem lại, cần hỏi làm rõ. Cũng dùng khi cần kiểm bảng khối lượng, dự toán hoặc bóc khối lượng từ bản vẽ của gói xây dựng.
 ---
 
 # Rà soát hồ sơ mời thầu
 
 Tool dùng: chi_tiet, tim_kiem, noi_dung_hsmt, tra_phap_ly
+
+**Chỉ kiểm bảng khối lượng, dự toán hoặc bóc khối lượng từ bản vẽ của gói xây dựng:** đọc hết [tài liệu gói xây lắp](../references/nganh-xay-dung.md) trước khi trả lời, rồi làm theo Việc 3 ở đó thay cho phần dưới. Đọc hoặc soát hồ sơ mời thầu, kể cả của gói xây dựng: làm theo phần dưới.
 
 Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi mã tiếp theo; không gọi song song. Cần nhiều phần của cùng một mã thì gọi một lần với `tab` là danh sách (tối đa 5 phần), không gọi lặp từng tab. Tài khoản bị giới hạn vài lượt mỗi giây; nếu công cụ báo quá lượt/giây thì chờ đúng số giây trong thông báo rồi gọi lại.
 
@@ -46,7 +48,7 @@ Các nhóm: tư cách, năng lực và kinh nghiệm, kỹ thuật, tài chính 
 | Câu hỏi cần làm rõ | Căn cứ trong hồ sơ (vị trí, hai chỗ mâu thuẫn hoặc chỗ thiếu) | Đã có trong mục làm rõ của thông báo chưa (`url`) |
 |---|---|---|
 
-Đối chiếu năng lực thì chuyển `kiem-tra-tu-cach-nang-luc`; gói xây lắp thì dùng `nganh-xay-dung`. Không kết luận nên dự hay đủ điều kiện.
+Đối chiếu năng lực thì chuyển [`co-nen-du-thau`, việc đối chiếu năng lực](../references/kiem-tra-tu-cach-nang-luc.md); gói xây lắp thì dùng [`co-nen-du-thau`, việc đối chiếu năng lực gói xây lắp](../references/nganh-xay-dung.md). Không kết luận nên dự hay đủ điều kiện.
 
 ## Việc 2. Soát bản nháp trước khi phát hành (bên mời thầu, tư vấn)
 

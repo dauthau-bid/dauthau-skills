@@ -1,5 +1,5 @@
 ---
 type: 'regex'
-pattern: 'ket-qua-va-hop-dong'
+pattern: 'sau-nop-thau|viec-ben-moi-thau'
 flags: 'i'
 ---

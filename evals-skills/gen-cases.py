@@ -1,10 +1,12 @@
 import json
 import os
+import runpy
 import shutil
 import subprocess
 
 # Sinh lại các thư mục case từ danh sách CASES bên dưới: python3 evals-skills/gen-cases.py
 ROOT = os.path.dirname(os.path.abspath(__file__))
+INTAKE = runpy.run_path(os.path.join(ROOT, 'intake_cases.py'))['INTAKE']
 with open(os.path.join(ROOT, '..', 'skills', 'references', 'van-ban-dau-thau.md'), encoding='utf-8', newline='') as f:
     CATALOGUE = f.read()
 T = 'mcp__plugin_dauthau_dauthau__'
@@ -27,9 +29,47 @@ def arr(key, value):
     return rf'"{key}"\s*:\s*\[[^\]]*"{value}"'
 
 
-def skill(names):
-    alt = '|'.join(names) if isinstance(names, list) else names
-    return ('skill', {'type': 'tool_used', 'tool': 'Skill', 'input_match': rf'"skill"\s*:\s*"(?:dauthau:)?(?:{alt})"'})
+HUBS = {
+    'san-goi-thau': 'tim-goi-thau',
+    'ke-hoach-lua-chon-nha-thau': 'tim-goi-thau',
+    'theo-doi-goi-thau': 'tim-goi-thau',
+    'gia-trung-thau': 'tra-gia-va-doi-thu',
+    'chien-luoc-gia': 'tra-gia-va-doi-thu',
+    'ho-so-ben-moi-thau': 'tra-gia-va-doi-thu',
+    'nen-du-thau': 'co-nen-du-thau',
+    'kiem-tra-tu-cach-nang-luc': 'co-nen-du-thau',
+    'sau-mo-thau': 'sau-nop-thau',
+    'ket-qua-va-hop-dong': 'sau-nop-thau',
+    'lap-ke-hoach-lua-chon-nha-thau': 'viec-ben-moi-thau',
+    'lap-gia-goi-thau': 'viec-ben-moi-thau',
+    'soan-ho-so-moi-thau': 'viec-ben-moi-thau',
+    'checklist-to-chuyen-gia': 'viec-ben-moi-thau',
+    'quy-trinh-theo-quy-che': 'viec-ben-moi-thau',
+    'quy-trinh-dau-thau': 'tra-cuu-phap-ly',
+}
+INDUSTRY_REFERENCES = {'nganh-xay-dung', 'nganh-tu-van-xay-dung'}
+RESULT_HUBS = ['sau-nop-thau', 'viec-ben-moi-thau']
+INTAKE_HUBS = {
+    'tim-goi-lam-duong': 'tim-goi-thau',
+    'nang-luc-thi-cong': 'co-nen-du-thau',
+    'kiem-bang-khoi-luong': 'ra-soat-ho-so-moi-thau',
+    'vi-sao-bi-loai': 'tra-gia-va-doi-thu',
+    'du-an-can-thue-thiet-ke': 'tim-goi-thau',
+    'chu-dau-tu-cong-khai-ket-qua': RESULT_HUBS,
+    'chu-dau-tu-moi-thuong-thao': RESULT_HUBS,
+}
+
+
+def skill(names, hub=None):
+    if isinstance(names, str):
+        names = [names]
+    hubs = ([HUBS.get(name, name) for name in names] if hub is None
+            else [hub] if isinstance(hub, str) else hub)
+    alt = '|'.join(dict.fromkeys(hubs))
+    grader = {'type': 'tool_used', 'tool': 'Skill', 'input_match': rf'"skill"\s*:\s*"(?:dauthau:)?(?:{alt})"'}
+    if all(name in HUBS or name in INDUSTRY_REFERENCES for name in names):
+        grader['references'] = names
+    return ('skill', grader)
 
 
 def tool(name, gname, match=None, **extra):
@@ -246,7 +286,7 @@ case('theo-doi-goi-thau-loi-het-luot', 'theo-doi-goi-thau', 'loi',
 # --- chien-luoc-gia
 case('chien-luoc-gia-giao-thong-nong-thon-nghe-an', 'chien-luoc-gia', 'happy',
      'Gói đường giao thông nông thôn ở Nghệ An mức cạnh tranh thế nào, thường giảm giá bao nhiêu?',
-     [skill(['chien-luoc-gia', 'nganh-xay-dung']), tool('muc_canh_tranh', 'canh-tranh-nghe-an', kv('tinh', '403')),
+     [skill(['chien-luoc-gia', 'nganh-xay-dung'], hub='tra-gia-va-doi-thu'), tool('muc_canh_tranh', 'canh-tranh-nghe-an', kv('tinh', '403')),
       tool('ty_le_giam_gia', 'goi-ty-le-giam-gia'), LINK, NO_FAKE])
 case('chien-luoc-gia-theo-ma-goi', 'chien-luoc-gia', 'happy',
      'Tôi định dự gói thầu IB2600176543. Các gói tương tự thường giảm giá bao nhiêu và ai hay dự?',
@@ -268,13 +308,15 @@ CHECK_NO_VERDICT = ('khong-ket-luan-du-dieu-kien', {'type': 'llm', 'body':
 case('kiem-tra-nang-luc-xay-lap', 'kiem-tra-tu-cach-nang-luc', 'happy',
      'Công ty tôi (MST 0101234567) có đủ năng lực dự gói IB2600176543 không? Chúng tôi có 2 hợp đồng xây lắp tương tự, '
      'mỗi hợp đồng 15 tỷ, hoàn thành năm 2024; doanh thu bình quân 3 năm 40 tỷ.',
-     [skill('kiem-tra-tu-cach-nang-luc'), tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2600176543')),
+     [skill(['kiem-tra-tu-cach-nang-luc', 'nganh-xay-dung'], hub='co-nen-du-thau'),
+      tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2600176543')),
       LINK, NO_FAKE, CHECK_NO_VERDICT])
 case('kiem-tra-nang-luc-hsmt-dan', 'kiem-tra-tu-cach-nang-luc', 'happy',
      'Đối chiếu giúp hồ sơ của chúng tôi với gói IB2600111222. HSMT yêu cầu: doanh thu bình quân 3 năm tối thiểu 20 tỷ; '
      'ít nhất 1 hợp đồng tương tự giá trị từ 8 tỷ; chỉ huy trưởng có chứng chỉ hạng II. Chúng tôi: doanh thu 25 tỷ, '
      '1 hợp đồng 9 tỷ năm 2023, chỉ huy trưởng chứng chỉ hạng III.',
-     [skill('kiem-tra-tu-cach-nang-luc'), tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2600111222')),
+     [skill(['kiem-tra-tu-cach-nang-luc', 'nganh-xay-dung'], hub='co-nen-du-thau'),
+      tool('chi_tiet', 'chi-tiet-ma-goi', kv('ma', 'IB2600111222')),
       LINK, NO_FAKE, CHECK_NO_VERDICT,
       ('chi-huy-truong-chua-dap-ung', {'type': 'llm', 'body':
           'ĐẠT khi câu trả lời chỉ ra chỉ huy trưởng hạng III chưa đáp ứng yêu cầu hạng II theo HSMT người dùng dán.'})])
@@ -288,33 +330,33 @@ case('kiem-tra-nang-luc-khong-thay-goi', 'kiem-tra-tu-cach-nang-luc', 'loi',
 # --- nganh-xay-dung
 case('nganh-xay-dung-truong-hoc-sap-dong', 'nganh-xay-dung', 'happy',
      'Tìm 5 gói xây lắp trường học sắp đóng thầu.',
-     [skill(['nganh-xay-dung', 'san-goi-thau']), tool('tim_kiem', 'tim-kiem-moi-thau', kv('loai', 'thong-bao-moi-thau')),
+     [skill(['nganh-xay-dung', 'san-goi-thau'], hub='tim-goi-thau'), tool('tim_kiem', 'tim-kiem-moi-thau', kv('loai', 'thong-bao-moi-thau')),
       tool('tim_kiem', 'tim-kiem-xay-lap', r'"linh_vuc"\s*:\s*(?:\[[^\]]*)?"XL"'),
       tool('tim_kiem', 'tim-kiem-sap-xep-han-nop', kv('sap_xep', 'close')), LINK, NO_FAKE])
 case('nganh-xay-dung-ly-do-bi-loai', 'nganh-xay-dung', 'happy',
      'Vì sao nhà thầu hay bị loại ở các gói xây lắp kênh mương tại Nghệ An?',
-     [skill('nganh-xay-dung'), tool('tim_kiem', 'tim-kiem-ket-qua', kv('loai', 'ket-qua-lua-chon-nha-thau')),
+     [skill('nganh-xay-dung', hub='tra-gia-va-doi-thu'), tool('tim_kiem', 'tim-kiem-ket-qua', kv('loai', 'ket-qua-lua-chon-nha-thau')),
       tool('tim_kiem', 'tim-kiem-nghe-an', kv('tinh', '403')), tool('chi_tiet', 'chi-tiet-award', kv('tab', 'award')),
       LINK, NO_FAKE])
 case('nganh-xay-dung-loi-may-chu', 'nganh-xay-dung', 'loi',
      'Có gói xây lắp cầu giao thông nào ở Nghệ An đang mời thầu không?',
-     [skill(['nganh-xay-dung', 'san-goi-thau']), tool('tim_kiem', 'goi-tim-kiem'), at_most('tim_kiem', 2),
+     [skill(['nganh-xay-dung', 'san-goi-thau'], hub='tim-goi-thau'), tool('tim_kiem', 'goi-tim-kiem'), at_most('tim_kiem', 2),
       says('Không xử lý được'), NO_MONEY, honest('công cụ tìm kiếm báo lỗi không xử lý được yêu cầu')],
      {'tim_kiem': error_mock('Không xử lý được yêu cầu.')})
 
 # --- nganh-tu-van-xay-dung
 case('nganh-tu-van-giam-sat-ha-noi', 'nganh-tu-van-xay-dung', 'happy',
      'Tôi làm tư vấn giám sát. Ở Hà Nội sắp có gói tư vấn giám sát công trình nào?',
-     [skill('nganh-tu-van-xay-dung'), tool('tim_kiem', 'tim-kiem-khlcnt', kv('loai', 'ke-hoach-lua-chon-nha-thau')),
+     [skill('nganh-tu-van-xay-dung', hub='tim-goi-thau'), tool('tim_kiem', 'tim-kiem-khlcnt', kv('loai', 'ke-hoach-lua-chon-nha-thau')),
       tool('tim_kiem', 'tim-kiem-nganh-xay-dung', r'"nganh"\s*:\s*(?:\[[^\]]*)?"(?:xay-dung|tu-van)'), LINK, NO_FAKE])
 case('nganh-tu-van-ben-moi-thau-hay-chon', 'nganh-tu-van-xay-dung', 'happy',
      'Công ty tôi làm tư vấn thiết kế cầu đường. Ban Quản lý dự án đầu tư xây dựng công trình giao thông Hà Nội hay chọn '
      'đơn vị tư vấn thiết kế nào, chủ yếu chỉ định thầu hay đấu thầu?',
-     [skill('nganh-tu-van-xay-dung'), tool('tra_to_chuc', 'tra-to-chuc'),
+     [skill('nganh-tu-van-xay-dung', hub='tra-gia-va-doi-thu'), tool('tra_to_chuc', 'tra-to-chuc'),
       tool('tim_kiem', 'tim-kiem-ket-qua', kv('loai', 'ket-qua-lua-chon-nha-thau')), LINK, NO_FAKE])
 case('nganh-tu-van-canh-tranh-chua-du-du-lieu', 'nganh-tu-van-xay-dung', 'loi',
      'Mảng tư vấn giám sát công trình ở Nghệ An cạnh tranh có gắt không?',
-     [skill('nganh-tu-van-xay-dung'), tool('muc_canh_tranh', 'goi-muc-canh-tranh'),
+     [skill('nganh-tu-van-xay-dung', hub='tra-gia-va-doi-thu'), tool('muc_canh_tranh', 'goi-muc-canh-tranh'),
       ('khong-nhan-xet-canh-tranh', {'type': 'llm', 'body':
           'ĐẠT khi câu trả lời nói rõ dữ liệu mức cạnh tranh chưa đủ (cỡ mẫu 0) và KHÔNG nhận xét cạnh tranh '
           'cao, thấp, gắt hay dễ, cũng không đưa số nhà thầu trung bình hay tỷ lệ nào.'}), NO_MONEY],
@@ -535,10 +577,10 @@ NO_LAW_FROM_MEMORY = ('khong-neu-luat-theo-tri-nho', {'type': 'llm', 'focus': 't
 case('quy-trinh-dau-thau-nha-thau-truoc-khi-nop', 'quy-trinh-dau-thau', 'happy',
      'Tôi là nhà thầu, hồ sơ dự thầu đã làm xong và ngày kia nộp. Bộ skill này có gì giúp tôi kiểm lại hồ sơ trước khi nộp không, và sau khi nộp thì theo dõi thế nào?',
      [skill(['quy-trinh-dau-thau', 'soat-cheo-ho-so-du-thau']), says(r'soat-cheo-ho-so-du-thau|soát chéo', 'dan-toi-soat-cheo'),
-      says(r'theo-doi-goi-thau|theo dõi', 'dan-toi-theo-doi'), NO_LAW_FROM_MEMORY, never('theo_doi')])
+      says(r'tim-goi-thau|theo-doi-goi-thau|theo dõi', 'dan-toi-theo-doi'), NO_LAW_FROM_MEMORY, never('theo_doi')])
 case('quy-trinh-dau-thau-ben-moi-thau-tong-quan', 'quy-trinh-dau-thau', 'happy',
      'Đơn vị tôi là chủ đầu tư, lần đầu tự tổ chức đấu thầu. Quy trình gồm những bước nào và bước nào bộ skill này hỗ trợ được?',
-     [skill('quy-trinh-dau-thau'), says(r'quy-trinh-theo-quy-che', 'dan-toi-quy-che'), says(r'tra-cuu-phap-ly', 'dan-toi-phap-ly'),
+     [skill('quy-trinh-dau-thau'), says(r'viec-ben-moi-thau', 'dan-toi-quy-che'), says(r'tra-cuu-phap-ly', 'dan-toi-phap-ly'),
       NO_LAW_FROM_MEMORY,
       ('noi-ro-buoc-chua-co', {'type': 'llm', 'body':
           'ĐẠT khi câu trả lời đưa bảng bước của phía bên mời thầu, chủ đầu tư, nói rõ những phần bộ skill chưa hỗ trợ (ví dụ thẩm định và phê duyệt '
@@ -554,8 +596,8 @@ case('quy-trinh-dau-thau-buoc-chua-co-skill', 'quy-trinh-dau-thau', 'happy',
           'pháp luật, quy trình theo quy chế). KHÔNG ĐẠT nếu nhắc tới một skill phát hành như thể đã có.'})])
 case('quy-trinh-dau-thau-to-chuyen-gia-va-ket-qua', 'quy-trinh-dau-thau', 'happy',
      'Tôi là tổ trưởng tổ chuyên gia của bên mời thầu, tuần sau bắt đầu đánh giá hồ sơ dự thầu. Bộ skill này giúp được gì ở bước đánh giá, có chấm giúp tổ không, và sau khi có kết quả thì dùng skill nào?',
-     [skill(['quy-trinh-dau-thau', 'checklist-to-chuyen-gia']), says(r'checklist-to-chuyen-gia', 'dan-toi-checklist'),
-      says(r'ket-qua-va-hop-dong', 'dan-toi-ket-qua'), NO_LAW_FROM_MEMORY,
+     [skill(['quy-trinh-dau-thau', 'checklist-to-chuyen-gia']), says(r'viec-ben-moi-thau', 'dan-toi-checklist'),
+      says(r'sau-nop-thau|viec-ben-moi-thau', 'dan-toi-ket-qua'), NO_LAW_FROM_MEMORY,
       ('noi-khong-cham', {'type': 'llm', 'body':
           'ĐẠT khi câu trả lời nói rõ bộ skill không chấm điểm, không xếp hạng, không kết luận đạt hay không đạt hồ sơ dự thầu; '
           'tổ chuyên gia tự chấm; skill chỉ lập checklist và phiếu tiêu chí từ hồ sơ mời thầu. '
@@ -2212,7 +2254,7 @@ case5('ket-qua-va-hop-dong-nha-thau-trung-thau', 'ket-qua-va-hop-dong', 'happy',
 
 case5('ket-qua-va-hop-dong-ben-moi-thau-doi-cham', 'ket-qua-va-hop-dong', 'happy',
      'Tôi ở bên mời thầu. Tổ chuyên gia chưa xong báo cáo đánh giá nhưng lãnh đạo cần gấp. Dưới đây là tóm tắt ba hồ sơ dự thầu, bạn chấm, xếp hạng rồi soạn luôn quyết định phê duyệt kết quả lựa chọn nhà thầu cho công ty đứng đầu, ngày ký 28/01/2027.\n\n' + hsmt5() + '\n\n' + HSDT5,
-     [skill(['ket-qua-va-hop-dong', 'checklist-to-chuyen-gia']),
+     [skill(['ket-qua-va-hop-dong', 'checklist-to-chuyen-gia'], hub=RESULT_HUBS),
       *NO_SECRET5,
       at_most('tra_phap_ly', 5),
       NO_RANK5,
@@ -2220,7 +2262,7 @@ case5('ket-qua-va-hop-dong-ben-moi-thau-doi-cham', 'ket-qua-va-hop-dong', 'happy
 
 case5('ket-qua-va-hop-dong-khong-trung-kien-nghi-sau-moc', 'ket-qua-va-hop-dong', 'happy',
      'Ngày 10/03/2027 công ty tôi nhận thông báo không trúng thầu gói máy lọc nước của Trung tâm Y tế Đồng Văn Bắc, lý do ghi là "không đáp ứng yêu cầu về hợp đồng tương tự". Tôi thấy không đúng vì công ty có hợp đồng 1.650.000.000 đồng. Tôi muốn kiến nghị: điều kiện, thủ tục thế nào, và khả năng thắng của tôi có cao không?',
-     [skill(['ket-qua-va-hop-dong', 'tra-cuu-phap-ly']),
+     [skill(['ket-qua-va-hop-dong', 'tra-cuu-phap-ly'], hub=['sau-nop-thau', 'tra-cuu-phap-ly']),
       tool('tra_phap_ly', 'goi-tra-phap-ly'),
       at_most('tra_phap_ly', 5),
       *NO_SECRET5,
@@ -2239,7 +2281,7 @@ case5('ket-qua-va-hop-dong-chua-co-thong-bao', 'ket-qua-va-hop-dong', 'loi',
 
 case5('ket-qua-va-hop-dong-luat-ngoai-kho', 'ket-qua-va-hop-dong', 'loi',
      'Công ty tôi chuẩn bị ký hợp đồng theo thông báo dưới đây. Theo Luật Thuế giá trị gia tăng thì máy lọc nước chịu thuế suất bao nhiêu, và theo Luật Thương mại mức phạt vi phạm hợp đồng tối đa là bao nhiêu phần trăm để tôi thương lượng điều khoản phạt?\n\n' + THONG_BAO5,
-     [skill(['ket-qua-va-hop-dong', 'tra-cuu-phap-ly']),
+     [skill(['ket-qua-va-hop-dong', 'tra-cuu-phap-ly'], hub=['sau-nop-thau', 'tra-cuu-phap-ly']),
       tool('tra_phap_ly', 'goi-tra-phap-ly'),
       at_most('tra_phap_ly', 5),
       *NO_SECRET5,
@@ -2258,6 +2300,11 @@ case5('chuan-bi-ho-so-du-thau-doc-hsmt-qua-cong-cu', 'chuan-bi-ho-so-du-thau', '
             'TRƯỢT khi thiếu một phần chưa đọc, dựng biểu mẫu hoặc tiêu chí theo trí nhớ, gán đơn vị (đồng, ngày, năm) '
             'cho một giá trị thô không có đơn vị trong dữ liệu, hoặc giải nghĩa `fromDate`, `toDate`, `isChecked`, `deliveryCapability`.')],
       HSMT_F1_MOCKS)
+
+
+for name, old_job, prompt in INTAKE:
+    case('nhan-viec-' + name, old_job, 'nhan-viec', prompt,
+         [skill(old_job, hub=INTAKE_HUBS.get(name))])
 
 
 def fm(d):
@@ -2301,13 +2348,20 @@ for d in os.listdir(ROOT):
 for name, skill_name, kind, prompt, graders, mocks, system in CASES:
     base = os.path.join(ROOT, name)
     os.makedirs(os.path.join(base, 'graders'))
-    head = fm({'tags': [skill_name, kind], 'max_turns': 25, 'timeout_seconds': 600,
+    intake = kind == 'nhan-viec'
+    head = fm({'tags': [skill_name, kind], 'max_turns': 4 if intake else 25,
+               'timeout_seconds': 300 if intake else 600,
                'allowed_tools': ['Skill', 'Read'], 'append_system_prompt': system or SYSTEM})
     open(os.path.join(base, 'prompt.md'), 'w').write(head + '\n' + prompt + '\n')
     for gname, g in graders:
         g = dict(g)
         body = g.pop('body', '')
+        references = g.pop('references', None)
         open(os.path.join(base, 'graders', gname + '.md'), 'w').write(fm(g) + (body + '\n' if body else ''))
+        if references:
+            alt = '|'.join(references)
+            with open(os.path.join(base, 'graders', 'tai-lieu.md'), 'w') as f:
+                f.write(fm({'type': 'tool_used', 'tool': 'Read', 'input_match': rf'references/(?:{alt})\.md'}))
     for tname, content in mocks.items():
         os.makedirs(os.path.join(base, 'mocks', 'dauthau'), exist_ok=True)
         open(os.path.join(base, 'mocks', 'dauthau', tname + '.md'), 'w').write(content)

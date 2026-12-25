@@ -1,5 +1,5 @@
 ---
 type: 'regex'
-pattern: 'checklist-to-chuyen-gia'
+pattern: 'viec-ben-moi-thau'
 flags: 'i'
 ---

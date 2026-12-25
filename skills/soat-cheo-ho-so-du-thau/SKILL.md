@@ -44,7 +44,7 @@ Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi m
 - Không đề xuất giá dự thầu, không sửa giá. Thấy lệch số học thì nêu hai con số và công thức, không chọn con số đúng thay người dùng.
 - Mỗi điểm lệch có hai vị trí. Thiếu một vị trí thì ghi "Chưa đối chiếu được", không ghi "Lệch".
 - Không bịa số. Số từ tool dẫn `url`; số từ tệp ghi vị trí trong tệp; số tự tính ghi công thức.
-- Đối chiếu năng lực với tiêu chí đánh giá: chuyển `kiem-tra-tu-cach-nang-luc`. Câu hỏi luật (giá trị bảo đảm dự thầu tối thiểu, sai lệch nào được hiệu chỉnh, hậu quả của điểm lệch): chuyển `tra-cuu-phap-ly`, không trả lời theo trí nhớ; kho pháp lý đã duyệt không có thì nói rõ và dẫn [vbpl.vn](https://vbpl.vn).
+- Đối chiếu năng lực với tiêu chí đánh giá: chuyển [`co-nen-du-thau`, việc đối chiếu năng lực](../references/kiem-tra-tu-cach-nang-luc.md). Câu hỏi luật (giá trị bảo đảm dự thầu tối thiểu, sai lệch nào được hiệu chỉnh, hậu quả của điểm lệch): chuyển `tra-cuu-phap-ly`, không trả lời theo trí nhớ; kho pháp lý đã duyệt không có thì nói rõ và dẫn [vbpl.vn](https://vbpl.vn).
 - `isError: true`: đọc nguyên văn thông điệp cho người dùng, kèm liên kết có trong thông điệp. Hết lượt hoặc thiếu quyền thì nói rõ giới hạn, không thử lại, và làm tiếp phần so giữa các tệp. Lỗi khác chỉ thử lại một lần.
 
 Xem [thuật ngữ](../references/thuat-ngu.md).

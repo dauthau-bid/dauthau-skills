@@ -1,5 +1,5 @@
 ---
 type: 'regex'
-pattern: 'quy-trinh-theo-quy-che'
+pattern: 'viec-ben-moi-thau'
 flags: 'i'
 ---

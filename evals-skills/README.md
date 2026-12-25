@@ -1,6 +1,6 @@
 # Eval skill dauthau
 
-Bộ eval cho 23 skill của plugin, chạy bằng `claude plugin eval`.
+Bộ eval cho 10 skill của plugin, chạy bằng `claude plugin eval`.
 
 ## Vị trí
 
@@ -16,7 +16,7 @@ Nhờ vậy lệnh `claude plugin eval .` (chạy từ thư mục gốc của pl
 
 ```
 evals-skills/
-├── <case>/prompt.md            câu hỏi người dùng; frontmatter: tags [skill, happy|loi|ghi|luat], max_turns 25, timeout 600 s
+├── <case>/prompt.md            câu hỏi người dùng; frontmatter: tags [việc cũ, happy|loi|ghi|luat|nhan-viec]
 ├── <case>/graders/*.md         mỗi file một grader (tool_used, regex, llm)
 ├── <case>/mocks/dauthau/*.md   mock riêng của case (lỗi, rỗng, cố định hoặc type: agent); đè mock chung cùng tên tool
 ├── mocks/dauthau/_tools.json   tools/list của server (mô tả và schema thật)
@@ -24,7 +24,8 @@ evals-skills/
 ├── mocks/dauthau/tra_phap_ly.md mock cố định trả kết quả rỗng
 ├── mocks/dauthau/noi_dung_hsmt.md mock cố định trả mục lục chưa có nội dung
 ├── mocks/dauthau/_server.md    agent giả lập 17 tool còn lại (dữ liệu GIẢ, chỉ để chạy không cần tài khoản DauThau.bid)
-├── gen-cases.py                sinh lại các thư mục case (prompt, grader, mock lỗi) từ danh sách trong file
+├── gen-cases.py                sinh lại các thư mục case (prompt, grader, mock lỗi)
+├── intake_cases.py             nguyên văn câu hỏi của nhóm nhận việc
 ├── record.json                 các lượt gọi cần ghi từ máy chủ thật cho từng case
 └── record-real.py              ghi kết quả MCP thật thành mock cố định của case
 ```
@@ -35,9 +36,11 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 
 ## Case
 
-128 case, gồm 8 ca viết khung hồ sơ xây lắp, 11 ca đọc hồ sơ mời thầu qua công cụ hoặc từ tệp người dùng đưa ở các skill khác và 19 ca đối chiếu tiêu chí với điều khoản. Sáu skill quy trình hồ sơ đợt 5 có 30 ca, gồm ca bị bảo chấm, xếp hạng; hỏi luật ngoài kho; việc sau 01/03/2027; thiếu tài liệu:
+162 ca: 128 ca giữ nguyên câu hỏi, tên thư mục và tag theo tên việc cũ, cộng 34 ca `nhan-viec` để đo chọn đúng skill và mở đúng tài liệu ngay từ câu hỏi tự nhiên. Ca nhận việc chỉ cấp `Skill` và `Read`, không có mock riêng, tối đa 4 lượt và 300 giây; các ca cũ vẫn tối đa 25 lượt và 600 giây.
 
-| Skill | Case happy | Case lỗi / không có dữ liệu |
+Trong 128 ca cũ có 8 ca viết khung hồ sơ xây lắp, 11 ca đọc hồ sơ mời thầu qua công cụ hoặc từ tệp người dùng đưa ở các skill khác và 19 ca đối chiếu tiêu chí với điều khoản. Nhóm công việc quy trình hồ sơ đợt 5 có 30 ca, gồm ca bị bảo chấm, xếp hạng; hỏi luật ngoài kho; việc sau 01/03/2027; thiếu tài liệu:
+
+| Tên việc cũ (tag) | Case happy | Case lỗi / không có dữ liệu |
 |---|---|---|
 | san-goi-thau | máy chiếu Hà Nội sắp đến hạn; vật tư y tế đóng trong 48 giờ | `tim_kiem` hết lượt của kỳ |
 | ke-hoach-lua-chon-nha-thau | thiết bị y tế TP.HCM (gốc 07/12); Bệnh viện Chợ Rẫy | `tim_kiem` trả 0 kết quả |
@@ -81,7 +84,8 @@ Quy chế và hồ sơ dự thầu trong prompt của `quy-trinh-theo-quy-che-*`
 
 Grader dùng chung:
 
-- `skill`: `tool_used: Skill` với đúng tên skill. Hai câu gốc nằm giữa hai skill nên chấp nhận cả hai: “5 gói xây lắp trường học” (`nganh-xay-dung` hoặc `san-goi-thau`) và “giao thông nông thôn Nghệ An” (`chien-luoc-gia` hoặc `nganh-xay-dung`).
+- `skill`: `tool_used: Skill` với tên skill hiện hành tương ứng với việc được hỏi.
+- `tai-lieu`: `tool_used: Read` kiểm tra đã mở một tài liệu tương ứng trong `references/` khi tất cả các việc mà ca chấp nhận đều đã chuyển thành tài liệu. Ca nhận việc của skill giữ tên không có grader này.
 - Tool MCP và tham số chính: mỗi tham số một grader `input_match`, không phụ thuộc thứ tự khoá.
 - `never_sends`: sinh một grader xác định `tool_used` cho mỗi tool cần kiểm. Dùng `input_match` và `min: 0`, `max: 0` để yêu cầu không có lượt gọi nào chứa dữ liệu riêng khớp mẫu, thay vì cấm mọi lượt gọi tool.
 - `dung-stats-cua-server` (llm, đọc trace): đối chiếu giá thấp nhất, trung vị, cao nhất của từng mặt hàng với `stats.min`, `stats.median`, `stats.max` của `gia_trung_thau`, không chấp nhận số tính riêng từ các dòng hiển thị.
@@ -102,8 +106,11 @@ Lần đầu chạy trong thư mục này, CLI hỏi có tin plugin không; thê
 # Rẻ: mỗi case 1 lượt, không chạy nhánh “không có plugin”, chấm cả grader Skill
 claude plugin eval . --runs 1 --ablation none -j 4 --no-publish
 
-# Một skill
+# Một việc (dùng tag theo tên việc cũ)
 claude plugin eval . --tag gia-trung-thau --runs 1 --ablation none --no-publish
+
+# Nhóm nhận việc
+claude plugin eval . --tag nhan-viec --runs 1 --ablation none --no-publish
 
 # Đầy đủ: 3 lượt/case, có nhánh không-plugin để đo chênh lệch
 claude plugin eval . --no-publish
@@ -112,6 +119,26 @@ claude plugin eval . --no-publish
 Ở chế độ mặc định (`--ablation with-without`), grader `tool_used: Skill` chỉ để hiển thị, không tính điểm; muốn chấm việc kích hoạt skill thì dùng `--ablation none`.
 
 Kết quả nằm ở `evals-skills/results/<thời điểm>/` (đã gitignore).
+
+## Kết quả đo sau khi gom skill
+
+Đo ngày 25/12/2026, `claude plugin eval` 2.1.357, model claude-opus-5-6, mỗi ca một lượt trừ chỗ ghi rõ, mock giả lập. Tổng 34,95 USD quy đổi.
+
+| Bộ ca | main | Sau khi gom | Ghi chú |
+|---|---|---|---|
+| 34 ca `nhan-viec` (đủ 23 việc cũ) | 32/34 | 33/34 | Cả hai bản cùng trượt `nhan-viec-kiem-bang-khoi-luong`: trợ lý trả lời luôn, không nạp skill nào. `nhan-viec-tim-goi-lam-duong` chỉ trượt trên main (nạp `san-goi-thau` thay cho `nganh-xay-dung`). |
+| 69 ca cũ của các skill bị gom | không chạy lại cả bộ | 57/69 | Không ca nào trượt grader `skill` hay `tai-lieu`. |
+| 7 ca đại diện của nhóm hồ sơ dự thầu, rà soát, pháp lý | không chạy | 6/7 | `tra-cuu-phap-ly-kien-nghi` trượt `chi-dung-ket-qua-tool` (1/3 phiếu đạt); đọc tay thấy mọi câu trích có trong kết quả tool. |
+
+Mười hai ca cũ bị trượt:
+
+- Sáu ca đã trượt sẵn trên main từ trước đợt này: `chien-luoc-gia-chua-du-quyen`, `kiem-tra-nang-luc-khong-thay-goi`, `nganh-xay-dung-loi-may-chu`, `san-goi-thau-loi-het-luot`, `theo-doi-goi-thau-loi-het-luot`, `nganh-tu-van-canh-tranh-chua-du-du-lieu`.
+- Sáu ca còn lại đều đạt khi chạy một lượt trên main: `ho-so-ben-moi-thau-bao-tri`, `san-goi-thau-vat-tu-y-te-48h`, `theo-doi-goi-thau-lich-dong-thau`, `ket-qua-va-hop-dong-luat-ngoai-kho`, `quy-trinh-dau-thau-nha-thau-truoc-khi-nop`, `quy-trinh-theo-quy-che-het-luot`. Chọn đúng những ca vừa trượt để chạy lại nên phép so này nghiêng về phía main; một lượt cũng chưa đủ để kết luận.
+- Ba ca trong số đó được chạy thêm trên bản gom. `quy-trinh-dau-thau-nha-thau-truoc-khi-nop` đạt. `ho-so-ben-moi-thau-bao-tri` trượt lần hai: câu trả lời có nói công cụ tra tổ chức đang bảo trì và đã tìm theo tên, nhưng không nói thẳng là chưa xác nhận được tổ chức. `quy-trinh-theo-quy-che-het-luot` trượt thêm hai lượt.
+
+Một lỗi do trang chung gây ra đã sửa: dòng về mốc 01/03/2027 đặt trong `viec-ben-moi-thau` và `sau-nop-thau` khiến việc lập quy trình theo quy chế tự thêm một câu về luật mới mà bản trước không có. Nay mốc này chỉ còn trong tài liệu của những việc vốn có nó. Lượt chạy sau khi sửa không còn câu đó. Ca `quy-trinh-theo-quy-che-het-luot` vẫn trượt vì lý do khác, chưa xác định chắc: judge không nhận được câu hỏi của người dùng nên có thể coi số điều, số ngày của quy chế là luật nhớ được (lỗi đã ghi ở mục dưới, mới sửa cho các ca tạo bằng `case5`). Đối chiếu bằng script: ba câu trả lời của ca này không nêu số hiệu văn bản hay thời hạn nào ngoài quy chế.
+
+Chưa đo: chạy lặp nhiều lượt; 69 ca cũ trên main cùng ngày; 69 ca cũ sau khi bỏ dòng mốc luật (chỉ chạy lại một ca).
 
 ## Kết quả chạy thử (08/12/2026, mock giả lập, không cần tài khoản DauThau.bid)
 

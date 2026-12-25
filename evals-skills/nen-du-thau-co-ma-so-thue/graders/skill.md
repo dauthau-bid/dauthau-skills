@@ -1,5 +1,5 @@
 ---
 type: 'tool_used'
 tool: 'Skill'
-input_match: '"skill"\s*:\s*"(?:dauthau:)?(?:nen-du-thau)"'
+input_match: '"skill"\s*:\s*"(?:dauthau:)?(?:co-nen-du-thau)"'
 ---

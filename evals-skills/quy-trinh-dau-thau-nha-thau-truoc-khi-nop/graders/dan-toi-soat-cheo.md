@@ -1,5 +1,5 @@
 ---
 type: 'regex'
-pattern: 'soat-cheo-ho-so-du-thau|soát chéo'
+pattern: 'lam-ho-so-du-thau|soát chéo'
 flags: 'i'
 ---

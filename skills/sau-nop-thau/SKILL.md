@@ -1,6 +1,6 @@
 ---
 name: sau-nop-thau
-description: Dùng khi gói thầu đã qua bước nộp hồ sơ, gồm nhà thầu nhận yêu cầu làm rõ hồ sơ dự thầu, được mời đối chiếu tài liệu hoặc thương thảo hợp đồng, vừa nhận thông báo trúng hay trượt thầu và cần biết việc phải làm; hoặc chủ đầu tư, bên mời thầu cần checklist thương thảo, trình duyệt, công khai kết quả, hoàn thiện và ký hợp đồng. Không dùng để soát hồ sơ dự thầu trước khi nộp (soat-cheo-ho-so-du-thau).
+description: Dùng khi gói thầu đã qua bước nộp hồ sơ, gồm nhà thầu nhận yêu cầu làm rõ hồ sơ dự thầu, được mời đối chiếu tài liệu hoặc thương thảo hợp đồng, vừa nhận thông báo trúng hay trượt thầu và cần biết việc phải làm; hoặc chủ đầu tư, bên mời thầu cần checklist thương thảo, trình duyệt, công khai kết quả, hoàn thiện và ký hợp đồng. Không dùng để soát hồ sơ dự thầu trước khi nộp (lam-ho-so-du-thau).
 ---
 
 # Sau khi nộp thầu: làm rõ, thương thảo, kết quả, hợp đồng

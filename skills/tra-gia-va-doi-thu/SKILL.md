@@ -9,7 +9,7 @@ Skill này gồm nhiều việc. Chọn một dòng khớp nhất trong bảng, 
 
 | Người dùng cần | Đọc |
 |---|---|
-| Giá trúng thầu, đơn giá của một mặt hàng | [gia-trung-thau.md](../references/gia-trung-thau.md) |
+| Giá trúng thầu, đơn giá của một mặt hàng, mẫu đơn giá | [gia-trung-thau.md](../references/gia-trung-thau.md) |
 | Mức giảm giá, mức cạnh tranh, đối thủ hay dự, theo mã gói hoặc theo bên mời thầu | [chien-luoc-gia.md](../references/chien-luoc-gia.md) |
 | Một bên mời thầu thường mua gì, ai hay trúng ở đó, giá trúng so với giá gói | [ho-so-ben-moi-thau.md](../references/ho-so-ben-moi-thau.md) |
 | Gói xây lắp: lý do nhà thầu bị loại | [nganh-xay-dung.md](../references/nganh-xay-dung.md), Việc 4 |

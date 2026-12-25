@@ -34,4 +34,30 @@ INTAKE = [
  ('du-an-can-thue-thiet-ke', 'nganh-tu-van-xay-dung', 'Công ty tôi làm tư vấn thiết kế, sắp tới ở Bắc Ninh có công trình nào cần thuê thiết kế không?'),
  ('xem-ke-hoach-don-vi-khac', 'ke-hoach-lua-chon-nha-thau', 'Tôi ở phòng vật tư bệnh viện, muốn xem các bệnh viện khác đã đăng kế hoạch mua máy siêu âm thế nào để tham khảo.'),
  ('phong-mua-sam-hoi-gia', 'gia-trung-thau', 'Tôi ở phòng mua sắm của trường, cho hỏi giá trúng thầu máy chiếu 6 tháng gần đây.'),
+    ('xay-lap-yeu-cau-nop-gi', 'viet-ho-so-du-thau',
+     'Gói xây trạm y tế xã, bên mình đang soạn hồ sơ dự thầu. Lập giúp bảng mỗi yêu cầu thì phải nộp loại tài liệu gì, ai làm.\n\n'
+     'Hồ sơ mời thầu, phần kỹ thuật, ghi: 1. Thuyết minh biện pháp thi công phần móng và phần thân. 2. Bản vẽ mặt bằng tổ chức thi công. '
+     '3. Bảng tiến độ, không quá 150 ngày. 4. Cam kết bảo hành 12 tháng bằng văn bản riêng.'),
+    ('xay-lap-so-bang-dang-soan', 'viet-ho-so-du-thau',
+     'Mình đang soạn hồ sơ dự thầu gói làm đường, nhờ so bảng tiến độ với bảng thiết bị xem có chỗ nào không khớp.\n\n'
+     '[Tiến độ] T-01 Nền đường: ngày 46 đến ngày 85, dùng máy lu. T-02 Mặt đường: ngày 86 đến ngày 120, dùng máy rải.\n'
+     '[Thiết bị] Máy lu: có mặt ngày 46 đến ngày 70. Máy rải: có mặt ngày 86 đến ngày 120.'),
+    ('xay-lap-kiem-truoc-khi-nop', 'soat-cheo-ho-so-du-thau',
+     'Chiều nay công ty mình nộp thầu gói xây trường học, kiểm lại giúp cả bộ hồ sơ xem có số nào lệch nhau không.\n\n'
+     '[Đơn dự thầu] Giá 8.450.000.000 đồng, thi công 150 ngày, hiệu lực 90 ngày.\n[Bảng giá] Tổng cộng 8.540.000.000 đồng.\n'
+     '[Bảng tiến độ] Hoàn thành ngày thứ 165.\n[Bảo lãnh] Hiệu lực 120 ngày, bên thụ hưởng: Ban quản lý dự án xã Sông Trà.'),
+    ('xay-lap-nho-viet-bien-phap', 'viet-ho-so-du-thau',
+     'Viết giúp phần biện pháp thi công móng cho gói xây nhà văn hoá xã. Hồ sơ mời thầu đòi thuyết minh biện pháp phần móng, phần thân và phần hoàn thiện.'),
+    ('soan-hai-thu-cam-ket', 'viet-ho-so-du-thau',
+     'Hồ sơ mời thầu gói mua bàn ghế đòi nộp thư cam kết bảo hành 24 tháng và thư cam kết giao hàng trong 30 ngày. Công ty tôi đồng ý cả hai, soạn giúp hai thư đó.'),
+    ('ai-lam-gi-cho-kip', 'chuan-bi-ho-so-du-thau',
+     'Gói mua máy lọc nước đóng thầu 9h ngày 15/01/2027. Hồ sơ mời thầu đòi bảo lãnh dự thầu 50 triệu đồng, thuyết minh kỹ thuật, catalogue, báo cáo tài chính 2 năm. '
+     'Bên mình có chị Lan kế toán, anh Tuấn kỹ thuật. Ai làm gì, xong ngày nào cho kịp nộp?'),
+    ('tim-cho-choi-truoc-khi-lam', 'ra-soat-ho-so-moi-thau',
+     'Công ty tôi sẽ dự gói này. Trước khi bắt tay làm hồ sơ, xem giúp hồ sơ mời thầu có chỗ nào mâu thuẫn hay thiếu để còn hỏi lại họ.\n\n'
+     'Chương III: bảo hành từ 12 tháng. Chương V: bảo hành từ 24 tháng. Mục 5 dẫn tới Phụ lục B, trong tệp không có Phụ lục B.'),
+    ('nop-roi-bi-hoi-lech-ngay', 'sau-mo-thau',
+     'Hồ sơ dự thầu bên mình nộp hôm qua rồi. Nay bên mời thầu gửi văn bản hỏi vì sao đơn dự thầu ghi hiệu lực 90 ngày mà thuyết minh ghi 60 ngày. Soạn giúp thư trả lời.'),
+    ('lam-ho-so-noi-chung', 'chuan-bi-ho-so-du-thau',
+     'Làm hồ sơ dự thầu gói IB2600765432 giúp công ty tôi.'),
 ]

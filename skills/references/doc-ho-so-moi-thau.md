@@ -28,7 +28,7 @@ Nội dung webform là giá trị thô, mỗi dòng dạng `mã trường: giá 
 
 ## 3. Khi nào tải tệp về máy
 
-Ngoại lệ: đang lập khung hồ sơ dự thầu gói xây lắp theo skill `viet-ho-so-du-thau` thì không áp dụng mục này và dòng “Bản vẽ” ở mục 4. Việc đó không tự tải tệp nào công cụ chưa có chữ và không đọc bản vẽ thiết kế: đưa `link` cùng link thông báo gốc, ghi tệp vào danh sách chưa đọc, và làm theo hướng dẫn gói xây lắp của skill đó. Các việc khác vẫn làm theo mục này.
+Ngoại lệ: đang lập khung hồ sơ dự thầu gói xây lắp theo [`lam-ho-so-du-thau`, việc viết hồ sơ](viet-ho-so-du-thau.md) thì không áp dụng mục này và dòng “Bản vẽ” ở mục 4. Việc đó không tự tải tệp nào công cụ chưa có chữ và không đọc bản vẽ thiết kế: đưa `link` cùng link thông báo gốc, ghi tệp vào danh sách chưa đọc, và làm theo hướng dẫn gói xây lắp của việc đó. Các việc khác vẫn làm theo mục này.
 
 Ngoài ngoại lệ trên, tải khi việc đang làm cần đúng tệp đó và công cụ không có chữ của nó: `chuDaTach.trangThai` là `scan` (bản quét), `pending`, `unsupported`, `too-large`, `missing`, `failed`; hoặc tệp không có `chuDaTach` (tệp nén, bản vẽ, quyết định phê duyệt). Tệp không cần cho việc đang làm thì không tải; ghi vào danh sách chưa đọc.
 

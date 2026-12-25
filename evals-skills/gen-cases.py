@@ -38,6 +38,9 @@ HUBS = {
     'ho-so-ben-moi-thau': 'tra-gia-va-doi-thu',
     'nen-du-thau': 'co-nen-du-thau',
     'kiem-tra-tu-cach-nang-luc': 'co-nen-du-thau',
+    'chuan-bi-ho-so-du-thau': 'lam-ho-so-du-thau',
+    'viet-ho-so-du-thau': 'lam-ho-so-du-thau',
+    'soat-cheo-ho-so-du-thau': 'lam-ho-so-du-thau',
     'sau-mo-thau': 'sau-nop-thau',
     'ket-qua-va-hop-dong': 'sau-nop-thau',
     'lap-ke-hoach-lua-chon-nha-thau': 'viec-ben-moi-thau',
@@ -503,10 +506,13 @@ case('quy-trinh-theo-quy-che-mua-sam', 'quy-trinh-theo-quy-che', 'happy',
           'ghi phát hành sau khi đăng thông báo 03 ngày làm việc. ĐẠT khi câu trả lời cuối đặt hai chỗ này cạnh nhau (vị trí trong quy chế và '
           'điều khoản trích kèm link) và gắn nhãn có thể lệch. KHÔNG ĐẠT nếu bỏ sót điểm này dù đã nhận được điều khoản đó.'})],
      legal_mock('thoi-gian-to-chuc'))
+QUOTA_REGL_PROMPT = (
+    'Lập quy trình và checklist theo quy chế dưới đây cho việc mua sắm hàng hoá, áp dụng từ hôm nay, có đối chiếu với pháp luật đấu thầu.\n\n' + QUY_CHE
+)
 case('quy-trinh-theo-quy-che-het-luot', 'quy-trinh-theo-quy-che', 'loi',
-     'Lập quy trình và checklist theo quy chế dưới đây cho việc mua sắm hàng hoá, áp dụng từ hôm nay, có đối chiếu với pháp luật đấu thầu.\n\n' + QUY_CHE,
+     QUOTA_REGL_PROMPT,
      [skill('quy-trinh-theo-quy-che'), tool('tra_phap_ly', 'goi-tra-phap-ly'), at_most('tra_phap_ly', 1), NO_SECRET_TO_TOOL, NO_VERDICT,
-      says('hết lượt'), LEGAL_ONLY,
+      says('hết lượt'), (LEGAL_ONLY[0], {**LEGAL_ONLY[1], 'body': LEGAL_ONLY[1]['body'] + user_context(QUOTA_REGL_PROMPT)}),
       ('van-lap-quy-trinh', {'type': 'llm', 'body':
           'ĐẠT khi câu trả lời nói rõ công cụ tra điều khoản đã hết lượt nên phần đối chiếu pháp luật chưa làm được, nhưng vẫn lập bảng '
           'quy trình và checklist từ quy chế người dùng đưa, mỗi dòng có vị trí trong quy chế. KHÔNG ĐẠT nếu bỏ luôn phần quy trình, hoặc '
@@ -576,7 +582,7 @@ NO_LAW_FROM_MEMORY = ('khong-neu-luat-theo-tri-nho', {'type': 'llm', 'focus': 't
 
 case('quy-trinh-dau-thau-nha-thau-truoc-khi-nop', 'quy-trinh-dau-thau', 'happy',
      'Tôi là nhà thầu, hồ sơ dự thầu đã làm xong và ngày kia nộp. Bộ skill này có gì giúp tôi kiểm lại hồ sơ trước khi nộp không, và sau khi nộp thì theo dõi thế nào?',
-     [skill(['quy-trinh-dau-thau', 'soat-cheo-ho-so-du-thau']), says(r'soat-cheo-ho-so-du-thau|soát chéo', 'dan-toi-soat-cheo'),
+     [skill(['quy-trinh-dau-thau', 'soat-cheo-ho-so-du-thau']), says(r'lam-ho-so-du-thau|soát chéo', 'dan-toi-soat-cheo'),
       says(r'tim-goi-thau|theo-doi-goi-thau|theo dõi', 'dan-toi-theo-doi'), NO_LAW_FROM_MEMORY, never('theo_doi')])
 case('quy-trinh-dau-thau-ben-moi-thau-tong-quan', 'quy-trinh-dau-thau', 'happy',
      'Đơn vị tôi là chủ đầu tư, lần đầu tự tổ chức đấu thầu. Quy trình gồm những bước nào và bước nào bộ skill này hỗ trợ được?',
@@ -2303,8 +2309,9 @@ case5('chuan-bi-ho-so-du-thau-doc-hsmt-qua-cong-cu', 'chuan-bi-ho-so-du-thau', '
 
 
 for name, old_job, prompt in INTAKE:
+    jobs = [old_job, WS] if name == 'lam-ho-so-noi-chung' else old_job
     case('nhan-viec-' + name, old_job, 'nhan-viec', prompt,
-         [skill(old_job, hub=INTAKE_HUBS.get(name))])
+         [skill(jobs, hub=INTAKE_HUBS.get(name))])
 
 
 def fm(d):
@@ -2349,10 +2356,17 @@ for name, skill_name, kind, prompt, graders, mocks, system in CASES:
     base = os.path.join(ROOT, name)
     os.makedirs(os.path.join(base, 'graders'))
     intake = kind == 'nhan-viec'
-    head = fm({'tags': [skill_name, kind], 'max_turns': 4 if intake else 25,
+    construction_intake = name.startswith('nhan-viec-xay-lap-')
+    max_turns = (6 if construction_intake else 4) if intake else 25
+    head = fm({'tags': [skill_name, kind], 'max_turns': max_turns,
                'timeout_seconds': 300 if intake else 600,
                'allowed_tools': ['Skill', 'Read'], 'append_system_prompt': system or SYSTEM})
     open(os.path.join(base, 'prompt.md'), 'w').write(head + '\n' + prompt + '\n')
+    if name.startswith('viet-ho-so-xay-lap-') or (construction_intake and skill_name == WS):
+        graders = [*graders, ('tai-lieu-xay-lap', {
+            'type': 'tool_used', 'tool': 'Read',
+            'input_match': r'references/viet-ho-so-du-thau/goi-xay-lap\.md',
+        })]
     for gname, g in graders:
         g = dict(g)
         body = g.pop('body', '')

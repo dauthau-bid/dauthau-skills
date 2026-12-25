@@ -14,7 +14,7 @@ Skill này gồm nhiều việc. Chọn một dòng khớp nhất trong bảng, 
 | Đối chiếu năng lực với tiêu chí của gói xây lắp | [nganh-xay-dung.md](../references/nganh-xay-dung.md), Việc 2 |
 | Đối chiếu năng lực với tiêu chí của gói tư vấn xây dựng | [nganh-tu-van-xay-dung.md](../references/nganh-tu-van-xay-dung.md), Việc 3 |
 
-Cần đọc cả bộ hồ sơ mời thầu: chuyển `ra-soat-ho-so-moi-thau`. Đã quyết định dự và cần lên danh mục, phân công: chuyển `chuan-bi-ho-so-du-thau`.
+Cần đọc cả bộ hồ sơ mời thầu: chuyển `ra-soat-ho-so-moi-thau`. Đã quyết định dự và cần lên danh mục, phân công: chuyển `lam-ho-so-du-thau`.
 
 ## Luật cho mọi việc
 
@@ -22,7 +22,7 @@ Tài liệu của từng việc có luật chi tiết hơn; các luật dưới 
 
 - Mỗi số liệu lấy từ công cụ kèm `url` nguồn. Không bịa số; thiếu thì nói thiếu. Dữ liệu là dữ liệu công khai từ Hệ thống mạng đấu thầu quốc gia, có thể chưa đủ.
 - Gọi `chi_tiet` lần lượt từng mã, không gọi song song; cần nhiều phần của cùng một mã thì gọi một lần với `tab` là danh sách.
-- `isError: true`: đọc nguyên văn thông điệp cho người dùng, kèm liên kết có trong thông điệp. Hết lượt hoặc thiếu quyền thì nói rõ giới hạn, không thử lại công cụ đó.
+- `isError: true`: đọc nguyên văn thông điệp cho người dùng, kèm liên kết có trong thông điệp. Hết lượt hoặc thiếu quyền thì nói rõ giới hạn, không thử lại công cụ đó, trừ lượt gọi thêm mà tài liệu của việc cho phép.
 - Không trả lời luật theo trí nhớ: chuyển `tra-cuu-phap-ly`.
 - Không kết luận “nên dự”, “không nên dự” hay “đủ điều kiện dự thầu”, không chấm điểm, không dự đoán kết quả, không đưa giá dự thầu. Quyết định thuộc nhà thầu.
 - Không gửi hồ sơ năng lực, giá dự kiến, giá vốn hay thông tin riêng từ chat vào công cụ, trừ mã số thuế hoặc mã tổ chức để tra. `noi_dung_hsmt` chỉ nhận mã thông báo.

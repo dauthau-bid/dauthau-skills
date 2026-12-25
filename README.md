@@ -9,31 +9,28 @@ Bộ **skill đấu thầu** (Claude skill) giúp Claude tra cứu và phân tí
 - [Yêu cầu](#yêu-cầu)
 - [Cài cho Claude Code](#cài-cho-claude-code)
 - [Dùng với Claude.ai và Claude Desktop](#dùng-với-claudeai-và-claude-desktop)
-- [Đổi từ bản trước 0.8](#đổi-từ-bản-trước-08)
+- [Tên cũ và skill dùng thay](#tên-cũ-và-skill-dùng-thay)
 - [Kết nối MCP DauThau.bid](#kết-nối-mcp-dauthaubid)
 - [Đọc hồ sơ mời thầu](#đọc-hồ-sơ-mời-thầu)
 - [Ví dụ câu hỏi](#ví-dụ-câu-hỏi)
 - [Câu hỏi thường gặp](#câu-hỏi-thường-gặp)
-- [Bộ eval](#bộ-eval)
 - [Giấy phép](#giấy-phép)
 - [English summary](#english-summary)
 
 ## Bộ skill gồm những gì
 
-Mười skill, mỗi skill nhóm các việc đấu thầu mà Claude tự chọn theo câu hỏi:
+Tám skill giúp Claude làm từng việc đấu thầu. Bạn cứ hỏi bằng lời thường, Claude tự chọn skill phù hợp.
 
-| Skill | Dùng khi |
-|---|---|
-| [`tim-goi-thau`](skills/tim-goi-thau/SKILL.md) | Tìm thông báo đang mở hoặc sắp đóng thầu theo mặt hàng, ngành, tỉnh, kể cả gói xây lắp và tư vấn xây dựng; xem kế hoạch lựa chọn nhà thầu đã đăng; thêm hoặc bỏ theo dõi, xem thay đổi và lên lịch. |
-| [`tra-gia-va-doi-thu`](skills/tra-gia-va-doi-thu/SKILL.md) | Tra giá trúng, đơn giá theo kỳ và khu vực; xem tỷ lệ giảm giá, mức cạnh tranh, lý do bị loại ở gói xây lắp và bên mời thầu thường mua gì, chọn ai. |
-| [`co-nen-du-thau`](skills/co-nen-du-thau/SKILL.md) | Xem mục lục HSMT, hạn nộp và dữ kiện cạnh tranh để nhà thầu tự quyết định có dự hay không. Đọc tiêu chuẩn HSMT qua `noi_dung_hsmt` khi cần và đối chiếu hồ sơ năng lực, kể cả với gói xây lắp và tư vấn xây dựng. |
-| [`ra-soat-ho-so-moi-thau`](skills/ra-soat-ho-so-moi-thau/SKILL.md) | Nhà thầu: đọc hồ sơ mời thầu (HSMT) qua `noi_dung_hsmt` khi cần, lập bảng yêu cầu, việc cần làm và câu hỏi làm rõ. Bên mời thầu: soát bản nháp để tìm mâu thuẫn và tham chiếu thiếu. Cả hai vai: đặt từng tiêu chí cạnh điều khoản trong kho pháp lý đã duyệt, có danh sách phần chưa đối chiếu được. Có danh sách bảy dấu hiệu cần xem lại. Với gói xây lắp: kiểm bảng khối lượng, dự toán hoặc bóc khối lượng từ bản vẽ. |
-| [`chuan-bi-ho-so-du-thau`](skills/chuan-bi-ho-so-du-thau/SKILL.md) | Lập danh mục tài liệu, biểu mẫu, phân công, hạn nội bộ và việc cần làm cho bảo đảm dự thầu theo HSMT. Đọc HSMT qua `noi_dung_hsmt` khi cần. |
-| [`viet-ho-so-du-thau`](skills/viet-ho-so-du-thau/SKILL.md) | Viết nháp hồ sơ dự thầu gói hàng hoá hoặc tư vấn từ HSMT (đọc qua `noi_dung_hsmt` khi cần) và tài liệu công ty bạn đưa. Có bảng yêu cầu, ghép bằng chứng, dàn ý, bản nháp đánh dấu chỗ thiếu và bảng độ phủ. Với gói xây lắp, lập khung hồ sơ (bảng yêu cầu, dàn ý, bảng vật tư, dự thảo cam kết, soát chéo các bảng). Hiện skill chưa viết thuyết minh biện pháp thi công. |
-| [`soat-cheo-ho-so-du-thau`](skills/soat-cheo-ho-so-du-thau/SKILL.md) | Tìm chỗ lệch giữa các tệp dự thầu và với HSMT (đọc qua `noi_dung_hsmt` khi cần). Mỗi điểm lệch ghi hai vị trí. |
-| [`sau-nop-thau`](skills/sau-nop-thau/SKILL.md) | Sau mở thầu: dự thảo trả lời làm rõ hồ sơ dự thầu, chuẩn bị đối chiếu tài liệu và thương thảo. Khi có kết quả: checklist việc cần làm cho cả hai phía, kể cả khi nhận thông báo không trúng thầu, và đối chiếu dự thảo hợp đồng. |
-| [`viec-ben-moi-thau`](skills/viec-ben-moi-thau/SKILL.md) | Lập quy trình theo quy chế, căn cứ giá gói mua sắm hàng hoá và kế hoạch lựa chọn nhà thầu; soạn HSMT trên mẫu của đơn vị và dự thảo trả lời làm rõ; lập checklist để tổ chuyên gia tự chấm; chuẩn bị thương thảo, trình duyệt, công khai kết quả và đối chiếu dự thảo hợp đồng. |
-| [`tra-cuu-phap-ly`](skills/tra-cuu-phap-ly/SKILL.md) | Hỏi quy định pháp luật về đấu thầu: trích nguyên văn điều khoản từ kho văn bản đã duyệt kèm link, theo ngày áp dụng; kho chưa có thì nói chưa có. Nếu chưa biết đang ở bước nào hoặc nên dùng skill nào, xác định vai và bước để dẫn sang skill phù hợp. |
+| Skill | Giúp việc gì | Hỏi thử |
+|---|---|---|
+| [`tim-goi-thau`](skills/tim-goi-thau/SKILL.md) | Tìm thông báo đang mở hoặc sắp đóng thầu theo mặt hàng, ngành, tỉnh, kể cả gói xây lắp và tư vấn xây dựng. Xem kế hoạch lựa chọn nhà thầu đã đăng. Thêm hoặc bỏ theo dõi, xem thay đổi và lên lịch. | Tuần này ở Hà Nội có gói mua máy in nào còn hạn nộp không? |
+| [`tra-gia-va-doi-thu`](skills/tra-gia-va-doi-thu/SKILL.md) | Tra giá trúng và đơn giá theo thời gian, khu vực. Xem tỷ lệ giảm giá, mức cạnh tranh, lý do bị loại ở gói xây lắp và bên mời thầu thường mua gì, chọn ai. | Máy in laser A4 dạo này các nơi trúng thầu bao nhiêu tiền một cái? |
+| [`co-nen-du-thau`](skills/co-nen-du-thau/SKILL.md) | Xem mục lục hồ sơ mời thầu, hạn nộp và dữ kiện cạnh tranh để bạn tự quyết định có dự hay không. Khi cần, đọc tiêu chuẩn trong hồ sơ mời thầu qua `noi_dung_hsmt` và đối chiếu với hồ sơ năng lực, kể cả gói xây lắp và tư vấn xây dựng. | Công ty tôi đang phân vân có dự gói này không, cho xem các dữ kiện để tự quyết. |
+| [`ra-soat-ho-so-moi-thau`](skills/ra-soat-ho-so-moi-thau/SKILL.md) | Nhà thầu: đọc hồ sơ mời thầu (HSMT) qua `noi_dung_hsmt` khi cần, lập bảng yêu cầu, việc cần làm và câu hỏi làm rõ. Bên mời thầu: soát bản nháp để tìm chỗ mâu thuẫn hoặc dẫn chiếu thiếu. Cả hai phía: đặt từng tiêu chí cạnh điều khoản trong kho pháp lý đã duyệt và liệt kê phần chưa đối chiếu được. Soát bảy dấu hiệu cần xem lại. Với gói xây lắp: kiểm bảng khối lượng, dự toán hoặc bóc khối lượng từ bản vẽ. | Đọc giúp hồ sơ mời thầu này, có chỗ nào cần hỏi lại bên mời thầu không? |
+| [`lam-ho-so-du-thau`](skills/lam-ho-so-du-thau/SKILL.md) | Lập danh mục giấy tờ, biểu mẫu, phân công, hạn nội bộ và việc cần làm cho bảo đảm dự thầu. Với gói hàng hoá hoặc tư vấn, dùng tài liệu bạn đưa để lập bảng yêu cầu, ghép bằng chứng, lên dàn ý, viết nháp có đánh dấu chỗ thiếu và lập bảng chỉ ra yêu cầu nào đã có nội dung trong bản nháp. Với gói xây lắp, lập khung hồ sơ: bảng yêu cầu, dàn ý, bảng vật tư, dự thảo cam kết và soát chéo các bảng; chưa viết thuyết minh biện pháp thi công. Trước khi nộp, tìm chỗ lệch giữa các tệp dự thầu và với hồ sơ mời thầu, ghi hai vị trí cho mỗi điểm lệch. Cả ba việc đều đọc hồ sơ mời thầu qua `noi_dung_hsmt` khi cần. | Mai nộp thầu rồi, kiểm giúp đơn dự thầu, bảng giá và bảo lãnh có số nào lệch nhau không? |
+| [`sau-nop-thau`](skills/sau-nop-thau/SKILL.md) | Sau mở thầu, dự thảo trả lời làm rõ và chuẩn bị đối chiếu tài liệu, thương thảo. Khi có kết quả, liệt kê việc cần làm cho cả hai phía, kể cả khi nhận thông báo không trúng thầu, và đối chiếu dự thảo hợp đồng. | Bên mời thầu gửi văn bản yêu cầu làm rõ hồ sơ, soạn giúp thư trả lời. |
+| [`viec-ben-moi-thau`](skills/viec-ben-moi-thau/SKILL.md) | Lập quy trình theo quy chế, căn cứ giá gói mua sắm hàng hoá và kế hoạch lựa chọn nhà thầu. Soạn hồ sơ mời thầu trên mẫu của đơn vị và dự thảo trả lời làm rõ. Lập danh sách kiểm tra để tổ chuyên gia tự chấm. Chuẩn bị thương thảo, trình duyệt, công khai kết quả và đối chiếu dự thảo hợp đồng. | Trường tôi vừa được duyệt dự toán mua máy tính, giúp tôi lập kế hoạch lựa chọn nhà thầu. |
+| [`tra-cuu-phap-ly`](skills/tra-cuu-phap-ly/SKILL.md) | Trích nguyên văn điều khoản đấu thầu từ kho văn bản đã duyệt, kèm link và theo ngày áp dụng. Kho chưa có thì nói rõ. Nếu bạn chưa biết đang ở bước nào hoặc nên dùng skill nào, giúp xác định vai và bước để chọn skill phù hợp. | Từ lúc phát hành hồ sơ mời thầu đến lúc đóng thầu tối thiểu mấy ngày? |
 
 Thuật ngữ và tài liệu tham chiếu dùng chung nằm ở [`skills/references/`](skills/references/), gồm cả [cách đối chiếu tiêu chí HSMT với điều khoản](skills/references/doi-chieu-dieu-khoan.md).
 
@@ -48,9 +45,9 @@ flowchart TB
     A1["1. Tìm gói<br/>tim-goi-thau"]
     A2["2. Quyết định có dự không<br/>co-nen-du-thau · tra-gia-va-doi-thu"]
     A3["3. Đọc hồ sơ mời thầu<br/>ra-soat-ho-so-moi-thau · co-nen-du-thau<br/>Nội dung qua noi_dung_hsmt<br/>Tệp scan: tải về máy theo hướng dẫn Đọc hồ sơ mời thầu<br/>Tệp nén: người dùng tự giải nén"]
-    A4["4. Chuẩn bị hồ sơ dự thầu<br/>chuan-bi-ho-so-du-thau (danh mục, phân công, hạn)<br/>viet-ho-so-du-thau (hàng hoá, tư vấn, khung hồ sơ xây lắp)"]
+    A4["4. Chuẩn bị hồ sơ dự thầu<br/>lam-ho-so-du-thau (chuẩn bị, viết nháp hàng hoá và tư vấn, lập khung xây lắp)"]
     A5["5. Tính giá dự thầu<br/>tra-gia-va-doi-thu"]
-    A6["6. Soát hồ sơ và nộp<br/>soat-cheo-ho-so-du-thau · tim-goi-thau"]
+    A6["6. Soát hồ sơ và nộp<br/>lam-ho-so-du-thau (soát chéo) · tim-goi-thau (nhắc hạn)"]
     A7["7. Sau mở thầu<br/>sau-nop-thau · tim-goi-thau"]
     A8["8. Kết quả, ký hợp đồng<br/>sau-nop-thau"]
     A1 --> A2 --> A3 --> A4 --> A5 --> A6 --> A7 --> A8
@@ -77,9 +74,9 @@ flowchart TB
 | Nhà thầu | 1. Tìm gói | `tim-goi-thau`: tìm thông báo đang mở và xem kế hoạch đã đăng, kể cả gói xây lắp và tư vấn xây dựng. |
 | Nhà thầu | 2. Quyết định có dự không | `co-nen-du-thau` lập bảng dữ kiện để nhà thầu tự quyết định. Skill không kết luận nên dự hay không. Từng mặt: `tra-gia-va-doi-thu` cho biết bên mời thầu thường chọn ai và mức cạnh tranh. |
 | Nhà thầu | 3. Đọc hồ sơ mời thầu | Đọc hồ sơ và đối chiếu tiêu chí với điều khoản và soát bảy dấu hiệu cần xem lại: `ra-soat-ho-so-moi-thau`; đối chiếu năng lực: `co-nen-du-thau`. Lấy nội dung bằng `noi_dung_hsmt`; tệp scan cần đọc thì tải về máy theo [hướng dẫn](skills/references/doc-ho-so-moi-thau.md); tệp nén thì trợ lý không tự giải nén, nhờ người dùng giải nén rồi đưa đường dẫn thư mục. |
-| Nhà thầu | 4. Chuẩn bị hồ sơ dự thầu | Danh mục, phân công, hạn nội bộ, bảo đảm dự thầu: `chuan-bi-ho-so-du-thau`. Viết nháp nội dung gói hàng hoá và tư vấn: `viet-ho-so-du-thau`. Gói xây lắp cũng dùng `viet-ho-so-du-thau` để lập khung hồ sơ (bảng yêu cầu, dàn ý, bảng vật tư, dự thảo cam kết, soát chéo các bảng). Hiện skill chưa viết thuyết minh biện pháp thi công. |
+| Nhà thầu | 4. Chuẩn bị hồ sơ dự thầu | `lam-ho-so-du-thau`: lập danh mục, phân công, đặt hạn nội bộ, chuẩn bị bảo đảm dự thầu và viết nháp cho gói hàng hoá, tư vấn. Với gói xây lắp, lập khung hồ sơ (bảng yêu cầu, dàn ý, bảng vật tư, dự thảo cam kết, soát chéo các bảng); chưa viết thuyết minh biện pháp thi công. |
 | Nhà thầu | 5. Tính giá dự thầu | `tra-gia-va-doi-thu` (tham khảo; không đưa giá) |
-| Nhà thầu | 6. Soát hồ sơ và nộp | `soat-cheo-ho-so-du-thau`; nhắc hạn: `tim-goi-thau` |
+| Nhà thầu | 6. Soát hồ sơ và nộp | Soát chéo trước khi nộp: `lam-ho-so-du-thau`; nhắc hạn: `tim-goi-thau` |
 | Nhà thầu | 7. Sau mở thầu | Làm rõ, đối chiếu tài liệu, thương thảo: `sau-nop-thau`; theo dõi kết quả: `tim-goi-thau` |
 | Nhà thầu | 8. Kết quả, ký hợp đồng | `sau-nop-thau` |
 | Bên mời thầu | 1. Quy trình nội bộ | `viec-ben-moi-thau` |
@@ -114,7 +111,16 @@ Hoặc một lệnh từ terminal:
 claude plugin install dauthau --marketplace dauthau-bid/dauthau-skills
 ```
 
-Sau khi cài, mở `/mcp`, chọn máy chủ `dauthau`, đăng nhập DauThau.bid và bấm **Cho phép**. Plugin gồm mười skill và khai báo sẵn máy chủ MCP, không cần cấu hình thêm.
+Sau khi cài, mở `/mcp`, chọn máy chủ `dauthau`, đăng nhập DauThau.bid và bấm **Cho phép**. Plugin gồm tám skill và khai báo sẵn máy chủ MCP, không cần cấu hình thêm.
+
+### Cập nhật lên bản mới
+
+Chạy hai lệnh sau trong terminal, rồi khởi động lại Claude Code:
+
+```bash
+claude plugin marketplace update dauthau-bid
+claude plugin update dauthau@dauthau-bid
+```
 
 ## Dùng với Claude.ai và Claude Desktop
 
@@ -122,15 +128,19 @@ Sau khi cài, mở `/mcp`, chọn máy chủ `dauthau`, đăng nhập DauThau.bi
 2. Bấm **Connect**, đăng nhập DauThau.bid và bấm **Cho phép**.
 3. Bật connector DauThau.bid trong cuộc trò chuyện rồi đặt câu hỏi.
 
-Chỉ cần kết nối là dùng được: máy chủ MCP tự gửi hướng dẫn nghiệp vụ của skill phù hợp qua công cụ `huong_dan`. Nếu muốn nạp skill trực tiếp vào Claude, tải repo về, chạy lệnh dưới đây để tạo mười tệp ZIP trong `dist/`, rồi tải từng ZIP lên phần **Skills** trong Settings:
+Chỉ cần kết nối là dùng được: máy chủ MCP tự gửi hướng dẫn phù hợp qua công cụ `huong_dan`. Nếu chỉ kết nối MCP, bạn không cần làm gì khi bộ skill đổi.
+
+Nếu muốn nạp skill trực tiếp vào Claude, tải kho mã về và chạy lệnh sau để tạo tám tệp ZIP trong `dist/`:
 
 ```bash
 bash scripts/zip-skills.sh
 ```
 
-## Đổi từ bản trước 0.8
+Trong **Settings → Skills**, xoá các skill cũ nếu bạn đã tự tải lên trước đó. Sau đó tải lên từng tệp trong tám tệp ZIP mới.
 
-Lệnh gọi trực tiếp bằng tên cũ không còn dùng được; bạn cứ hỏi bằng lời thường để Claude chọn skill phù hợp. Nếu bạn đã tải từng tệp ZIP lên Claude.ai, hãy xoá các skill cũ trước khi tải bộ mới để hai bộ không cùng trả lời.
+## Tên cũ và skill dùng thay
+
+Qua hai bản 0.8 và 0.9, các skill làm những việc liên quan được gom lại theo bảng dưới đây. Lệnh gọi trực tiếp bằng tên cũ không còn dùng được; bạn cứ hỏi bằng lời thường để Claude chọn skill phù hợp.
 
 | Tên cũ | Skill dùng thay |
 |---|---|
@@ -152,6 +162,9 @@ Lệnh gọi trực tiếp bằng tên cũ không còn dùng được; bạn c�
 | `checklist-to-chuyen-gia` | `viec-ben-moi-thau` |
 | `quy-trinh-theo-quy-che` | `viec-ben-moi-thau` |
 | `quy-trinh-dau-thau` | `tra-cuu-phap-ly` |
+| `chuan-bi-ho-so-du-thau` | `lam-ho-so-du-thau` (lập danh mục, phân công, đặt hạn) |
+| `viet-ho-so-du-thau` | `lam-ho-so-du-thau` (viết nháp, lập khung gói xây lắp; chưa viết thuyết minh biện pháp thi công) |
+| `soat-cheo-ho-so-du-thau` | `lam-ho-so-du-thau` (soát chéo trước khi nộp) |
 
 ## Kết nối MCP DauThau.bid
 
@@ -215,17 +228,13 @@ Không. Skill chỉ viết từ tài liệu bạn đưa, đánh dấu `[CẦN B�
 **Dùng với trợ lý khác ngoài Claude được không?**
 Máy chủ MCP dùng được với mọi trợ lý hỗ trợ MCP và OAuth. Riêng định dạng skill trong repo này dành cho Claude.
 
-## Bộ eval
-
-Thư mục [`evals-skills/`](evals-skills/README.md) chứa 162 ca kiểm cho mười skill, chạy bằng `claude plugin eval` mà không cần tài khoản DauThau.bid. Trong đó có 34 ca nhận việc chỉ kiểm tra Claude chọn skill và đọc tài liệu nào.
-
 ## Giấy phép
 
 Nội dung repo này phát hành theo [giấy phép MIT](LICENSE), © 2026 DauThau.bid. Dữ liệu và dịch vụ DauThau.bid được dùng theo [điều khoản sử dụng của DauThau.bid](https://dauthau.bid/dieu-khoan-su-dung).
 
 ## English summary
 
-Vietnamese public procurement skills for Claude. This Claude Code plugin has ten skills for common bidding workflows in Vietnam: finding and tracking tender notices, reading contractor selection plans, profiling procuring entities, researching winning prices and competition, checking bidder capacity, weighing a bid/no-bid decision, reviewing tender documents, and preparing, drafting and cross-checking bids. The skills also cover post-opening clarifications, awards and contracts, and help procuring entities follow internal regulations, prepare reference prices and selection plans, draft tender documents from their own templates, and build evaluation checklists without scoring or ranking bids. The plugin includes references for construction works and construction consulting. The legal lookup skill can guide users to the right skill for each step or quote provisions verbatim from the reviewed procurement-law corpus with links. Data comes from Vietnam's National E-Procurement System (muasamcong.mof.gov.vn) through the [DauThau.bid procurement data](https://dauthau.bid) MCP server at `https://dauthau.bid/mcp` (OAuth sign-in with a DauThau.bid account). The skills and their answers are in Vietnamese. Released under the MIT License.
+Vietnamese public procurement skills for Claude. This Claude Code plugin has eight skills: finding and tracking tenders, researching winning prices and competition, comparing bidder capacity with tender requirements, reviewing tender documents, preparing and cross-checking bids, handling post-submission tasks, helping procuring entities with their workflow, and looking up procurement rules. The bid preparation skill drafts goods and consulting bids and outlines construction bids, but does not write construction method statements. The skills do not decide whether you should bid, determine eligibility, or suggest a bid price. The legal lookup skill can also guide you to the right skill for each step. Data comes from Vietnam's National E-Procurement System (muasamcong.mof.gov.vn) through the [DauThau.bid procurement data](https://dauthau.bid) MCP server at `https://dauthau.bid/mcp` (OAuth sign-in with a DauThau.bid account). The skills and their answers are in Vietnamese. Released under the MIT License.
 
 Install in Claude Code:
 

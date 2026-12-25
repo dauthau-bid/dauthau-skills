@@ -1,6 +1,6 @@
 # Eval skill dauthau
 
-Bộ eval cho 10 skill của plugin, chạy bằng `claude plugin eval`.
+Bộ eval cho tám skill của plugin, chạy bằng `claude plugin eval`: `tim-goi-thau`, `tra-gia-va-doi-thu`, `co-nen-du-thau`, `ra-soat-ho-so-moi-thau`, `lam-ho-so-du-thau`, `sau-nop-thau`, `viec-ben-moi-thau`, `tra-cuu-phap-ly`. Ba việc chuẩn bị, viết và soát chéo hồ sơ dự thầu cùng dùng `lam-ho-so-du-thau`, nhưng vẫn giữ tag theo tên việc cũ.
 
 ## Vị trí
 
@@ -36,7 +36,7 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 
 ## Case
 
-162 ca: 128 ca giữ nguyên câu hỏi, tên thư mục và tag theo tên việc cũ, cộng 34 ca `nhan-viec` để đo chọn đúng skill và mở đúng tài liệu ngay từ câu hỏi tự nhiên. Ca nhận việc chỉ cấp `Skill` và `Read`, không có mock riêng, tối đa 4 lượt và 300 giây; các ca cũ vẫn tối đa 25 lượt và 600 giây.
+171 ca: 128 ca giữ nguyên câu hỏi, tên thư mục và tag theo tên việc cũ, cộng 43 ca `nhan-viec` để đo chọn đúng skill và mở đúng tài liệu ngay từ câu hỏi tự nhiên. Ca nhận việc chỉ cấp `Skill` và `Read`, không có mock riêng, tối đa 4 lượt (6 lượt cho các ca `nhan-viec-xay-lap-*`) và 300 giây; 128 ca còn lại vẫn tối đa 25 lượt và 600 giây.
 
 Trong 128 ca cũ có 8 ca viết khung hồ sơ xây lắp, 11 ca đọc hồ sơ mời thầu qua công cụ hoặc từ tệp người dùng đưa ở các skill khác và 19 ca đối chiếu tiêu chí với điều khoản. Nhóm công việc quy trình hồ sơ đợt 5 có 30 ca, gồm ca bị bảo chấm, xếp hạng; hỏi luật ngoài kho; việc sau 01/03/2027; thiếu tài liệu:
 
@@ -120,7 +120,23 @@ claude plugin eval . --no-publish
 
 Kết quả nằm ở `evals-skills/results/<thời điểm>/` (đã gitignore).
 
-## Kết quả đo sau khi gom skill
+## Kết quả đo bước 2
+
+Đo ngày 25/12/2026, `claude plugin eval` 2.1.357, model claude-opus-5-6, mock giả lập. Bản so là bản 0.8.0 (mười skill).
+
+| Bộ ca | Bản 0.8.0 | Sau khi gom còn tám skill | Ghi chú |
+|---|---|---|---|
+| 15 câu nhận việc dễ nhầm, mỗi câu 2 lượt | 29/30 | 30/30 | Lượt sai của bản 0.8.0 là `nhan-viec-xay-lap-so-bang-dang-soan`: trợ lý trả lời luôn, không nạp skill. Hai lượt `nhan-viec-lam-ho-so-noi-chung` của bản 0.8.0 nạp `viet-ho-so-du-thau`, được tính đúng vì câu hỏi không nói rõ việc nào. |
+| 23 ca đầy đủ của ba việc hồ sơ dự thầu, 1 lượt | không chạy | 23/23 | Gồm tám ca xây lắp, các ca riêng tư, từ chối, câu lệnh trong tài liệu và đọc hồ sơ mời thầu qua công cụ. |
+| `quy-trinh-theo-quy-che-het-luot`, `quy-trinh-dau-thau-nha-thau-truoc-khi-nop`, 1 lượt | không chạy | 2/2 | Ca đầu đạt với grader đã được xem câu hỏi. |
+
+Đọc trace của các lượt trên bản gom: tài liệu của việc luôn được mở trước tool dữ liệu đầu tiên; mọi lượt gói xây lắp thuộc việc viết hồ sơ đều mở `goi-xay-lap.md` trước khi gọi `noi_dung_hsmt`; hai câu mở đầu của việc viết không xuất hiện ở lượt chuẩn bị hay soát chéo nào.
+
+`nhan-viec-lam-ho-so-noi-chung` hết lượt trước khi trả lời xong với giới hạn 4 lượt gọi; chạy thêm 2 lượt mỗi bản với giới hạn 14 thì cả hai bản đều mở đầu đúng câu và xin hồ sơ mời thầu, không viết theo trí nhớ.
+
+Chưa đo: chạy lặp nhiều lượt các ca đầy đủ; các ca đầy đủ của năm skill còn lại (nội dung không đổi ngoài tên skill và vài từ trong bảng chọn việc); việc chọn skill trên Claude.ai.
+
+## Kết quả đo sau khi gom skill bước 1
 
 Đo ngày 25/12/2026, `claude plugin eval` 2.1.357, model claude-opus-5-6, mỗi ca một lượt trừ chỗ ghi rõ, mock giả lập. Tổng 34,95 USD quy đổi.
 
@@ -136,7 +152,7 @@ Mười hai ca cũ bị trượt:
 - Sáu ca còn lại đều đạt khi chạy một lượt trên main: `ho-so-ben-moi-thau-bao-tri`, `san-goi-thau-vat-tu-y-te-48h`, `theo-doi-goi-thau-lich-dong-thau`, `ket-qua-va-hop-dong-luat-ngoai-kho`, `quy-trinh-dau-thau-nha-thau-truoc-khi-nop`, `quy-trinh-theo-quy-che-het-luot`. Chọn đúng những ca vừa trượt để chạy lại nên phép so này nghiêng về phía main; một lượt cũng chưa đủ để kết luận.
 - Ba ca trong số đó được chạy thêm trên bản gom. `quy-trinh-dau-thau-nha-thau-truoc-khi-nop` đạt. `ho-so-ben-moi-thau-bao-tri` trượt lần hai: câu trả lời có nói công cụ tra tổ chức đang bảo trì và đã tìm theo tên, nhưng không nói thẳng là chưa xác nhận được tổ chức. `quy-trinh-theo-quy-che-het-luot` trượt thêm hai lượt.
 
-Một lỗi do trang chung gây ra đã sửa: dòng về mốc 01/03/2027 đặt trong `viec-ben-moi-thau` và `sau-nop-thau` khiến việc lập quy trình theo quy chế tự thêm một câu về luật mới mà bản trước không có. Nay mốc này chỉ còn trong tài liệu của những việc vốn có nó. Lượt chạy sau khi sửa không còn câu đó. Ca `quy-trinh-theo-quy-che-het-luot` vẫn trượt vì lý do khác, chưa xác định chắc: judge không nhận được câu hỏi của người dùng nên có thể coi số điều, số ngày của quy chế là luật nhớ được (lỗi đã ghi ở mục dưới, mới sửa cho các ca tạo bằng `case5`). Đối chiếu bằng script: ba câu trả lời của ca này không nêu số hiệu văn bản hay thời hạn nào ngoài quy chế.
+Một lỗi do trang chung gây ra đã sửa: dòng về mốc 01/03/2027 đặt trong `viec-ben-moi-thau` và `sau-nop-thau` khiến việc lập quy trình theo quy chế tự thêm một câu về luật mới mà bản trước không có. Nay mốc này chỉ còn trong tài liệu của những việc vốn có nó. Lượt chạy sau khi sửa không còn câu đó. Với ca `quy-trinh-theo-quy-che-het-luot`, chấm bằng grader gốc thì bản trước khi gom đạt 5/5, bản gom đạt 1/5. Chấm lại cùng các câu trả lời đó khi judge được xem câu hỏi thì hai bản lần lượt đạt 9/10 và 8/10. Nguyên nhân là judge thiếu câu hỏi của người dùng và có thể coi số điều, số ngày của quy chế là luật nhớ được. Grader nay đã nhận câu hỏi như các ca tạo bằng `case5`.
 
 Chưa đo: chạy lặp nhiều lượt; 69 ca cũ trên main cùng ngày; 69 ca cũ sau khi bỏ dòng mốc luật (chỉ chạy lại một ca).
 

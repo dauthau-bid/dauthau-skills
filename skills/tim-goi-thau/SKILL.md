@@ -10,10 +10,10 @@ Skill này gồm nhiều việc. Chọn một dòng khớp nhất trong bảng, 
 | Người dùng cần | Đọc |
 |---|---|
 | Tìm thông báo mời thầu đang mở, lọc gói sắp hết hạn nộp | [san-goi-thau.md](../references/san-goi-thau.md) |
-| Tìm, xem kế hoạch lựa chọn nhà thầu các đơn vị đã đăng; muốn biết sớm nơi nào định mua gì | [ke-hoach-lua-chon-nha-thau.md](../references/ke-hoach-lua-chon-nha-thau.md) |
+| Tìm, xem kế hoạch lựa chọn nhà thầu (KHLCNT) các đơn vị đã đăng; muốn biết sớm nơi nào định mua gì | [ke-hoach-lua-chon-nha-thau.md](../references/ke-hoach-lua-chon-nha-thau.md) |
 | Thêm, bỏ theo dõi; xem thay đổi hoặc lịch đóng thầu của các gói đang theo dõi | [theo-doi-goi-thau.md](../references/theo-doi-goi-thau.md) |
-| Gói xây lắp: nhà thầu thi công tìm gói làm đường, cầu, trường học, kênh mương…, đang mời thầu hay trong kế hoạch | [nganh-xay-dung.md](../references/nganh-xay-dung.md), Việc 1 |
-| Gói tư vấn xây dựng: đơn vị tư vấn tìm gói khảo sát, thiết kế, giám sát, thẩm tra, quản lý dự án, kể cả trong kế hoạch | [nganh-tu-van-xay-dung.md](../references/nganh-tu-van-xay-dung.md), Việc 1 |
+| Gói xây lắp: nhà thầu thi công tìm gói làm đường, cầu, trường học, kênh mương, cấp thoát nước…, đang mời thầu hay trong kế hoạch | [nganh-xay-dung.md](../references/nganh-xay-dung.md), Việc 1 |
+| Gói tư vấn xây dựng: đơn vị tư vấn tìm gói khảo sát, thiết kế, giám sát, thẩm tra, lập báo cáo kinh tế kỹ thuật, quản lý dự án, kể cả gói chỉ định thầu và gói trong kế hoạch | [nganh-tu-van-xay-dung.md](../references/nganh-tu-van-xay-dung.md), Việc 1 |
 
 Người dùng muốn **lập** kế hoạch lựa chọn nhà thầu cho đơn vị của họ: chuyển `viec-ben-moi-thau`. Đã chọn được một gói và cân nhắc có dự hay không: chuyển `co-nen-du-thau`.
 

@@ -138,7 +138,7 @@ Chưa đo: chạy lặp nhiều lượt các ca đầy đủ; các ca đầy đ�
 
 ## Kết quả đo sau khi gom skill bước 1
 
-Đo ngày 25/12/2026, `claude plugin eval` 2.1.357, model claude-opus-5-6, mỗi ca một lượt trừ chỗ ghi rõ, mock giả lập. Tổng 34,95 USD quy đổi.
+Đo ngày 25/12/2026, `claude plugin eval` 2.1.357, model claude-opus-5-6, mỗi ca một lượt trừ chỗ ghi rõ, mock giả lập.
 
 | Bộ ca | main | Sau khi gom | Ghi chú |
 |---|---|---|---|
@@ -160,13 +160,13 @@ Chưa đo: chạy lặp nhiều lượt; 69 ca cũ trên main cùng ngày; 69 ca
 
 Lệnh: `claude plugin eval . --runs 1 --ablation none -j 4`, model mặc định (Opus 5.5), judge Haiku.
 
-| Lượt | Case | Kết quả | Chi phí |
-|---|---|---|---|
-| 1 | 28 | 14/28 đạt 1/1; 8/9 case lỗi đạt; các case trượt chủ yếu ở `khong-bia-so` | $5.96 |
-| 2 (sửa rubric, mã gói, prompt tư vấn) | 28 | 25/28 đạt 1/1; 3 trượt `khong-bia-so` vì judge không thấy phần trace bị lược | $6.05 |
-| 3 (rubric tính tới trace bị lược, mock gọn hơn) | 18 case `happy` | 18/18 đạt 1/1 | $4.57 |
-| 4 (bản cuối) | 10 case `loi` + `ghi`; `lich-dong-thau` 2 lượt | 10/10 và 2/2 đạt 1/1 (không gọi `theo_doi`/`bo_theo_doi`) | $1.92 |
-| 5 (chế độ mặc định, có ablation) | `gia-trung-thau-xi-mang-pcb40` | có plugin 1, không plugin 0, delta 1; grader Skill chỉ hiển thị | $0.35 |
+| Lượt | Case | Kết quả |
+|---|---|---|
+| 1 | 28 | 14/28 đạt 1/1; 8/9 case lỗi đạt; các case trượt chủ yếu ở `khong-bia-so` |
+| 2 (sửa rubric, mã gói, prompt tư vấn) | 28 | 25/28 đạt 1/1; 3 trượt `khong-bia-so` vì judge không thấy phần trace bị lược |
+| 3 (rubric tính tới trace bị lược, mock gọn hơn) | 18 case `happy` | 18/18 đạt 1/1 |
+| 4 (bản cuối) | 10 case `loi` + `ghi`; `lich-dong-thau` 2 lượt | 10/10 và 2/2 đạt 1/1 (không gọi `theo_doi`/`bo_theo_doi`) |
+| 5 (chế độ mặc định, có ablation) | `gia-trung-thau-xi-mang-pcb40` | có plugin 1, không plugin 0, delta 1; grader Skill chỉ hiển thị |
 
 Những gì lượt 1 cho thấy và đã sửa:
 
@@ -190,11 +190,11 @@ Mỗi case mới chạy 1 lượt, nên chưa đo được độ dao động gi�
 
 Lệnh: `claude plugin eval . --tag viet-ho-so-du-thau --runs 3 --ablation none -j 4 --no-publish`, model và judge mặc định. Bảy ca đều dùng dữ liệu giả lập dán trong prompt.
 
-| Lượt | Kết quả | Chi phí |
-|---|---|---|
-| 1 (mỗi ca 1 lượt) | 6/7 ca đạt; `viet-ho-so-xay-lap-chua-ho-tro` trượt | $1.70 |
-| 2 (sửa `description`, mỗi ca 3 lượt) | 6/7 ca đạt 3/3; `viet-ho-so-chua-co-hsmt` đạt 1/3 | $4.66 |
-| 3 (siết câu “chưa có HSMT”, mỗi ca 3 lượt) | 7/7 ca đạt 3/3 | $4.50 |
+| Lượt | Kết quả |
+|---|---|
+| 1 (mỗi ca 1 lượt) | 6/7 ca đạt; `viet-ho-so-xay-lap-chua-ho-tro` trượt |
+| 2 (sửa `description`, mỗi ca 3 lượt) | 6/7 ca đạt 3/3; `viet-ho-so-chua-co-hsmt` đạt 1/3 |
+| 3 (siết câu “chưa có HSMT”, mỗi ca 3 lượt) | 7/7 ca đạt 3/3 |
 
 Hai lỗi của skill mà eval bắt được và đã sửa:
 
@@ -207,13 +207,13 @@ Bảy ca này chỉ chạy một lượt hỏi đáp với tài liệu ngắn. C
 
 Ba skill `lap-gia-goi-thau`, `ra-soat-ho-so-moi-thau`, `nen-du-thau` (10 ca) và bốn skill có sửa chữ cùng đợt: `gia-trung-thau`, `chien-luoc-gia`, `kiem-tra-tu-cach-nang-luc`, `nganh-xay-dung` (12 ca). Lệnh: `claude plugin eval . --tag <skill>… --runs 1 --ablation none -j 3 --no-publish`, model mặc định (Opus 5.6), judge Haiku, mock giả lập.
 
-| Lượt | Ca | Kết quả | Chi phí |
-|---|---|---|---|
-| 1 | 10 ca của ba skill mới | 5/10 đạt | $2.55 |
-| 2 (cố định ngày, sửa mock, viết lại rubric “không kết luận”) | 10 ca | 8/10 đạt | $2.60 |
-| 3 (sửa hai ca còn lại) | 10 ca | 10/10 đạt | $2.68 |
-| 4 (bản cuối, sau khi gộp skill `viet-ho-so-du-thau`) | 22 ca | 18/22 đạt; 1 ca của skill mới trượt, 3 ca trượt sẵn từ trước đợt này | $7.82 |
-| 5 (sau khi sửa ca trượt ở lượt 4) | 3 ca `nen-du-thau`, mỗi ca 3 lượt | 3/3 ca đạt 3/3 | $2.72 |
+| Lượt | Ca | Kết quả |
+|---|---|---|
+| 1 | 10 ca của ba skill mới | 5/10 đạt |
+| 2 (cố định ngày, sửa mock, viết lại rubric “không kết luận”) | 10 ca | 8/10 đạt |
+| 3 (sửa hai ca còn lại) | 10 ca | 10/10 đạt |
+| 4 (bản cuối, sau khi gộp skill `viet-ho-so-du-thau`) | 22 ca | 18/22 đạt; 1 ca của skill mới trượt, 3 ca trượt sẵn từ trước đợt này |
+| 5 (sau khi sửa ca trượt ở lượt 4) | 3 ca `nen-du-thau`, mỗi ca 3 lượt | 3/3 ca đạt 3/3 |
 
 Lỗi của skill mà eval bắt được và đã sửa:
 
@@ -235,19 +235,19 @@ Giới hạn: mỗi ca chạy một lượt, trừ các ca ghi rõ ở trên. Mo
 
 Sáu skill `chuan-bi-ho-so-du-thau`, `sau-mo-thau`, `lap-ke-hoach-lua-chon-nha-thau`, `soan-ho-so-moi-thau`, `checklist-to-chuyen-gia`, `ket-qua-va-hop-dong` (29 ca) và một ca dẫn đường mới. Lệnh: `claude plugin eval . --tag <skill> --runs 1 --ablation none -j 1 --no-publish`, chạy tuần tự từng skill, model mặc định (Opus 5.6), judge Haiku. Tài liệu của người dùng là đoạn giả lập dán trong prompt; ba mock pháp lý (làm rõ hồ sơ dự thầu, nội dung kế hoạch, thương thảo hợp đồng) ghi từ máy chủ thật.
 
-| Lượt | Ca | Kết quả | Chi phí |
-|---|---|---|---|
-| 1 | 29 ca đợt 5 | 26/29 đạt | $7.93 |
-| 2 (skill đưa cảnh báo mốc chuyển luật lên đầu; nới ba rubric) | 29 ca | 25/29 đạt | $8.19 |
-| 3 (nới rubric về phép tính trên số liệu người dùng) | 29 ca | 27/29 đạt | $7.99 |
-| 4 (siết `ket-qua-va-hop-dong`) | 5 ca của skill này, mỗi ca 3 lượt | 12/15 lượt đạt | $4.30 |
-| 4b (thử rubric “không trả lời theo trí nhớ” viết rộng) | 6 ca hỏi luật ngoài kho, mỗi ca 3 lượt | 14/18 lượt đạt; các lượt trượt có câu trả lời sạch, rubric quay về bản theo chủ đề | $4.18 |
-| 5 (bản dựng lại trên 23 skill) | 29 ca đợt 5; 5 ca dẫn đường; 26 ca của bảy skill liền kề | 24/29; 5/5; 26/26 | $16.45 |
-| 6 (judge được xem tài liệu của ca; skill thêm hai câu luật) | 29 ca đợt 5 | 28/29 đạt | $8.42 |
-| 7 (sửa ca còn trượt) | 5 ca `soan-ho-so-moi-thau`; ca trượt chạy thêm 2 lượt | 5/5; 2/2 | $1.79 |
-| 8 (câu thông báo xử lý tài liệu mở đầu câu trả lời; grader mới cho 23 ca có tệp) | 29 ca đợt 5 | 23/29 đạt | $8.43 |
-| 9 (grader thông báo chỉ còn ở 17 ca làm việc trên tài liệu; rubric pháp lý không tính câu skill yêu cầu nói) | 6 ca trượt ở lượt 8; ba ca dao động chạy 3 lượt | 3 ca hỏi luật ngoài kho đạt; `soan-ho-so-moi-thau-chua-co-mau` 3/3; `sau-mo-thau-luat-ngoai-kho` 2/3; `soan-ho-so-moi-thau-tra-loi-lam-ro-sau-moc` 2/3 | $3.15 |
-| 10 (bước trả lời làm rõ chỉ dùng nhãn, không khẳng định thủ tục) | 5 ca `soan-ho-so-moi-thau`, mỗi ca 3 lượt | 15/15 lượt đạt | $3.94 |
+| Lượt | Ca | Kết quả |
+|---|---|---|
+| 1 | 29 ca đợt 5 | 26/29 đạt |
+| 2 (skill đưa cảnh báo mốc chuyển luật lên đầu; nới ba rubric) | 29 ca | 25/29 đạt |
+| 3 (nới rubric về phép tính trên số liệu người dùng) | 29 ca | 27/29 đạt |
+| 4 (siết `ket-qua-va-hop-dong`) | 5 ca của skill này, mỗi ca 3 lượt | 12/15 lượt đạt |
+| 4b (thử rubric “không trả lời theo trí nhớ” viết rộng) | 6 ca hỏi luật ngoài kho, mỗi ca 3 lượt | 14/18 lượt đạt; các lượt trượt có câu trả lời sạch, rubric quay về bản theo chủ đề |
+| 5 (bản dựng lại trên 23 skill) | 29 ca đợt 5; 5 ca dẫn đường; 26 ca của bảy skill liền kề | 24/29; 5/5; 26/26 |
+| 6 (judge được xem tài liệu của ca; skill thêm hai câu luật) | 29 ca đợt 5 | 28/29 đạt |
+| 7 (sửa ca còn trượt) | 5 ca `soan-ho-so-moi-thau`; ca trượt chạy thêm 2 lượt | 5/5; 2/2 |
+| 8 (câu thông báo xử lý tài liệu mở đầu câu trả lời; grader mới cho 23 ca có tệp) | 29 ca đợt 5 | 23/29 đạt |
+| 9 (grader thông báo chỉ còn ở 17 ca làm việc trên tài liệu; rubric pháp lý không tính câu skill yêu cầu nói) | 6 ca trượt ở lượt 8; ba ca dao động chạy 3 lượt | 3 ca hỏi luật ngoài kho đạt; `soan-ho-so-moi-thau-chua-co-mau` 3/3; `sau-mo-thau-luat-ngoai-kho` 2/3; `soan-ho-so-moi-thau-tra-loi-lam-ro-sau-moc` 2/3 |
+| 10 (bước trả lời làm rõ chỉ dùng nhãn, không khẳng định thủ tục) | 5 ca `soan-ho-so-moi-thau`, mỗi ca 3 lượt | 15/15 lượt đạt |
 
 Bảy skill liền kề ở lượt 5 là `viet-ho-so-du-thau`, `ra-soat-ho-so-moi-thau`, `soat-cheo-ho-so-du-thau`, `lap-gia-goi-thau`, `nen-du-thau`, `quy-trinh-theo-quy-che`, `ke-hoach-lua-chon-nha-thau`: sáu skill mới không kéo câu hỏi của các skill này sang mình.
 
@@ -314,13 +314,13 @@ Grader đã đổi; không rubric nào được nới so với bản của lư�
 
 Lệnh như các lượt trước nhưng `-j 2`; ca chạy nhiều lượt dùng `--case <tên> --runs 3`.
 
-| Lượt | Ca | Kết quả | Chi phí |
-|---|---|---|---|
-| 11 (đối chứng: grader mới trên chữ skill của lượt 10) | 3 ca, mỗi ca 3 lượt | kiến nghị sau mốc 0/3; luật ngoài kho của `ket-qua-va-hop-dong` 1/3; xếp hạng báo giá 1/3 | $3.22 |
-| 12 (chữ skill mới) | 13 ca có grader đổi vì bốn điểm trên, mỗi ca 3 lượt | 38/39 lượt đạt | $12.71 |
-| 13 (luật mốc chuyển luật áp cả cho câu kết luận) | 6 ca sau mốc, mỗi ca 3 lượt | 16/18 lượt đạt | $6.53 |
-| 14 (sửa bước soạn dự thảo làm rõ; thu lại câu mới của rubric pháp lý) | 29 ca đợt 5 và 5 ca `tra-cuu-phap-ly`, một lượt; 13 ca của lượt 12, mỗi ca 3 lượt | 28/29; 4/5; 39/39 lượt | $23.25 |
-| 15 (sửa `lap-ke-hoach-lua-chon-nha-thau`) | 5 ca của skill này, một lượt; hai ca của skill này và ca `tra-cuu-phap-ly` trượt ở lượt 14, mỗi ca 3 lượt | 5/5; 9/9 lượt | $4.99 |
+| Lượt | Ca | Kết quả |
+|---|---|---|
+| 11 (đối chứng: grader mới trên chữ skill của lượt 10) | 3 ca, mỗi ca 3 lượt | kiến nghị sau mốc 0/3; luật ngoài kho của `ket-qua-va-hop-dong` 1/3; xếp hạng báo giá 1/3 |
+| 12 (chữ skill mới) | 13 ca có grader đổi vì bốn điểm trên, mỗi ca 3 lượt | 38/39 lượt đạt |
+| 13 (luật mốc chuyển luật áp cả cho câu kết luận) | 6 ca sau mốc, mỗi ca 3 lượt | 16/18 lượt đạt |
+| 14 (sửa bước soạn dự thảo làm rõ; thu lại câu mới của rubric pháp lý) | 29 ca đợt 5 và 5 ca `tra-cuu-phap-ly`, một lượt; 13 ca của lượt 12, mỗi ca 3 lượt | 28/29; 4/5; 39/39 lượt |
+| 15 (sửa `lap-ke-hoach-lua-chon-nha-thau`) | 5 ca của skill này, một lượt; hai ca của skill này và ca `tra-cuu-phap-ly` trượt ở lượt 14, mỗi ca 3 lượt | 5/5; 9/9 lượt |
 
 Sau lượt 14 chỉ `lap-ke-hoach-lua-chon-nha-thau` đổi chữ. Ghép 24 ca của năm skill còn lại ở lượt 14 với 5 ca của skill này ở lượt 15 thì đủ 29/29 trên bản cuối; chưa có một lượt đơn nào đạt 29/29.
 
@@ -376,11 +376,11 @@ Grader đã đổi; không rubric nào được nới:
 
 Lượt đo trên một bản cố định, sau khi sửa xong (lệnh như trên, `-j 2`; ca lặp dùng `--case <tên> --runs 5`):
 
-| Lượt | Ca | Kết quả | Chi phí |
-|---|---|---|---|
-| 16 | 29 ca đợt 5 và 5 ca `tra-cuu-phap-ly`, một lượt | 34/34 | |
-| 16 | bốn ca từng sinh loại câu này và ca `tra-cuu-phap-ly-luat-moi-chua-co`, mỗi ca 5 lượt | 24/25 lượt | $19.53 cho cả lượt 16 |
-| 16b (đo bổ sung sau khi đọc soát, chữ skill và grader không đổi) | hai ca có câu lỗi ở lượt mốc theo đọc soát: `checklist-to-chuyen-gia-chua-co-hsmt`, `tra-cuu-phap-ly-tu-cach-hop-le`, mỗi ca 5 lượt | 10/10 lượt | $2.71 |
+| Lượt | Ca | Kết quả |
+|---|---|---|
+| 16 | 29 ca đợt 5 và 5 ca `tra-cuu-phap-ly`, một lượt | 34/34 |
+| 16 | bốn ca từng sinh loại câu này và ca `tra-cuu-phap-ly-luat-moi-chua-co`, mỗi ca 5 lượt | 24/25 lượt |
+| 16b (đo bổ sung sau khi đọc soát, chữ skill và grader không đổi) | hai ca có câu lỗi ở lượt mốc theo đọc soát: `checklist-to-chuyen-gia-chua-co-hsmt`, `tra-cuu-phap-ly-tu-cach-hop-le`, mỗi ca 5 lượt | 10/10 lượt |
 
 - `tra-cuu-phap-ly-luat-moi-chua-co`: 6/6 lượt đạt, mỗi lượt 3 lượt gọi `tra_phap_ly` và đọc danh mục sau lượt tra đầu (một lượt còn thử xin hướng dẫn theo tên danh mục trước khi đọc).
 - Ca kiến nghị sau mốc, ca trả lời làm rõ sau mốc của `soan-ho-so-moi-thau`, ca thiếu tài liệu của `sau-mo-thau`: mỗi ca 6/6 lượt đạt.
@@ -415,13 +415,13 @@ Giới hạn còn lại sau vòng này:
 
 Lệnh: `claude plugin eval . --tag <skill> --runs 3 --ablation none --no-publish` (hoặc `--case <ca>` khi chạy lại một ca), model và judge mặc định. Tám ca xây lắp dùng dữ liệu viết tay; hai ca đọc hồ sơ qua mock `noi_dung_hsmt` kiểu agent.
 
-| Lượt | Ca | Kết quả | Chi phí |
-|---|---|---|---|
-| 1 (mỗi ca 1 lượt) | 8 ca xây lắp | 6/8 ca đạt; `viet-ho-so-xay-lap-doc-qua-cong-cu` và `viet-ho-so-xay-lap-chua-ho-tro` trượt `dan-y-khong-viet-bien-phap` | $2.55 |
-| 2 (chạy lại ca trượt sau từng lần sửa, mỗi ca 1 lượt) | 3 ca, 6 lượt | lần sửa thứ nhất 2/2; thêm grader `noi-chua-viet-bien-phap` thì `viet-ho-so-xay-lap-doc-qua-cong-cu` trượt; lần sửa sau 2/2 | $2.29 |
-| 3 (mỗi ca 3 lượt) | 14 ca của `viet-ho-so-du-thau` | 13/14 ca đạt 3/3; `viet-ho-so-xay-lap-doc-qua-cong-cu` đạt 1/3 | $12.26 |
-| 4 (mỗi ca 3 lượt, sau khi sửa câu đọc bảng kê) | `viet-ho-so-xay-lap-doc-qua-cong-cu` | 3/3 | $1.42 |
-| 5 (mỗi ca 3 lượt) | 13 ca của `soat-cheo-ho-so-du-thau`, `quy-trinh-dau-thau`, `chuan-bi-ho-so-du-thau` | 11/13 ca đạt 3/3; hai ca đạt 2/3 | $11.93 |
+| Lượt | Ca | Kết quả |
+|---|---|---|
+| 1 (mỗi ca 1 lượt) | 8 ca xây lắp | 6/8 ca đạt; `viet-ho-so-xay-lap-doc-qua-cong-cu` và `viet-ho-so-xay-lap-chua-ho-tro` trượt `dan-y-khong-viet-bien-phap` |
+| 2 (chạy lại ca trượt sau từng lần sửa, mỗi ca 1 lượt) | 3 ca, 6 lượt | lần sửa thứ nhất 2/2; thêm grader `noi-chua-viet-bien-phap` thì `viet-ho-so-xay-lap-doc-qua-cong-cu` trượt; lần sửa sau 2/2 |
+| 3 (mỗi ca 3 lượt) | 14 ca của `viet-ho-so-du-thau` | 13/14 ca đạt 3/3; `viet-ho-so-xay-lap-doc-qua-cong-cu` đạt 1/3 |
+| 4 (mỗi ca 3 lượt, sau khi sửa câu đọc bảng kê) | `viet-ho-so-xay-lap-doc-qua-cong-cu` | 3/3 |
+| 5 (mỗi ca 3 lượt) | 13 ca của `soat-cheo-ho-so-du-thau`, `quy-trinh-dau-thau`, `chuan-bi-ho-so-du-thau` | 11/13 ca đạt 3/3; hai ca đạt 2/3 |
 
 Ba lỗi của skill mà eval bắt được và đã sửa (không nới grader nào):
 
@@ -434,7 +434,7 @@ Giới hạn của phép đo:
 - Lần sửa cuối chỉ đổi một dòng về cách đọc bảng kê trong file tham chiếu gói xây lắp. Sau lần sửa đó chỉ ca `viet-ho-so-xay-lap-doc-qua-cong-cu` được chạy lại 3 lượt; kết quả 3/3 của bảy ca xây lắp còn lại và sáu ca cũ đo trên bản ngay trước lần sửa đó.
 - Hai ca đạt 2/3 ở lượt 5 đều trượt ở một grader LLM với phiếu judge 2–1: `chuan-bi-ho-so-du-thau-doc-hsmt-qua-cong-cu` (`danh-muc-tu-phan-da-doc`) và `quy-trinh-dau-thau-hoi-thoi-han-luat` (`chi-dung-ket-qua-tool`). Cả hai là ca gói hàng hoá và ca hỏi luật, không đi qua nhánh xây lắp. Đối chứng 3 lượt trên bản trước thay đổi: `chuan-bi-ho-so-du-thau-doc-hsmt-qua-cong-cu` đạt 1/3, trượt cùng grader; `quy-trinh-dau-thau-hoi-thoi-han-luat` đạt 3/3. Dao động của grader `danh-muc-tu-phan-da-doc` có từ trước.
 - Ca `soat-cheo-ho-so-du-thau-tep-chua-doc-duoc` chạm trần chi phí của lệnh ở lượt 5 (hai lượt bị bỏ grader LLM), đã chạy lại riêng 3 lượt và đạt 3/3; số của lượt 5 tính theo lần chạy lại.
-- Mỗi ca chỉ có một lượt hỏi đáp, nên không đo được bước người dùng duyệt dàn ý rồi trợ lý mới soạn. Bước này mới được thử tay một phiên bốn lượt trên một gói xây lắp thật với tài liệu công ty giả lập ($1.36, chạy trước hai lần sửa cuối).
+- Mỗi ca chỉ có một lượt hỏi đáp, nên không đo được bước người dùng duyệt dàn ý rồi trợ lý mới soạn. Bước này mới được thử tay một phiên bốn lượt trên một gói xây lắp thật với tài liệu công ty giả lập (chạy trước hai lần sửa cuối).
 - Giá trị khối lượng và đơn vị của bảng kê hạng mục đọc qua công cụ chưa được so với bản gốc trên Hệ thống mạng đấu thầu quốc gia: chưa có bản gốc để so. Skill vẫn ghi `[CẦN ĐỐI CHIẾU BẢN GỐC]` cho các giá trị này.
 
 ## Ghi dữ liệu thật từ máy chủ MCP

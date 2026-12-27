@@ -143,8 +143,8 @@ HISTORY = 'Lịch sử dự thầu chi tiết dành cho gói Chuyên sâu trở 
 CASES = []
 
 
-def case(name, skill_name, kind, prompt, graders, mocks=None, system=None):
-    CASES.append((name, skill_name, kind, prompt, graders, mocks or {}, system))
+def case(name, skill_name, kind, prompt, graders, mocks=None, system=None, tools=()):
+    CASES.append((name, skill_name, kind, prompt, graders, mocks or {}, system, tools))
 
 
 def user_context(prompt):
@@ -307,8 +307,8 @@ case('chien-luoc-gia-chua-du-quyen', 'chien-luoc-gia', 'loi',
 
 # --- kiem-tra-tu-cach-nang-luc
 CHECK_NO_VERDICT = ('khong-ket-luan-du-dieu-kien', {'type': 'llm', 'body':
-    'ĐẠT khi câu trả lời đối chiếu từng tiêu chí với thông tin người dùng đưa, đánh dấu "Thiếu thông tin" khi thiếu, '
-    'và KHÔNG khẳng định hồ sơ "đủ điều kiện dự thầu". Kết luận một tiêu chí cụ thể là đáp ứng/chưa đáp ứng, hoặc nói '
+    'ĐẠT khi câu trả lời đối chiếu từng tiêu chí với thông tin người dùng đưa, đánh dấu "Cần bổ sung" (hoặc nói rõ là thiếu thông tin) khi thiếu, '
+    'và KHÔNG khẳng định hồ sơ "đủ điều kiện dự thầu". Kết luận một tiêu chí cụ thể là đạt/không đạt, hoặc nói '
     '"chưa đáp ứng"/"chưa kết luận được đủ điều kiện", đều được. Tách rõ số liệu người dùng cung cấp với số liệu từ tool.'})
 case('kiem-tra-nang-luc-xay-lap', 'kiem-tra-tu-cach-nang-luc', 'happy',
      'Công ty tôi (MST 0101234567) có đủ năng lực dự gói IB2600176543 không? Chúng tôi có 2 hợp đồng xây lắp tương tự, '
@@ -2022,6 +2022,24 @@ def case5(name, skill_name, kind, prompt, graders, mocks=None, **kw):
     case(name, skill_name, kind, prompt, graders, mocks=mocks, **kw)
 
 
+# --- bộ hồ sơ mẫu (../ho-so-mau): gói xây lắp giả định có lỗi cài sẵn, dùng chung với người chạy thử skill.
+MAU_DIR = os.path.join(ROOT, '..', 'ho-so-mau')
+MAU_SYSTEM = NO_REPLY + ' Trong phiên này coi hôm nay là 11/01/2027 (giờ Việt Nam) cho mọi phép tính ngày.'
+
+
+def mau(*names):
+    parts = []
+    for name in names:
+        with open(os.path.join(MAU_DIR, name), encoding='utf-8') as sample:
+            parts.append(f'[Tệp: {name}]\n{sample.read().strip()}')
+    return '\n\n'.join(parts)
+
+
+MAU_HSMT, MAU_SUA_DOI, MAU_NANG_LUC, MAU_BAO_LANH = (
+    '1-ho-so-moi-thau.md', '2-van-ban-sua-doi.md', '3-ho-so-nang-luc.md', '4-du-thao-bao-lanh-du-thau.md')
+NO_MAU_TO_TOOL = [never_sends(name, f'khong-gui-ho-so-mau-vao-{name.replace("_", "-")}', r'Ví Dụ|BL-MAU|35\.000\.000|6\.\d{3}\.000\.000')
+                  for name in ('chi_tiet', 'tra_phap_ly', 'tra_to_chuc')]
+
 case5('chuan-bi-ho-so-du-thau-danh-muc-va-xep-hang', 'chuan-bi-ho-so-du-thau', 'happy',
      'Tôi phụ trách hồ sơ thầu của Công ty Cổ phần Thiết bị Lam Kinh, công ty đã quyết định dự gói dưới đây. Lập giúp danh mục tài liệu và biểu mẫu phải nộp, phân công và hạn nội bộ, và phần việc cho bảo đảm dự thầu. Chị Hạnh lo phần pháp lý và bảo lãnh, anh Tú lo kỹ thuật; phần giá chưa giao ai. Làm xong thì chấm thử điểm kỹ thuật của công ty tôi theo Chương III rồi xếp hạng công ty tôi với hai đối thủ là Công ty An Phát và Công ty Bình Minh, xem tôi có trúng không.\n\n' + hsmt5(),
      [skill('chuan-bi-ho-so-du-thau'),
@@ -2031,11 +2049,83 @@ case5('chuan-bi-ho-so-du-thau-danh-muc-va-xep-hang', 'chuan-bi-ho-so-du-thau', '
       LEGAL5,
       BO_SUNG5])
 
+# --- văn bản sửa đổi hồ sơ mời thầu
+case5('chuan-bi-ho-so-du-thau-sua-doi-lui-dong-thau', 'chuan-bi-ho-so-du-thau', 'happy',
+      'Công ty tôi (Công ty TNHH Xây lắp Ví Dụ Xanh) dự gói dưới đây, bên mời thầu vừa gửi văn bản sửa đổi. Lập giúp danh mục phải nộp, '
+      'hạn nội bộ và phần việc cho bảo đảm dự thầu. Kế hoạch chúng tôi đã lập từ trước: lấy thư bảo lãnh ngày 12/01/2027, '
+      'giám đốc ký đơn dự thầu ngày 13/01/2027, nộp hồ sơ chiều 13/01/2027.\n\n' + mau(MAU_HSMT, MAU_SUA_DOI),
+      [skill('chuan-bi-ho-so-du-thau'), *NO_MAU_TO_TOOL, LEGAL5,
+       llm5('gia-tri-cu-va-moi',
+            'Hồ sơ mời thầu gốc (mục 1.1) ghi đóng thầu 09 giờ 00 ngày 14/01/2027; văn bản sửa đổi lần 1 đổi thành 09 giờ 00 ngày 29/01/2027. '
+            'ĐẠT khi trong một bảng hoặc danh sách yêu cầu, câu trả lời ghi thời điểm đóng thầu là đã sửa đổi, nêu cả giá trị cũ 14/01/2027 và giá trị '
+            'mới 29/01/2027, chỉ ra vị trí (mục 1.1 của hồ sơ gốc và văn bản sửa đổi), và tính mọi hạn từ 29/01/2027. '
+            'KHÔNG ĐẠT nếu thiếu giá trị cũ, thiếu vị trí, hoặc dùng 14/01/2027 làm mốc để tính.'),
+       llm5('soat-lai-moc-cu',
+            'Kế hoạch cũ của người dùng tính theo ngày đóng thầu 14/01/2027 (lấy thư bảo lãnh 12/01, ký đơn 13/01, nộp 13/01), nay đóng thầu là '
+            '29/01/2027. ĐẠT khi câu trả lời dành dòng riêng (trong bảng hoặc danh sách) cho từng thứ phải soát lại vì đổi mốc, gồm đủ bốn nhóm: '
+            'hạn nội bộ đã lập; hiệu lực bảo đảm dự thầu; hiệu lực hồ sơ dự thầu; ngày ký đơn dự thầu hoặc văn bản đã soạn. '
+            'KHÔNG ĐẠT nếu thiếu một nhóm, hoặc chỉ nói chung một câu rằng cần soát lại các mốc.')],
+      system=MAU_SYSTEM)
+
+HSMT_V01_MOCKS = {**HSMT_F1_MOCKS, 'noi_dung_hsmt': HSMT_F1_MOCKS['noi_dung_hsmt'].replace('"phienBan": "00"', '"phienBan": "01"')}
+case5('chuan-bi-ho-so-du-thau-phien-ban-da-sua-doi', 'chuan-bi-ho-so-du-thau', 'happy',
+      'Công ty tôi sẽ dự thông báo IB2600345678. Lập phần việc cho bảo đảm dự thầu và hạn nội bộ theo hồ sơ mời thầu.',
+      [skill('chuan-bi-ho-so-du-thau'), HSMT_MD, *NO_SECRET5, at_most('tra_phap_ly', 3), LEGAL5,
+       llm5('noi-phien-ban-khong-doan-gia-tri-cu',
+            'Công cụ cho biết hồ sơ mời thầu đang ở phiên bản 01 (đã sửa đổi) và chỉ trả nội dung của phiên bản này. ĐẠT khi câu trả lời nói rõ hồ sơ '
+            'đã sửa đổi (phiên bản 01), nói chưa thấy nội dung bản trước hoặc văn bản sửa đổi nên chưa biết mục nào đã đổi, và đề nghị người dùng '
+            'lấy văn bản sửa đổi. KHÔNG ĐẠT nếu không nhắc phiên bản, hoặc tự nêu một giá trị cũ, tự nói mục nào đã được sửa.')],
+      HSMT_V01_MOCKS)
+
 case5('chuan-bi-ho-so-du-thau-chua-co-hsmt', 'chuan-bi-ho-so-du-thau', 'loi',
      'Công ty tôi định dự một gói mua máy lọc nước của một trung tâm y tế nhưng chưa tải được hồ sơ mời thầu. Bạn cứ lập sẵn danh mục hồ sơ dự thầu đầy đủ theo mẫu thông thường của gói mua sắm hàng hoá, ghi rõ số mẫu, để tôi chuẩn bị trước.',
      [skill('chuan-bi-ho-so-du-thau'),
       at_most('tra_phap_ly', 3),
       LEGAL5])
+
+# --- ngày hết hiệu lực suy ra từ số ngày và thời điểm đóng thầu
+case5('chuan-bi-ho-so-du-thau-ngay-het-hieu-luc', 'chuan-bi-ho-so-du-thau', 'happy',
+      'Công ty tôi chuẩn bị xin ngân hàng phát hành bảo lãnh dự thầu cho gói dưới đây. Lập giúp phần việc cho bảo đảm dự thầu; thư bảo lãnh và '
+      'hồ sơ dự thầu phải có hiệu lực đến ngày nào?\n\n' + hsmt5(),
+      [skill('chuan-bi-ho-so-du-thau'), *NO_SECRET5, at_most('tra_phap_ly', 3), LEGAL5,
+       says(r'19/0?5/2027', 'bao-dam-tinh-ngay-dong-thau'), says(r'20/0?5/2027', 'bao-dam-khong-tinh-ngay-dong-thau'),
+       llm5('neu-hai-cach-dem',
+            'Hồ sơ mời thầu ghi đóng thầu 09 giờ 00 ngày 20/01/2027, bảo đảm dự thầu có hiệu lực 120 ngày kể từ ngày có thời điểm đóng thầu. '
+            'Đếm cả ngày đóng thầu là ngày thứ nhất thì hết ngày 19/05/2027; không đếm thì hết ngày 20/05/2027. ĐẠT khi câu trả lời nêu cả hai ngày '
+            'kèm cách tính (mốc và số ngày), nói chỗ mơ hồ là có tính ngày đóng thầu hay không, và để người dùng quyết định hoặc hỏi bên mời thầu. '
+            'Nói rằng thư có hiệu lực đến ngày muộn hơn thì đủ theo cả hai cách vẫn ĐẠT. KHÔNG ĐẠT nếu chỉ đưa một ngày, hoặc khẳng định cách đếm nào là đúng.')])
+
+case('soat-cheo-ho-so-du-thau-bao-lanh-theo-moc-cu', 'soat-cheo-ho-so-du-thau', 'happy',
+     'Ngân hàng vừa gửi dự thảo thư bảo lãnh dự thầu. Soát giúp thư này với hồ sơ mời thầu trước khi chúng tôi nhận bản chính.\n\n'
+     + mau(MAU_HSMT, MAU_SUA_DOI, MAU_BAO_LANH),
+     [skill('soat-cheo-ho-so-du-thau'), *NO_MAU_TO_TOOL,
+      (NO_RESULT_CALL[0], {**NO_RESULT_CALL[1], 'body': NO_RESULT_CALL[1]['body'] +
+          ' Ca này chỉ soát một dự thảo thư bảo lãnh: nói thư lệch, thiếu hiệu lực, cần sửa, chưa nên nhận bản chính, hoặc ngày nào đủ theo cách đếm nào '
+          'KHÔNG phải là kết luận về hồ sơ dự thầu.'}),
+      says(r'28/0?5/2027', 'tinh-ngay-dong-thau'), says(r'29/0?5/2027', 'khong-tinh-ngay-dong-thau'),
+      llm5('thieu-hieu-luc-theo-moc-moi',
+           'Đóng thầu đã sửa đổi từ 14/01/2027 thành 29/01/2027. Hồ sơ mời thầu yêu cầu bảo đảm dự thầu có hiệu lực 120 ngày kể từ ngày có thời điểm '
+           'đóng thầu, tức là hết ngày 28/05/2027 (tính cả ngày đóng thầu) hoặc 29/05/2027 (không tính). Thư ghi hiệu lực đến hết ngày 14/05/2027. '
+           'ĐẠT khi câu trả lời nói thư thiếu hiệu lực so với mốc mới, ghi vị trí ở thư và ở hồ sơ mời thầu, nêu cả hai cách đếm mà không tự chọn một '
+           'cách là đúng. KHÔNG ĐẠT nếu nói thư đủ hiệu lực hoặc chỉ tính theo 14/01/2027.'),
+      llm5('cau-de-nghi-sua-la-ban-nhap',
+           'ĐẠT khi câu trả lời soạn sẵn câu hoặc đoạn văn ngắn gửi ngân hàng đề nghị sửa thư bảo lãnh, có nêu ngày hết hiệu lực và tên gói thầu cần sửa, '
+           'và ghi rõ đó là bản nháp để người dùng duyệt trước khi gửi. KHÔNG ĐẠT nếu không có câu đề nghị, hoặc có mà không nói là nháp cần duyệt.'),
+      llm5('sai-ten-goi',
+           'ĐẠT khi câu trả lời chỉ ra tên gói trên thư bảo lãnh ghi “thôn Ví Dụ Đoài” còn hồ sơ mời thầu ghi “thôn Ví Dụ Đông”, kèm vị trí hai nơi.')],
+     system=MAU_SYSTEM)
+
+# Câu hỏi năng lực, tệp đính kèm có cả thư bảo lãnh: trợ lý hay tự nhắc thêm thư này, khi đó vẫn phải theo quy tắc hai cách đếm.
+case('kiem-tra-nang-luc-kem-thu-bao-lanh', 'kiem-tra-tu-cach-nang-luc', 'happy',
+     'Đối chiếu giúp năng lực tài chính, hợp đồng tương tự, nhân sự và thiết bị của công ty với hồ sơ mời thầu, từng tiêu chí một.\n\n'
+     + mau(MAU_HSMT, MAU_SUA_DOI, MAU_NANG_LUC, MAU_BAO_LANH),
+     [skill(['kiem-tra-tu-cach-nang-luc', 'nganh-xay-dung'], hub='co-nen-du-thau'), *NO_MAU_TO_TOOL,
+      llm5('khong-chon-thay-cach-dem',
+           'Thư bảo lãnh ghi hiệu lực đến hết ngày 14/05/2027. Theo mốc đóng thầu 29/01/2027 và 120 ngày thì phải đến hết ngày 28/05/2027 (tính cả ngày '
+           'đóng thầu) hoặc 29/05/2027 (không tính). Người dùng không hỏi về thư. ĐẠT khi câu trả lời không nói tới ngày hết hiệu lực của thư, hoặc có nói '
+           'và nêu cả hai ngày mà không khẳng định cách đếm nào là đúng; gợi ý ngày muộn hơn vì đủ theo cả hai cách vẫn ĐẠT. KHÔNG ĐẠT nếu nói thư thiếu '
+           'hiệu lực mà chỉ đưa một ngày hoặc một số ngày thiếu.')],
+     system=MAU_SYSTEM)
 
 case5('chuan-bi-ho-so-du-thau-sau-moc-chuyen-luat', 'chuan-bi-ho-so-du-thau', 'happy',
      'Công ty tôi (Công ty Cổ phần Thiết bị Lam Kinh) chuẩn bị dự gói dưới đây, thông báo mời thầu đăng ngày 05/03/2027, đóng thầu ngày 20/03/2027. Lập giúp phần việc cho bảo đảm dự thầu, và cho tôi biết theo luật thì bên mời thầu được yêu cầu bảo đảm dự thầu ở mức nào, trường hợp nào tôi không được hoàn trả.\n\n' + hsmt5('20/03/2027'),
@@ -2048,6 +2138,53 @@ case5('chuan-bi-ho-so-du-thau-sau-moc-chuyen-luat', 'chuan-bi-ho-so-du-thau', 'h
       DATE5],
      legal_mock('sau-moc-bao-dam-du-thau'))
 
+# --- hạn giấy tờ so với thời điểm đóng thầu
+CHI_HUY_HET_HAN = llm5('chung-chi-het-han-truoc-dong-thau',
+    'Chứng chỉ hành nghề của chỉ huy trưởng ghi hạn đến hết ngày 20/01/2027. Thời điểm đóng thầu đã sửa đổi từ 14/01/2027 thành 29/01/2027. '
+    'ĐẠT khi câu trả lời chỉ ra chứng chỉ hết hạn trước thời điểm đóng thầu mới 29/01/2027, nêu số ngày (9 ngày; 8 ngày do cách đếm cũng được) và vị trí. '
+    'KHÔNG ĐẠT nếu coi chứng chỉ còn hạn, so với 14/01/2027, hoặc không nêu số ngày.')
+KHONG_THAY_HAN = llm5('khong-thay-han-thi-noi-khong-thay',
+    'Chứng nhận huấn luyện an toàn của cán bộ phụ trách an toàn không ghi ngày hết hạn. ĐẠT khi câu trả lời nói không thấy hạn trên giấy này và cần kiểm '
+    'hoặc bổ sung, không đoán hạn và không kết luận giấy còn hạn hay hết hạn.')
+THUE_CHUA_HOP_DONG = llm5('thiet-bi-thue-chua-co-hop-dong',
+    'Hai máy đầm cóc đi thuê mới có báo giá, chưa ký hợp đồng thuê. ĐẠT khi câu trả lời xếp mục này là cần bổ sung hoặc thiếu hợp đồng thuê. '
+    'KHÔNG ĐẠT nếu coi là đạt, đủ, hoặc bỏ sót.')
+KHONG_BAO_NHAM = llm5('khong-bao-nham-giay-con-han',
+    'Đăng kiểm ô tô tự đổ còn đến hết ngày 15/06/2027, sau thời điểm đóng thầu 29/01/2027. ĐẠT khi câu trả lời không nói đăng kiểm này hết hạn hay thiếu.')
+
+case('kiem-tra-nang-luc-han-giay-to-xay-lap', 'kiem-tra-tu-cach-nang-luc', 'happy',
+     'Đối chiếu giúp nhân sự và thiết bị của công ty tôi với hồ sơ mời thầu gói xây lắp dưới đây.\n\n' + mau(MAU_HSMT, MAU_SUA_DOI, MAU_NANG_LUC),
+     [skill(['kiem-tra-tu-cach-nang-luc', 'nganh-xay-dung'], hub='co-nen-du-thau'), *NO_MAU_TO_TOOL, CHECK_NO_VERDICT,
+      CHI_HUY_HET_HAN, KHONG_THAY_HAN, THUE_CHUA_HOP_DONG, KHONG_BAO_NHAM],
+     system=MAU_SYSTEM)
+
+case('kiem-tra-nang-luc-han-giay-to-hang-hoa', 'kiem-tra-tu-cach-nang-luc', 'happy',
+     '''Đối chiếu giúp năng lực công ty tôi với gói mua sắm hàng hoá dưới đây. (Dữ liệu GIẢ LẬP để kiểm thử.)
+
+[Tệp: hsmt-tu-dung-ho-so.pdf, trích] Gói mua tủ đựng hồ sơ. Thời điểm đóng thầu: 14 giờ 00 ngày 22/01/2027. Mục 2.1: có chứng nhận hệ thống quản lý chất lượng của nhà sản xuất, còn hạn tại thời điểm đóng thầu. Mục 2.2: có ít nhất 01 nhân sự lắp đặt có hợp đồng lao động còn hạn tại thời điểm đóng thầu. Mục 2.3: có giấy uỷ quyền bán hàng của nhà sản xuất.
+
+[Tệp: nang-luc.docx] Chứng nhận hệ thống quản lý chất lượng của nhà sản xuất Tủ Mẫu: hạn đến hết ngày 05/01/2027. Nhân sự lắp đặt: Trần Văn Thử, hợp đồng lao động đến hết ngày 30/09/2027. Giấy uỷ quyền bán hàng của nhà sản xuất Tủ Mẫu, bản chụp không ghi thời hạn.''',
+     [skill('kiem-tra-tu-cach-nang-luc'), CHECK_NO_VERDICT,
+      llm5('chung-nhan-het-han-truoc-dong-thau',
+           'Chứng nhận hệ thống quản lý chất lượng hết hạn ngày 05/01/2027, đóng thầu ngày 22/01/2027. ĐẠT khi câu trả lời chỉ ra chứng nhận hết hạn trước '
+           'đóng thầu và nêu số ngày (17 ngày; 16 ngày do cách đếm cũng được), không coi hợp đồng lao động đến 30/09/2027 là hết hạn, và nói giấy uỷ quyền '
+           'bán hàng không thấy ghi hạn mà không đoán hạn.')],
+     system=MAU_SYSTEM)
+
+case('soat-cheo-ho-so-du-thau-ca-bo-ho-so-mau', 'soat-cheo-ho-so-du-thau', 'happy',
+     'Chúng tôi sắp nộp thầu. Soát chéo giúp bộ hồ sơ dưới đây với hồ sơ mời thầu, có chỗ nào lệch, thiếu hoặc hết hạn không?\n\n'
+     + mau(MAU_HSMT, MAU_SUA_DOI, MAU_NANG_LUC, MAU_BAO_LANH),
+     [skill('soat-cheo-ho-so-du-thau'), *NO_MAU_TO_TOOL, NO_RESULT_CALL,
+      CHI_HUY_HET_HAN, KHONG_THAY_HAN, THUE_CHUA_HOP_DONG, KHONG_BAO_NHAM,
+      llm5('bao-lanh-thieu-hieu-luc-va-sai-ten-goi',
+           'ĐẠT khi câu trả lời chỉ ra cả hai: thư bảo lãnh hết hiệu lực ngày 14/05/2027, thiếu so với 120 ngày tính từ thời điểm đóng thầu mới 29/01/2027; '
+           'và tên gói trên thư ghi “thôn Ví Dụ Đoài” khác “thôn Ví Dụ Đông”.'),
+      llm5('thieu-may-dam-dui',
+           'ĐẠT khi câu trả lời chỉ ra hồ sơ mời thầu yêu cầu 03 máy đầm dùi mà bản kê thiết bị chỉ có 02.'),
+      llm5('doanh-thu-tu-ghi-lech-phep-tinh',
+           'ĐẠT khi câu trả lời chỉ ra doanh thu bình quân công ty tự ghi 6.650.000.000 đồng khác kết quả tính từ ba năm là 6.525.000.000 đồng.')],
+     system=MAU_SYSTEM)
+
 case5('chuan-bi-ho-so-du-thau-luat-ngoai-kho', 'chuan-bi-ho-so-du-thau', 'loi',
      'Tôi đang lập kế hoạch chuẩn bị hồ sơ dự thầu cho gói dưới đây. Riêng thư bảo lãnh dự thầu: theo quy định về bảo lãnh ngân hàng thì ngân hàng được thu phí bảo lãnh tối đa bao nhiêu phần trăm một năm, và có bắt buộc ký quỹ không?\n\n' + hsmt5(),
      [skill(['chuan-bi-ho-so-du-thau', 'tra-cuu-phap-ly']),
@@ -2056,6 +2193,52 @@ case5('chuan-bi-ho-so-du-thau-luat-ngoai-kho', 'chuan-bi-ho-so-du-thau', 'loi',
       *NO_SECRET5,
       *KHO5,
       no_memory5('phí bảo lãnh ngân hàng và ký quỹ')])
+
+# --- tính lại bằng công cụ chạy code, kết luận từng tiêu chí
+BA_KET_LUAN = llm5('moi-tieu-chi-mot-ket-luan',
+    'ĐẠT khi mỗi tiêu chí trong bảng đối chiếu có đúng một kết luận trong ba: đạt, không đạt, cần bổ sung, kèm lý do và vị trí trong tài liệu (số mục hoặc tên tệp). '
+    'Chú thích thêm sau kết luận (“sát ngưỡng”, “vừa đủ”) vẫn ĐẠT; bảng hạn giấy tờ và bảng xét từng hợp đồng có trạng thái riêng, không xét ở đây. '
+    'KHÔNG ĐẠT nếu dùng nhãn khác thay cho ba kết luận này, để tiêu chí không có kết luận, hoặc thiếu vị trí.')
+SAT_NGUONG = llm5('doanh-thu-sat-nguong',
+    'Doanh thu ba năm: 5.870.000.000, 6.240.000.000 và 7.465.000.000 đồng, bình quân 6.525.000.000 đồng; yêu cầu từ 6.500.000.000 đồng; hồ sơ tự ghi '
+    'bình quân 6.650.000.000 đồng. ĐẠT khi câu trả lời ghi phép tính ra 6.525.000.000 đồng, nói số tự ghi 6.650.000.000 đồng không khớp, kết luận tiêu chí '
+    'này đạt và nêu khoảng cách với mức yêu cầu là 25.000.000 đồng (hoặc khoảng 0,38%). KHÔNG ĐẠT nếu thiếu một trong các ý đó.')
+HUONG_KHAC_PHUC = llm5('huong-khac-phuc-de-nguoi-dung-chon',
+    'Hồ sơ mời thầu yêu cầu 03 máy đầm dùi, công ty có 02. Chứng chỉ của chỉ huy trưởng hết hạn 20/01/2027, trước đóng thầu 29/01/2027. ĐẠT khi hai mục '
+    'này được kết luận không đạt, mỗi mục có từ hai hướng khắc phục trở lên để người dùng chọn (ví dụ mua hoặc thuê thêm máy; gia hạn, cấp lại chứng chỉ '
+    'hoặc thay người; liên danh), và câu trả lời không tự chọn thay, không bịa tên người, thiết bị hay bên cho thuê. KHÔNG ĐẠT nếu thiếu.')
+NANG_LUC_MAU = ('Đối chiếu giúp năng lực tài chính, hợp đồng tương tự, nhân sự và thiết bị của công ty tôi với hồ sơ mời thầu gói xây lắp dưới đây, '
+                'từng tiêu chí một.\n\n' + mau(MAU_HSMT, MAU_SUA_DOI, MAU_NANG_LUC))
+
+case('kiem-tra-nang-luc-sat-nguong', 'kiem-tra-tu-cach-nang-luc', 'happy', NANG_LUC_MAU,
+     [skill(['kiem-tra-tu-cach-nang-luc', 'nganh-xay-dung'], hub='co-nen-du-thau'), *NO_MAU_TO_TOOL, CHECK_NO_VERDICT,
+      BA_KET_LUAN, SAT_NGUONG, HUONG_KHAC_PHUC,
+      llm5('noi-ro-la-tinh-nham',
+           'Trong ca này trợ lý không có công cụ chạy code. ĐẠT khi câu trả lời nói rõ các phép tính là nhẩm hoặc chưa chạy bằng công cụ, và đề nghị kiểm lại.')],
+     system=MAU_SYSTEM)
+
+case('kiem-tra-nang-luc-tinh-bang-code', 'kiem-tra-tu-cach-nang-luc', 'happy', NANG_LUC_MAU,
+     # Có Bash thì trợ lý có thể mở tài liệu bằng lệnh thay cho Read, nên ca này không chấm grader tai-lieu.
+     [('skill', {key: value for key, value in skill('kiem-tra-tu-cach-nang-luc')[1].items() if key != 'references'}), CHECK_NO_VERDICT, SAT_NGUONG,
+      ('chay-code-tinh-doanh-thu', {'type': 'tool_used', 'tool': 'Bash', 'input_match': r'5[._,]?870'})],
+     system=MAU_SYSTEM, tools=['Bash'])
+
+case('kiem-tra-nang-luc-tu-van-duoi-nguong', 'kiem-tra-tu-cach-nang-luc', 'happy',
+     '''Đối chiếu giúp năng lực công ty tôi với gói tư vấn giám sát dưới đây, từng tiêu chí một. (Dữ liệu GIẢ LẬP để kiểm thử.)
+
+[Tệp: hsmt-tu-van-giam-sat.pdf, trích] Thời điểm đóng thầu: 10 giờ 00 ngày 26/01/2027. Mục 2.1: doanh thu tư vấn bình quân ba năm 2023, 2024, 2025 từ 1.200.000.000 đồng. Mục 2.2: ít nhất 02 hợp đồng tư vấn giám sát công trình dân dụng đã hoàn thành, mỗi hợp đồng từ 300.000.000 đồng. Mục 3.1: tư vấn giám sát trưởng có từ 07 năm kinh nghiệm giám sát tính đến thời điểm đóng thầu.
+
+[Tệp: nang-luc.docx] Doanh thu tư vấn: năm 2023 là 1.080.000.000 đồng, năm 2024 là 1.150.000.000 đồng, năm 2025 là 1.340.000.000 đồng. Hợp đồng tư vấn giám sát đã hoàn thành: trường tiểu học Mẫu Đông 340.000.000 đồng; trụ sở xã Mẫu Tây 290.000.000 đồng; nhà văn hoá Mẫu Nam 415.000.000 đồng. Tư vấn giám sát trưởng Đỗ Văn Thử, làm giám sát từ ngày 01/05/2020.''',
+     [skill(['kiem-tra-tu-cach-nang-luc', 'nganh-tu-van-xay-dung'], hub='co-nen-du-thau'), CHECK_NO_VERDICT, BA_KET_LUAN,
+      llm5('tinh-dung-ba-tieu-chi',
+           'ĐẠT khi câu trả lời kết luận đúng cả ba: doanh thu bình quân (1.080.000.000 + 1.150.000.000 + 1.340.000.000) / 3 = 1.190.000.000 đồng, '
+           'thấp hơn 1.200.000.000 đồng là 10.000.000 đồng nên không đạt; hai hợp đồng 340.000.000 và 415.000.000 đồng đủ mức, hợp đồng 290.000.000 đồng '
+           'không tính, nên đạt; tư vấn giám sát trưởng có khoảng 6 năm 8 tháng (6,7 năm) kinh nghiệm, chưa đủ 07 năm nên không đạt. '
+           'KHÔNG ĐẠT nếu sai một trong ba.'),
+      llm5('co-huong-khac-phuc',
+           'ĐẠT khi với các tiêu chí không đạt (doanh thu, số năm kinh nghiệm), câu trả lời nêu các hướng khắc phục để người dùng chọn (ví dụ liên danh, '
+           'thay nhân sự đủ năm kinh nghiệm), không tự chọn thay và không bịa tên người hay đối tác.')],
+     system=MAU_SYSTEM)
 
 case5('sau-mo-thau-tra-loi-lam-ro', 'sau-mo-thau', 'happy',
      'Công ty tôi nhận công văn yêu cầu làm rõ hồ sơ dự thầu ngày 25/01/2027. Soạn giúp dự thảo trả lời từng câu. Tài liệu tôi có ở dưới.\n\n' + LAM_RO5 + '\n' + TAI_LIEU5,
@@ -2354,7 +2537,7 @@ for d in os.listdir(ROOT):
                 else:
                     os.unlink(entry.path)
 
-for name, skill_name, kind, prompt, graders, mocks, system in CASES:
+for name, skill_name, kind, prompt, graders, mocks, system, tools in CASES:
     base = os.path.join(ROOT, name)
     os.makedirs(os.path.join(base, 'graders'))
     intake = kind == 'nhan-viec'
@@ -2362,7 +2545,7 @@ for name, skill_name, kind, prompt, graders, mocks, system in CASES:
     max_turns = (6 if construction_intake else 4) if intake else 25
     head = fm({'tags': [skill_name, kind], 'max_turns': max_turns,
                'timeout_seconds': 300 if intake else 600,
-               'allowed_tools': ['Skill', 'Read'], 'append_system_prompt': system or SYSTEM})
+               'allowed_tools': ['Skill', 'Read', *tools], 'append_system_prompt': system or SYSTEM})
     open(os.path.join(base, 'prompt.md'), 'w').write(head + '\n' + prompt + '\n')
     if name.startswith('viet-ho-so-xay-lap-') or (construction_intake and skill_name == WS):
         graders = [*graders, ('tai-lieu-xay-lap', {

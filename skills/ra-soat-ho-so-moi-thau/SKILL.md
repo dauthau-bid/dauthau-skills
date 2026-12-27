@@ -30,6 +30,8 @@ Chỉ biết tên gói thì gọi `tim_kiem` với `loai: thong-bao-moi-thau` đ
 
 Trong phần `documents`: `chapters` là mục lục hồ sơ; dòng `files` có `fileId: null` là chương lập bằng biểu mẫu trên Hệ thống, không có tệp; link tải nằm ở `attachments` (`href`) và không gắn với chương, nên xếp tệp vào chương theo tên tệp và nói rõ đó là suy theo tên. Phần `clarifications` báo “Phần không hợp lệ hoặc không có dữ liệu” nghĩa là dữ liệu chưa có mục làm rõ: ghi “chưa có trong dữ liệu”; các phần khác của kết quả vẫn dùng được. Nội dung từng chương và từng tệp lấy bằng `noi_dung_hsmt` như đoạn trên; `chi_tiet` chỉ cho biết hồ sơ có gì.
 
+Có văn bản sửa đổi, làm rõ hoặc `goiThau.phienBan` khác `00`: làm theo mục “Văn bản sửa đổi, làm rõ” của [cách đọc hồ sơ mời thầu](../references/doc-ho-so-moi-thau.md). Cột Ghi chú của bảng yêu cầu ghi “Đã sửa đổi”, giá trị cũ và vị trí của nó.
+
 Liệt kê tệp kèm link; đọc theo chương rồi lập bốn bảng. Mỗi dòng ghi vị trí (tệp, chương, mục, trang nếu có); với mốc từ thông báo thì dẫn `url`.
 
 | Nhóm yêu cầu | Yêu cầu (trích hồ sơ) | Vị trí trong hồ sơ | Ghi chú |

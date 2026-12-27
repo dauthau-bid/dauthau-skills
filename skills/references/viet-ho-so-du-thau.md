@@ -34,6 +34,7 @@ Liệt kê mọi thứ hồ sơ dự thầu phải trả lời: từng tiêu ch�
 - Loại: tiêu chí chấm, biểu mẫu, cam kết, tài liệu phải nộp.
 - Cách chấm: đạt/không đạt, hoặc điểm tối đa và điểm tối thiểu, đúng như HSMT ghi; HSMT không ghi thì để “không nêu”.
 - Vị trí: tệp, chương, mục, trang nếu có.
+- HSMT có văn bản sửa đổi: ghi giá trị ở bản sửa đổi mới nhất, kèm “Đã sửa đổi, trước là …” và vị trí của cả hai. Đây không phải chỗ HSMT tự mâu thuẫn.
 
 Dưới bảng ghi hai thứ: phần HSMT chưa đọc được (chương chỉ có trên Hệ thống mà chưa có nội dung, tệp chưa đưa), và những chỗ HSMT tự mâu thuẫn mà việc viết phụ thuộc vào, ví dụ hai mốc thời gian khác nhau cho cùng một việc. Không tự chọn một cách hiểu: hỏi người dùng và gợi ý họ gửi câu hỏi làm rõ tới bên mời thầu. Soát cả bộ HSMT là việc của `ra-soat-ho-so-moi-thau`.
 

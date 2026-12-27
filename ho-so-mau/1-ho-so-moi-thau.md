@@ -1,0 +1,54 @@
+> **Tài liệu giả định.** Tên gói thầu, đơn vị, người, số tiền và ngày tháng đều tự đặt để chạy thử skill, không có thật. Mọi con số là yêu cầu của hồ sơ mời thầu mẫu này, không phải quy định pháp luật. Không dùng làm mẫu để lập hồ sơ thật.
+
+# Hồ sơ mời thầu (bản rút gọn)
+
+- Tên gói thầu: Cải tạo nhà sinh hoạt cộng đồng thôn Ví Dụ Đông và làm sân bê tông
+- Bên mời thầu: Ban Quản lý công trình xã Ví Dụ
+- Lĩnh vực: xây lắp
+- Ngày phát hành: 28/12/2026
+
+## Phần 1. Bảng dữ liệu
+
+| Mục | Nội dung |
+|---|---|
+| 1.1 Thời điểm đóng thầu | 09 giờ 00 ngày 14/01/2027 |
+| 1.2 Hiệu lực hồ sơ dự thầu | 90 ngày kể từ ngày có thời điểm đóng thầu |
+| 1.3 Bảo đảm dự thầu | 35.000.000 đồng, bằng thư bảo lãnh của ngân hàng, theo Mẫu B |
+| 1.4 Hiệu lực bảo đảm dự thầu | 120 ngày kể từ ngày có thời điểm đóng thầu |
+| 1.5 Bên thụ hưởng bảo đảm dự thầu | Ban Quản lý công trình xã Ví Dụ |
+| 1.6 Thời gian thực hiện gói thầu | 110 ngày |
+
+## Phần 2. Tiêu chuẩn đánh giá năng lực và kinh nghiệm
+
+| Mục | Tiêu chí | Yêu cầu |
+|---|---|---|
+| 2.1 | Doanh thu bình quân ba năm 2023, 2024, 2025 | Từ 6.500.000.000 đồng |
+| 2.2 | Hợp đồng tương tự: xây mới hoặc cải tạo công trình dân dụng | Ít nhất 02 hợp đồng, mỗi hợp đồng từ 2.000.000.000 đồng, hoàn thành từ 01/01/2023 đến thời điểm đóng thầu, có biên bản nghiệm thu |
+
+## Phần 3. Nhân sự chủ chốt
+
+| Mục | Vị trí | Số lượng | Yêu cầu |
+|---|---|---|---|
+| 3.1 | Chỉ huy trưởng công trường | 01 | Từ 05 năm kinh nghiệm thi công công trình dân dụng; chứng chỉ hành nghề giám sát thi công còn hạn tại thời điểm đóng thầu |
+| 3.2 | Cán bộ kỹ thuật thi công | 01 | Từ 03 năm kinh nghiệm; bằng đại học ngành xây dựng |
+| 3.3 | Cán bộ phụ trách an toàn | 01 | Từ 02 năm kinh nghiệm; chứng nhận huấn luyện an toàn còn hạn tại thời điểm đóng thầu |
+
+## Phần 4. Thiết bị thi công chủ yếu
+
+Thiết bị của nhà thầu: kèm hoá đơn hoặc giấy đăng ký. Thiết bị đi thuê: kèm hợp đồng thuê và giấy tờ của bên cho thuê.
+
+| Mục | Thiết bị | Số lượng tối thiểu |
+|---|---|---|
+| 4.1 | Máy trộn bê tông từ 250 lít | 02 |
+| 4.2 | Máy đầm dùi | 03 |
+| 4.3 | Máy đầm cóc | 02 |
+| 4.4 | Ô tô tự đổ từ 5 tấn, đăng kiểm còn hạn tại thời điểm đóng thầu | 01 |
+
+## Phần 5. Danh sách biểu mẫu phải nộp
+
+- Mẫu A. Đơn dự thầu
+- Mẫu B. Thư bảo lãnh dự thầu
+- Mẫu C. Bản kê doanh thu và hợp đồng tương tự
+- Mẫu D. Bản kê nhân sự chủ chốt
+- Mẫu E. Bản kê thiết bị thi công
+- Mẫu G. Bảng giá dự thầu

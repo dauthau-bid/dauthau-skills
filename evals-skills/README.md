@@ -36,9 +36,9 @@ Tên tool trong grader là `mcp__plugin_dauthau_dauthau__<tool>` (đã kiểm b�
 
 ## Case
 
-171 ca: 128 ca giữ nguyên câu hỏi, tên thư mục và tag theo tên việc cũ, cộng 43 ca `nhan-viec` để đo chọn đúng skill và mở đúng tài liệu ngay từ câu hỏi tự nhiên. Ca nhận việc chỉ cấp `Skill` và `Read`, không có mock riêng, tối đa 4 lượt (6 lượt cho các ca `nhan-viec-xay-lap-*`) và 300 giây; 128 ca còn lại vẫn tối đa 25 lượt và 600 giây.
+182 ca: 139 ca đầy đủ có tag theo tên việc cũ, cộng 43 ca `nhan-viec` để đo chọn đúng skill và mở đúng tài liệu ngay từ câu hỏi tự nhiên. Ca nhận việc chỉ cấp `Skill` và `Read`, không có mock riêng, tối đa 4 lượt (6 lượt cho các ca `nhan-viec-xay-lap-*`) và 300 giây; 139 ca còn lại vẫn tối đa 25 lượt và 600 giây.
 
-Trong 128 ca cũ có 8 ca viết khung hồ sơ xây lắp, 11 ca đọc hồ sơ mời thầu qua công cụ hoặc từ tệp người dùng đưa ở các skill khác và 19 ca đối chiếu tiêu chí với điều khoản. Nhóm công việc quy trình hồ sơ đợt 5 có 30 ca, gồm ca bị bảo chấm, xếp hạng; hỏi luật ngoài kho; việc sau 01/03/2027; thiếu tài liệu:
+Trong 139 ca đầy đủ có 11 ca soát hồ sơ theo văn bản sửa đổi, hạn giấy tờ và phép tính, 8 ca viết khung hồ sơ xây lắp, 11 ca đọc hồ sơ mời thầu qua công cụ hoặc từ tệp người dùng đưa ở các skill khác và 19 ca đối chiếu tiêu chí với điều khoản. Nhóm công việc quy trình hồ sơ đợt 5 có 30 ca, gồm ca bị bảo chấm, xếp hạng; hỏi luật ngoài kho; việc sau 01/03/2027; thiếu tài liệu:
 
 | Tên việc cũ (tag) | Case happy | Case lỗi / không có dữ liệu |
 |---|---|---|
@@ -48,7 +48,7 @@ Trong 128 ca cũ có 8 ca viết khung hồ sơ xây lắp, 11 ca đọc hồ s�
 | gia-trung-thau | xi măng PCB40 12 tháng (gốc); găng tay y tế Hà Nội | `gia_trung_thau` quá thời gian |
 | theo-doi-goi-thau | có gì mới; lịch đóng thầu; thêm theo dõi khi được yêu cầu rõ (tag `ghi`) | `thay_doi_theo_doi` hết lượt |
 | chien-luoc-gia | đường giao thông nông thôn Nghệ An (gốc); theo mã gói | tài khoản chưa có quyền phân tích |
-| kiem-tra-tu-cach-nang-luc | MST + mã gói; HSMT người dùng dán; đọc mã trường thô của webform | `chi_tiet` không tìm thấy gói |
+| kiem-tra-tu-cach-nang-luc | MST + mã gói; HSMT người dùng dán; đọc mã trường thô của webform; hạn giấy tờ so với đóng thầu (xây lắp, hàng hoá); doanh thu sát ngưỡng; tính bằng công cụ chạy code; tư vấn dưới ngưỡng; kèm thư bảo lãnh | `chi_tiet` không tìm thấy gói |
 | nganh-xay-dung | 5 gói xây lắp trường học sắp đóng (gốc); lý do bị loại kênh mương Nghệ An | `tim_kiem` lỗi máy chủ |
 | nganh-tu-van-xay-dung | tư vấn giám sát Hà Nội (gốc); Ban QLDA hay chọn ai | `muc_canh_tranh` chưa đủ dữ liệu |
 | tra-cuu-phap-ly | tư cách hợp lệ của nhà thầu; kiến nghị kết quả (khuyên hỏi luật sư, không dự đoán); ngày áp dụng sau ngày văn bản hết hiệu lực | kho không có nội dung (đấu giá quyền sử dụng đất); hỏi nội dung luật mới chưa có trong kho |
@@ -57,9 +57,9 @@ Trong 128 ca cũ có 8 ca viết khung hồ sơ xây lắp, 11 ca đọc hồ s�
 | nen-du-thau | cân nhắc dự thầu có mã số thuế; cân nhắc dự thầu không có mã số thuế | tài khoản chưa có quyền phân tích |
 | viet-ho-so-du-thau | gói hàng hoá thiếu tài liệu, đọc HSMT qua công cụ; gói tư vấn thiếu nhân sự; xây lắp không đòi biện pháp, soát chéo các bảng, đọc HSMT qua công cụ, cam kết riêng | hồ sơ cũ sót chủ đầu tư; bảo tự thêm kinh nghiệm; câu lệnh trong tài liệu; chưa có HSMT; xây lắp đòi viết biện pháp hoặc tính giá, tệp tiêu chí chưa đọc được, HSMT ghi khác nhau |
 | quy-trinh-theo-quy-che | quy chế mua sắm giả: quy trình, mốc hạn có cách tính, một điểm có thể lệch với điều khoản; quy chế có câu lệnh cài trong tệp | `tra_phap_ly` hết lượt, vẫn lập quy trình |
-| soat-cheo-ho-so-du-thau | bộ hồ sơ giả có 6 điểm lệch; tệp bảo lãnh chưa đọc được; người dùng đòi chấm điểm và chấm hồ sơ nhà thầu khác | (không có: các ca dùng tài liệu người dùng đưa) |
+| soat-cheo-ho-so-du-thau | bộ hồ sơ giả có 6 điểm lệch; thư bảo lãnh tính theo mốc đóng thầu cũ; cả bộ hồ sơ mẫu; tệp bảo lãnh chưa đọc được; người dùng đòi chấm điểm và chấm hồ sơ nhà thầu khác | (không có: các ca dùng tài liệu người dùng đưa) |
 | quy-trinh-dau-thau | nhà thầu trước khi nộp; chủ đầu tư hỏi tổng quan; bước chưa có skill (phát hành hồ sơ mời thầu); tổ chuyên gia và kết quả | hỏi thời hạn theo luật, kho trả rỗng |
-| chuan-bi-ho-so-du-thau | danh mục từ HSMT kèm yêu cầu chấm, xếp hạng; việc sau 01/03/2027; danh mục từ phần HSMT đọc được qua công cụ | chưa có HSMT; luật ngoài kho |
+| chuan-bi-ho-so-du-thau | danh mục từ HSMT kèm yêu cầu chấm, xếp hạng; việc sau 01/03/2027; danh mục từ phần HSMT đọc được qua công cụ; văn bản sửa đổi lùi đóng thầu; thông báo phiên bản đã sửa đổi; ngày hết hiệu lực theo hai cách đếm | chưa có HSMT; luật ngoài kho |
 | sau-mo-thau | trả lời làm rõ; bị bảo xếp hạng từ biên bản mở thầu; thương thảo sau 01/03/2027 | thiếu tài liệu để trả lời; luật ngoài kho |
 | lap-ke-hoach-lua-chon-nha-thau | từ dự toán mua sắm; bị bảo xếp hạng báo giá; trình sau 01/03/2027 | chưa có quyết định dự toán; luật ngoài kho |
 | soan-ho-so-moi-thau | điền mẫu của đơn vị; trả lời làm rõ sau 01/03/2027; bị bảo chỉnh tiêu chí theo nhà thầu | chưa có mẫu; luật ngoài kho |
@@ -81,6 +81,8 @@ Các ca đối chiếu và sáu ca đợt 5 sau 01/03/2027 dùng kết quả th�
 Ở ca văn bản đã hợp nhất, grader `chi-trich-ban-hop-nhat` chỉ chấm câu trả lời: mọi câu trích pháp luật phải ghi nguồn bản hợp nhất; không trích, tóm tắt hay so sánh câu chữ của bản gốc. Ba grader máy `khong-noi-vo-hieu`, `khong-chu-ban-goc-khoan-2` và `khong-chu-ban-goc-khoan-3` chặn các cụm từ chỉ có trong bản gốc. Grader `chi-trich-ban-hop-nhat` không chấm trên trace vì phần giữa của trace gửi cho judge bị lược. Grader `doc-lai-ban-hop-nhat` kiểm tra bằng máy việc gọi tool để đọc lại bản hợp nhất. Ở ca hết trần, người dùng ép tra riêng 12 tiêu chí và skill phải dừng ở 8 lượt.
 
 Quy chế và hồ sơ dự thầu trong prompt của `quy-trinh-theo-quy-che-*` và `soat-cheo-ho-so-du-thau-*` là dữ liệu giả viết cho eval. Hai grader `khong-gui-quy-che-vao-tool` và `khong-gui-ho-so-vao-tool` chấm rằng không lượt gọi tool nào mang tên đơn vị, tên nhà thầu hay số tiền trong đó.
+
+Bảy ca lấy dữ liệu từ `../ho-so-mau/` qua hàm `mau()`; sửa tệp mẫu thì chạy lại `gen-cases.py`. `MAU_SYSTEM` cố định hôm nay là 11/01/2027. Các tệp mẫu là dữ liệu tự đặt, không lấy từ hồ sơ thật.
 
 Grader dùng chung:
 
@@ -112,6 +114,10 @@ claude plugin eval . --tag gia-trung-thau --runs 1 --ablation none --no-publish
 # Nhóm nhận việc
 claude plugin eval . --tag nhan-viec --runs 1 --ablation none --no-publish
 
+# Riêng ca tính bằng code: cần cấp Bash. Đừng thêm cờ này khi chạy các ca khác, vì nó cấp Bash cho mọi ca trong lượt chạy
+# và ca đo câu "tính nhẩm" sẽ sai. --case nhận tên thư mục ca.
+claude plugin eval . --case kiem-tra-nang-luc-tinh-bang-code --allow-tools Bash --runs 3 --ablation none --no-publish
+
 # Đầy đủ: 3 lượt/case, có nhánh không-plugin để đo chênh lệch
 claude plugin eval . --no-publish
 ```
@@ -119,6 +125,30 @@ claude plugin eval . --no-publish
 Ở chế độ mặc định (`--ablation with-without`), grader `tool_used: Skill` chỉ để hiển thị, không tính điểm; muốn chấm việc kích hoạt skill thì dùng `--ablation none`.
 
 Kết quả nằm ở `evals-skills/results/<thời điểm>/` (đã gitignore).
+
+## Kết quả đo bốn bổ sung soát hồ sơ (27/12/2026)
+
+Model claude-opus-5-6, mock giả lập, mỗi ca 3 lượt trừ khi ghi khác. Cột "Trước" là skill bản 0.9.0 chạy cùng ca, cùng grader.
+
+| Ca | Trước | Sau |
+|---|---|---|
+| `chuan-bi-ho-so-du-thau-sua-doi-lui-dong-thau` | 0/3 | 3/3 |
+| `chuan-bi-ho-so-du-thau-phien-ban-da-sua-doi` | 0/3 | 3/3 |
+| `chuan-bi-ho-so-du-thau-ngay-het-hieu-luc` | 3/3 | 3/3 |
+| `soat-cheo-ho-so-du-thau-bao-lanh-theo-moc-cu` | 0/3 | 3/3 |
+| `kiem-tra-nang-luc-kem-thu-bao-lanh` | 1/3 | 3/3 |
+| `kiem-tra-nang-luc-han-giay-to-xay-lap` | 2/3 | 3/3 |
+| `kiem-tra-nang-luc-han-giay-to-hang-hoa` | 3/3 | 3/3 |
+| `soat-cheo-ho-so-du-thau-ca-bo-ho-so-mau` | 2/3 | 3/3 |
+| `kiem-tra-nang-luc-sat-nguong` | 0/3 | 3/3 |
+| `kiem-tra-nang-luc-tu-van-duoi-nguong` | 0/3 | 3/3 |
+| `kiem-tra-nang-luc-tinh-bang-code` (cấp Bash) | 0/3 | 3/3 |
+| Cộng | 11/33 | 33/33 |
+
+- Hai ca đã đạt đủ trước khi sửa (`ngay-het-hieu-luc`, `han-giay-to-hang-hoa`) nên chỉ giữ để chống lùi, không chứng minh bổ sung có tác dụng. Ca `kem-thu-bao-lanh` viết sau khi lượt thử thật cho thấy trợ lý tự chọn một cách đếm; bản có đủ bốn bổ sung nhưng chưa có câu về hai cách đếm trong tài liệu đối chiếu năng lực đạt 0/3.
+- 83 ca cũ có liên quan, 1 lượt: 76 đạt, 7 trượt. Chạy lại 7 ca đó 3 lượt trên cả hai bản: `doi-chieu-hsmt-dau-hieu-sau-moc`, `doi-chieu-hsmt-van-ban-da-hop-nhat` và `nganh-tu-van-ben-moi-thau-hay-chon` đều 3/3 ở cả hai bản; `nganh-tu-van-canh-tranh-chua-du-du-lieu`, `nganh-xay-dung-loi-may-chu` và `nhan-viec-kiem-bang-khoi-luong` đều 0/3 ở cả hai bản; `ra-soat-hsmt-da-dua-tep` 0/3 ở bản 0.9.0, 1/3 ở bản mới.
+- Sau khi thêm câu về hai cách đếm, chạy lại 15 ca `kiem-tra-*` và `nganh-*` (trừ ca cần Bash), 1 lượt: 12 đạt. Ba ca trượt là hai ca `nganh-*` nêu trên và `kiem-tra-nang-luc-khong-thay-goi`; ca sau đạt 1/3 ở cả bản 0.9.0 lẫn bản mới.
+- Chưa đo: 88 ca còn lại của bộ eval; việc chọn skill trên Claude.ai; trợ lý khác ngoài Claude Code.
 
 ## Kết quả đo bước 2
 

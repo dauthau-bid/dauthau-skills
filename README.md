@@ -12,6 +12,7 @@ Bộ **skill đấu thầu** (Claude skill) giúp Claude tra cứu và phân tí
 - [Tên cũ và skill dùng thay](#tên-cũ-và-skill-dùng-thay)
 - [Kết nối MCP DauThau.bid](#kết-nối-mcp-dauthaubid)
 - [Đọc hồ sơ mời thầu](#đọc-hồ-sơ-mời-thầu)
+- [Chạy thử với hồ sơ mẫu](#chạy-thử-với-hồ-sơ-mẫu)
 - [Ví dụ câu hỏi](#ví-dụ-câu-hỏi)
 - [Câu hỏi thường gặp](#câu-hỏi-thường-gặp)
 - [Giấy phép](#giấy-phép)
@@ -186,6 +187,32 @@ Xem hoặc thu hồi các ứng dụng đã cấp quyền tại trang [Kết n�
 Trợ lý dùng tệp hoặc nội dung bạn đã đưa trước. Nếu chỉ có mã thông báo, trợ lý dùng `noi_dung_hsmt` để xem mục lục và chỉ đọc phần cần thiết. Phần cần đọc mà công cụ không có chữ thì mới tải tệp. DauThau.bid không lưu các tệp gốc; trợ lý tải từ Hệ thống mạng đấu thầu quốc gia về máy bạn.
 
 Nếu cần cài công cụ để đọc tệp scan hoặc `.doc`, trợ lý phải hỏi bạn trước. Trợ lý trên trình duyệt không tải được thì sẽ đưa link và nhờ bạn đính kèm tệp. Xem [cách tải và đọc hồ sơ mời thầu](skills/references/doc-ho-so-moi-thau.md). Lệnh Windows và Linux trong tài liệu chưa được thử.
+
+## Chạy thử với hồ sơ mẫu
+
+Thư mục [`ho-so-mau/`](ho-so-mau/) có hồ sơ của một gói xây lắp nhỏ: hồ sơ mời thầu rút gọn, văn bản sửa đổi, hồ sơ năng lực và dự thảo thư bảo lãnh dự thầu. Tên, số tiền và ngày tháng đều là giả định, không phải quy định pháp luật. Trong hồ sơ có vài lỗi cài sẵn để bạn xem Claude bắt được lỗi nào.
+
+1. Tải bốn tệp có số ở đầu tên và đính kèm vào cuộc trò chuyện. Chưa đính kèm `dap-an.md`.
+2. Gõ một trong hai câu dưới đây. Câu hỏi đặt sẵn ngày vì hồ sơ mẫu dùng các mốc trong tháng 01/2027.
+
+   ```text
+   Coi hôm nay là 11/01/2027. Chúng tôi sắp nộp thầu. Soát chéo giúp bộ hồ sơ này với hồ sơ mời thầu, có chỗ nào lệch, thiếu hoặc hết hạn không?
+   ```
+
+   ```text
+   Coi hôm nay là 11/01/2027. Đối chiếu giúp năng lực tài chính, hợp đồng tương tự, nhân sự và thiết bị của công ty với hồ sơ mời thầu, từng tiêu chí một.
+   ```
+
+3. So câu trả lời với [đáp án](ho-so-mau/dap-an.md).
+
+Kết quả mong đợi:
+
+| Câu hỏi | Claude cần chỉ ra |
+|---|---|
+| Soát chéo | Thời điểm đóng thầu đã sửa đổi. Thư bảo lãnh thiếu hiệu lực so với mốc mới, sai tên gói thầu, kèm bản nháp đề nghị ngân hàng sửa. Chứng chỉ của chỉ huy trưởng hết hạn trước đóng thầu. Thiếu một máy đầm dùi, chưa có hợp đồng thuê máy đầm cóc. |
+| Đối chiếu năng lực | Mỗi tiêu chí là đạt, không đạt hoặc cần bổ sung. Doanh thu bình quân đạt nhưng sát ngưỡng. Mỗi tiêu chí không đạt có vài hướng khắc phục để bạn chọn. |
+
+Câu chữ mỗi lần chạy có thể khác. Claude sót lỗi nào thì hỏi tiếp về đúng mục đó.
 
 ## Ví dụ câu hỏi
 

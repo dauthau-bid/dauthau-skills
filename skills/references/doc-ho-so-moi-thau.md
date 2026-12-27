@@ -15,6 +15,15 @@ Dùng khi một việc cần nội dung hồ sơ mời thầu (HSMT, E-HSMT) c�
 - Cuối câu trả lời liệt kê phần đã đọc và phần chưa đọc. Không tóm tắt, không suy ra yêu cầu từ phần chưa đọc.
 - Khi trích: ghi mã thông báo, tên chương hoặc tên tệp và trang, kèm `goiThau.url` và nguồn gốc ở `nguon`. Email, số điện thoại và số giấy tờ cá nhân đã được ẩn trong kết quả; cần liên hệ thì xem thông báo gốc theo `lienHe`.
 
+### Văn bản sửa đổi, làm rõ
+
+Áp dụng khi người dùng đưa văn bản sửa đổi hoặc làm rõ, hoặc `goiThau.phienBan` khác `00`.
+
+- Giá trị ở bản sửa đổi mới nhất được ưu tiên; mục bản sửa đổi không nhắc tới thì giữ theo hồ sơ gốc. Trong bảng yêu cầu ghi “Đã sửa đổi”, giá trị cũ, giá trị mới và vị trí của cả hai.
+- Văn bản làm rõ ghi khác hồ sơ mà không nói là sửa đổi: nêu cả hai giá trị kèm vị trí, đề nghị hỏi bên mời thầu, không tự chọn.
+- `noi_dung_hsmt` chỉ trả một phiên bản. Chưa có văn bản sửa đổi hay bản trước thì nói chưa biết mục nào đã đổi và xin người dùng văn bản đó; không đoán giá trị cũ.
+- Thời điểm đóng thầu đã đổi: mọi mốc và giấy tờ tính theo thời điểm cũ phải soát lại, mỗi thứ một dòng: hạn nội bộ, hiệu lực bảo đảm dự thầu, hiệu lực hồ sơ dự thầu, ngày ký các văn bản, hạn của giấy tờ kèm theo.
+
 ## 2. Đọc chương lập bằng biểu mẫu (webform)
 
 Nội dung webform là giá trị thô, mỗi dòng dạng `mã trường: giá trị`. Tên trường là mã gốc của Hệ thống, chưa có nhãn tiếng Việt, và mã lựa chọn chưa được giải nghĩa (`ghiChu` của công cụ nói rõ điều này).

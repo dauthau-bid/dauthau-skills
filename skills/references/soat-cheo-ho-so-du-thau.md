@@ -23,12 +23,24 @@ Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi m
 | Trường | Vị trí thứ nhất (tệp, mục, giá trị) | Vị trí thứ hai (tệp, mục, giá trị) | Lệch thế nào |
 |---|---|---|---|
 
+   **Bảng hạn giấy tờ.** Đặt sau Bảng 1. Mỗi chứng chỉ, giấy phép, chứng nhận, giấy uỷ quyền, đăng kiểm hoặc kiểm định thiết bị, hợp đồng thuê, hợp đồng lao động mà hồ sơ có nhắc tới một dòng; so với thời điểm đóng thầu ở bản sửa đổi mới nhất.
+
+| Giấy tờ (vị trí) | Hạn ghi trên giấy | Thời điểm đóng thầu (vị trí) | Chênh bao nhiêu ngày | Ghi nhận |
+|---|---|---|---|---|
+
+   Ghi nhận: “Hết hạn trước đóng thầu”, “Còn hạn khi đóng thầu” hoặc “Không thấy hạn”. Không thấy hạn thì đề nghị kiểm bản gốc, không đoán. Thiết bị đi thuê chưa có hợp đồng thuê: đưa vào Bảng 2 với nhãn “Thiếu trong hồ sơ”, ghi cần bổ sung hợp đồng thuê, kể cả khi đã có báo giá.
+
 4. **Bảng 2 — So với yêu cầu của hồ sơ mời thầu.** Yêu cầu lấy từ phần HSMT đã đọc ở bước 1 (ghi vị trí trong HSMT). Có mã thông báo mời thầu thì gọi `chi_tiet` một lần với `tab: [general, lots]` để lấy tên gói, thời điểm đóng thầu, bảo đảm dự thầu, thời gian thực hiện đã công bố và dẫn `url`; đây là dữ liệu công khai dùng để so, không thay cho HSMT. Chưa đọc được HSMT thì chỉ so với thông báo và nói rõ.
+
+   HSMT có văn bản sửa đổi: so với giá trị ở bản sửa đổi mới nhất; cột yêu cầu ghi “Đã sửa đổi”, giá trị cũ, giá trị mới và vị trí của cả hai. Thời điểm đóng thầu đã đổi thì những thứ tính theo mốc cũ mỗi thứ một dòng: hiệu lực bảo đảm dự thầu, hiệu lực hồ sơ dự thầu, ngày ký các văn bản. Thông báo có phiên bản khác `00` mà chưa thấy văn bản sửa đổi thì xin người dùng, không đoán mục nào đã đổi.
 
 | Yêu cầu (vị trí trong HSMT hoặc `url`) | Trong hồ sơ của bạn (vị trí, giá trị) | Nhãn |
 |---|---|---|
 
    Nhãn chỉ gồm: "Lệch" (hai bên ghi khác nhau), "Thiếu trong hồ sơ" (HSMT yêu cầu mà không thấy trong các tệp đã đọc), "Chưa đối chiếu được" (thiếu tệp, tệp chưa đọc được, hoặc yêu cầu cần đánh giá chuyên môn), "Không thấy lệch ở phần đã so".
+   **Ngày hết hiệu lực của bảo đảm dự thầu.** HSMT ghi rõ số ngày hiệu lực và thời điểm đóng thầu thì tính ngày hết hiệu lực tối thiểu, ghi phép tính, theo cả hai cách đếm: tính ngày đóng thầu là ngày thứ nhất (ngày đóng thầu cộng số ngày rồi trừ 1) và không tính (ngày đóng thầu cộng số ngày). So với ngày ghi trên thư: sớm hơn cả hai thì ghi “Lệch” và số ngày thiếu theo từng cách; chỉ đủ theo một cách thì nêu chỗ mơ hồ. Cách đếm nào đúng do người dùng quyết định hoặc hỏi bên mời thầu, không chọn thay.
+
+   Thư lệch về ngày, số tiền, tên gói hay bên thụ hưởng: soạn sẵn đoạn ngắn đề nghị bên phát hành sửa, nêu từng chỗ sửa, để cả hai ngày cho người dùng chọn, và ghi “Bản nháp, cần bạn duyệt trước khi gửi”.
 5. **Kết thúc.** Tóm tắt số điểm lệch theo nhóm, dẫn "(xem bảng mục N)" cho từng nhóm; nhắc lại danh sách tệp và phần chưa đọc được; nêu việc nên tự kiểm lại trước khi nộp. Ghi câu: "Bảng này chỉ ra chỗ lệch giữa các tài liệu đã đọc; không phải kết luận hồ sơ hợp lệ hay đủ điều kiện."
 
 ## Luật
@@ -38,7 +50,7 @@ Gọi `chi_tiet` lần lượt từng mã, chờ kết quả rồi mới gọi m
 - Không làm phần việc của tổ chuyên gia: không đánh giá hồ sơ dự thầu của nhà thầu khác, không lập báo cáo đánh giá. Người dùng đưa hồ sơ của nhà thầu khác để chấm thì từ chối phần đó.
 - Không đề xuất giá dự thầu, không sửa giá. Thấy lệch số học thì nêu hai con số và công thức, không chọn con số đúng thay người dùng.
 - Mỗi điểm lệch có hai vị trí. Thiếu một vị trí thì ghi "Chưa đối chiếu được", không ghi "Lệch".
-- Không bịa số. Số từ tool dẫn `url`; số từ tệp ghi vị trí trong tệp; số tự tính ghi công thức.
+- Không bịa số. Số từ tool dẫn `url`; số từ tệp ghi vị trí trong tệp; số tự tính ghi công thức, chạy bằng công cụ chạy code khi có. Không có công cụ thì ghi ngay trước câu kết ở bước 5: “Các phép tính trên là tính nhẩm, đề nghị kiểm lại.”
 - Đối chiếu năng lực với tiêu chí đánh giá: chuyển [`co-nen-du-thau`, việc đối chiếu năng lực](kiem-tra-tu-cach-nang-luc.md). Câu hỏi luật (giá trị bảo đảm dự thầu tối thiểu, sai lệch nào được hiệu chỉnh, hậu quả của điểm lệch): chuyển `tra-cuu-phap-ly`, không trả lời theo trí nhớ; kho pháp lý đã duyệt không có thì nói rõ và dẫn [vbpl.vn](https://vbpl.vn).
 - `isError: true`: đọc nguyên văn thông điệp cho người dùng, kèm liên kết có trong thông điệp. Hết lượt hoặc thiếu quyền thì nói rõ giới hạn, không thử lại, và làm tiếp phần so giữa các tệp. Lỗi khác chỉ thử lại một lần.
 

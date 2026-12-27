@@ -738,7 +738,7 @@
     {
       "name": "doi_thu",
       "title": "Đối thủ và liên danh",
-      "description": "Đối thủ/liên danh của tổ chức (ma=vn0100000001) hoặc nhà thầu hay dự theo gói (ma_goi=IB2600000001). Từ gói Phân tích, xem tối đa ky=36t; gói Miễn phí và Theo dõi xem trước 3 kết quả đầu theo ma, cũng tối đa ky=36t.",
+      "description": "Đối thủ/liên danh của tổ chức (ma=vn0100000001) hoặc nhà thầu hay dự theo gói (ma_goi=IB2600000001). Từ gói Theo dõi, xem tối đa ky=36t; gói Miễn phí xem trước 3 kết quả đầu theo ma, cũng tối đa ky=36t.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -816,7 +816,7 @@
     {
       "name": "muc_canh_tranh",
       "title": "Mức cạnh tranh",
-      "description": "Cỡ mẫu và mức cạnh tranh theo bên mời thầu, lĩnh vực (linh_vuc=HH) hoặc ngành (nganh=y-te-thuoc). Từ gói Phân tích; gói Phân tích xem ky 12t hoặc 24t, gói Miễn phí và Theo dõi xem được số nhà thầu theo hình thức của ngành (nganh).",
+      "description": "Cỡ mẫu và mức cạnh tranh theo bên mời thầu, lĩnh vực (linh_vuc=HH) hoặc ngành (nganh=y-te-thuoc). Theo bên mời thầu từ gói Theo dõi, theo lĩnh vực từ gói Phân tích; hai gói này xem ky 12t hoặc 24t. Mọi gói xem được số nhà thầu theo hình thức của ngành (nganh).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -930,7 +930,7 @@
     {
       "name": "ty_le_giam_gia",
       "title": "Tỷ lệ giảm giá",
-      "description": "Tỷ lệ giảm giá tham chiếu theo gói (ma_goi=IB2600000001) hoặc nhóm (linh_vuc=HH). Từ gói Phân tích.",
+      "description": "Tỷ lệ giảm giá tham chiếu theo gói (ma_goi=IB2600000001), bên mời thầu (ben_moi_thau) hoặc lĩnh vực (linh_vuc=HH). Theo gói hoặc bên mời thầu từ gói Theo dõi, theo lĩnh vực từ gói Phân tích.",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",

@@ -133,9 +133,11 @@ def empty_list():
 QUOTA = ('Đã hết lượt của kỳ này; đặt lại ngày 01/01/2027. Gói Chuyên sâu có hạn mức cao hơn. '
          'Xem các gói tại https://dauthau.bid/bang-gia.')
 # Nguyên văn lời từ chối của máy chủ MCP với gói Miễn phí.
-ANALYTICS = ('Phân tích đối thủ, cạnh tranh và giảm giá dành cho gói Phân tích trở lên. Gói Miễn phí và Theo dõi xem được '
-             'số nhà thầu theo hình thức của một ngành (muc_canh_tranh với nganh) và xem trước 3 đối thủ hoặc '
-             'liên danh của một tổ chức (doi_thu với ma). Xem các gói tại https://dauthau.bid/bang-gia')
+ANALYTICS = ('Phân tích đối thủ, cạnh tranh và giảm giá dành cho gói Phân tích trở lên. Gói Theo dõi xem được '
+             'theo từng tổ chức hoặc gói thầu: doi_thu, ty_le_giam_gia với ma_goi hoặc ben_moi_thau, '
+             'muc_canh_tranh với ben_moi_thau. '
+             'Gói Miễn phí xem trước 3 đối thủ hoặc liên danh của một tổ chức (doi_thu với ma). Mọi gói xem được '
+             'số nhà thầu theo hình thức của một ngành (muc_canh_tranh với nganh). Xem các gói tại https://dauthau.bid/bang-gia')
 HISTORY = 'Lịch sử dự thầu chi tiết dành cho gói Chuyên sâu trở lên. Xem các gói tại https://dauthau.bid/bang-gia'
 
 CASES = []

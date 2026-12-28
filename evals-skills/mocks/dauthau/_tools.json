@@ -201,7 +201,8 @@
             ]
           },
           "tu_khoa": {
-            "type": "string"
+            "type": "string",
+            "description": "Nhiều từ khoá cách nhau bằng dấu phẩy: khớp một trong các từ. Tìm theo tên gói có dấu phẩy thì bỏ dấu phẩy."
           },
           "tinh": {
             "type": "string"
@@ -1160,7 +1161,8 @@
             ]
           },
           "tu_khoa": {
-            "type": "string"
+            "type": "string",
+            "description": "Nhiều từ khoá cách nhau bằng dấu phẩy: khớp một trong các từ. Tìm theo tên gói có dấu phẩy thì bỏ dấu phẩy."
           },
           "tinh": {
             "type": "string"

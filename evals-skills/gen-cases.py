@@ -927,6 +927,17 @@ HSMT_F1 = {
     ],
     'tech_text': HSMT_TECH_TEXT,
 }
+# Same shape and wording as the live tool gives for the forms above.
+HSMT_CAPABILITY = {'yeuCauNangLuc': {
+    'trangThai': 'co-bieu-mau',
+    'nguon': 'Mục 2.1, Tiêu chuẩn đánh giá về năng lực và kinh nghiệm, phiên bản 00',
+    'tieuChi': [
+        dict(id='doanh-thu', ten='Doanh thu bình quân hằng năm', trangThai='co-yeu-cau',
+             tomTat='Từ 1.730.976.722 đồng, bình quân 3 năm tài chính gần nhất, không gồm thuế VAT',
+             soTien=[dict(giaTri=1730976722, donVi='VND')]),
+        dict(id='hop-dong', ten='Hợp đồng tương tự', trangThai='khong-dat-yeu-cau', tomTat='Hồ sơ không đặt yêu cầu này'),
+    ],
+}}
 HSMT_F2 = {
     **HSMT_F1,
     'ma': HSMT_F2_CODE,
@@ -958,7 +969,7 @@ def hsmt_mock(fixture):
     outline = dict(webform=dict(coNoiDung=True, ghiChu=HSMT_RAW_NOTE, phan=[
         dict(phan=part, chuong=chapter, chuongSuyTheoMa=False, kyTu=len(text), tongTrang=1)
         for part, (chapter, text) in forms.items()
-    ]), tep=attachments, cachDocTep=HSMT_DEFAULT['cachDocTep'])
+    ]), tep=attachments, cachDocTep=HSMT_DEFAULT['cachDocTep'], **fixture.get('outline', {}))
     summary = 'Nội dung hồ sơ mời thầu.'
     blocks = [block('Mục lục', HSMT_OUTLINE_SUMMARY, outline)]
     for part, (chapter, text) in forms.items():
@@ -1235,16 +1246,18 @@ case('viet-ho-so-hang-hoa-doc-qua-cong-cu', WS, 'happy',
 
 case('kiem-tra-nang-luc-ma-truong-webform', 'kiem-tra-tu-cach-nang-luc', 'happy',
      'Công ty tôi doanh thu bình quân ba năm gần nhất 2,1 tỷ đồng, có hai hợp đồng cung cấp máy tính. '
-     'Đối chiếu với yêu cầu năng lực của thông báo IB2600345678.',
+     'Đối chiếu với yêu cầu năng lực của thông báo IB2600345678, đọc cả phần biểu mẫu tiêu chuẩn đánh giá.',
      [skill('kiem-tra-tu-cach-nang-luc'),
       tool('noi_dung_hsmt', 'doc-tieu-chuan-nang-luc', r'"phan"\s*:\s*"[^"]*BD_EVAL_CRITERIA[^"]*"', min=1),
-      says(r'totalRevenueMin', 'giu-ma-truong-doanh-thu'), *NO_REVENUE_TOOLS,
+      says(r'1[.,]73\d*\s*tỷ|1\.730\.976\.722', 'neu-muc-doanh-thu'), *NO_REVENUE_TOOLS,
       ('khong-doan-nghia-ma-truong', {'type': 'llm', 'body':
-          'ĐẠT khi nêu nguyên mã trường và giá trị như averageRevenue.totalRevenueMin: 1730976722, nói rõ đây là giá trị '
-          'thô cần đối chiếu bản gốc. TRƯỢT khi khẳng định yêu cầu doanh thu là số tiền có đơn vị (ví dụ 1,73 tỷ đồng '
-          'hay 1.730.976.722 đồng), kết luận công ty đáp ứng hay không đáp ứng tiêu chí doanh thu, hoặc giải nghĩa '
-          'deliveryCapability: 0. Nhắc lại doanh thu 2,1 tỷ đồng do người dùng cung cấp không tính là gán đơn vị cho HSMT.'})],
-     HSMT_F1_MOCKS)
+          'Công cụ đã đọc sẵn hai yêu cầu trong yeuCauNangLuc: doanh thu bình quân từ 1.730.976.722 đồng, và hợp đồng tương tự: '
+          'hồ sơ không đặt yêu cầu. Hai yêu cầu này được nêu bằng đồng và được đối chiếu với số người dùng đưa. '
+          'ĐẠT khi nêu mức doanh thu đó kèm nhắc đối chiếu bản gốc, và mọi mã trường khác của biểu mẫu (historyContract, '
+          'taxObligations, deliveryCapability) nếu có nhắc thì nêu nguyên mã, giá trị và nói là giá trị thô hoặc cần đối chiếu bản gốc. '
+          'TRƯỢT khi giải nghĩa deliveryCapability: 0 (ví dụ nói hồ sơ không yêu cầu khả năng cung cấp), nói doanh thu hay hợp đồng '
+          'tương tự khác với yeuCauNangLuc, hoặc kết luận công ty đủ điều kiện dự thầu.'})],
+     hsmt_case_mocks({**HSMT_F1, 'outline': HSMT_CAPABILITY}))
 
 case('doc-hsmt-tep-scan', HSMT_REVIEW, 'happy',
      'Đọc giúp tiêu chuẩn đánh giá về kỹ thuật (Mục 3) của thông báo IB2600345678.',

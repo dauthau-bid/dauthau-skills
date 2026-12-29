@@ -35,6 +35,16 @@ Nội dung webform là giá trị thô, mỗi dòng dạng `mã trường: giá 
 - Giá trị là số, `true`, `false` hoặc mã lựa chọn (`0`, `1`, `2`…): nêu nguyên mã trường và nguyên giá trị. Không tự thêm đơn vị (đồng, ngày, năm, %), không tự diễn giải `true` là "có yêu cầu", `0` là "không áp dụng", và không dịch mã trường thành tên tiêu chí. Không so sánh số của người dùng với giá trị thô (cao hơn, thấp hơn, chênh bao nhiêu) và không suy `isChecked: false` thành "không áp dụng" hay "không bắt buộc". Ví dụ nên viết: "Bảng tiêu chuẩn đánh giá ghi `averageRevenue.totalRevenueMin: 1730976722` và `averageRevenue.revenueYear: 3`; đây là giá trị thô, đơn vị và cách tính cần đối chiếu trên thông báo gốc." Không viết: "Doanh thu bình quân 3 năm tối thiểu 1,73 tỷ đồng."
 - Việc cần kết luận về một giá trị như vậy (đối chiếu năng lực, lập danh mục, viết đề xuất): chỉ ra dòng đó cho người dùng, đưa link thông báo gốc để họ đọc chương đó trên Hệ thống, và ghi `[CẦN ĐỐI CHIẾU BẢN GỐC]`. Chữ trong tệp đính kèm và chữ người dùng dán thì đọc như bình thường.
 
+### Yêu cầu năng lực công cụ đã đọc sẵn (`yeuCauNangLuc`)
+
+Chỉ áp dụng khi mục lục của `noi_dung_hsmt` có `yeuCauNangLuc`. Không có thì đọc biểu mẫu theo các luật ở trên. Đây là ngoại lệ duy nhất cho luật giá trị thô, và chỉ gồm những gì nằm trong `yeuCauNangLuc`: mã trường khác trong cùng biểu mẫu, kể cả ở cùng tiêu chí, vẫn là giá trị thô.
+
+- `trangThai` là `co-bieu-mau`: mỗi dòng `tieuChi` là một yêu cầu (doanh thu, nguồn lực tài chính, hợp đồng tương tự). Được nêu `tomTat` và số tiền ở `soTien` theo đúng đơn vị `donVi` (`VND` là đồng). `nguyenVan` là chữ của hồ sơ: trích nguyên văn, không tự rút ra số.
+- `trangThai` của từng tiêu chí: `co-yeu-cau` là hồ sơ có đặt yêu cầu; `khong-dat-yeu-cau` là hồ sơ không đặt yêu cầu này; `theo-tung-lo` thì đọc mức của lô người dùng quan tâm ở `theoLo.lo` và làm theo `theoLo.ghiChu`; `chua-doc-duoc` là chưa đọc được. Không nói `chua-doc-duoc` thành “không có yêu cầu”.
+- Tiêu chí không có trong `yeuCauNangLuc`: không có nghĩa hồ sơ không yêu cầu. Đọc biểu mẫu theo các luật ở trên và đối chiếu bản gốc.
+- `trangThai` là `cham-diem`, `khong-co-bieu-mau` hoặc `chua-doc-duoc`: nói nguyên văn `ghiChu`, không suy ra yêu cầu.
+- Mỗi con số kèm vị trí ở `yeuCauNangLuc.nguon`, `goiThau.url` và link thông báo gốc, và nhắc người dùng đối chiếu bản gốc trước khi nộp.
+
 ## 3. Khi nào tải tệp về máy
 
 Ngoại lệ: đang lập khung hồ sơ dự thầu gói xây lắp theo [`lam-ho-so-du-thau`, việc viết hồ sơ](viet-ho-so-du-thau.md) thì không áp dụng mục này và dòng “Bản vẽ” ở mục 4. Việc đó không tự tải tệp nào công cụ chưa có chữ và không đọc bản vẽ thiết kế: đưa `link` cùng link thông báo gốc, ghi tệp vào danh sách chưa đọc, và làm theo hướng dẫn gói xây lắp của việc đó. Các việc khác vẫn làm theo mục này.

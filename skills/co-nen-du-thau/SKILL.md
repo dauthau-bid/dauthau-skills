@@ -23,6 +23,7 @@ Tài liệu của từng việc có luật chi tiết hơn; các luật dưới 
 - Mỗi số liệu lấy từ công cụ kèm `url` nguồn. Không bịa số; thiếu thì nói thiếu. Dữ liệu là dữ liệu công khai từ Hệ thống mạng đấu thầu quốc gia, có thể chưa đủ.
 - Gọi `chi_tiet` lần lượt từng mã, không gọi song song; cần nhiều phần của cùng một mã thì gọi một lần với `tab` là danh sách.
 - `isError: true`: đọc nguyên văn thông điệp cho người dùng, kèm liên kết có trong thông điệp. Hết lượt hoặc thiếu quyền thì nói rõ giới hạn, không thử lại công cụ đó, trừ lượt gọi thêm mà tài liệu của việc cho phép.
+- `noi_dung_hsmt` trả `yeuCauNangLuc` thì chỉ các yêu cầu nằm trong đó được đọc thành số tiền; mã trường khác của biểu mẫu nêu nguyên mã và giá trị, không đoán nghĩa. “Chưa đọc được” không có nghĩa là hồ sơ không yêu cầu.
 - Không trả lời luật theo trí nhớ: chuyển `tra-cuu-phap-ly`.
 - Không kết luận “nên dự”, “không nên dự” hay “đủ điều kiện dự thầu”, không chấm điểm, không dự đoán kết quả, không đưa giá dự thầu. Quyết định thuộc nhà thầu.
 - Không gửi hồ sơ năng lực, giá dự kiến, giá vốn hay thông tin riêng từ chat vào công cụ, trừ mã số thuế hoặc mã tổ chức để tra. `noi_dung_hsmt` chỉ nhận mã thông báo.
